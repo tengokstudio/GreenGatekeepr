@@ -198,6 +198,11 @@ public class ShopPanel : MonoBehaviour
             }
         }
 
+        // Pupuk dibeli lebih mahal daripada harga jualnya (beli 12, jual 6).
+        Row fertilizer = AddRow(buyContent, GameItems.Fertilizer, 12, true, index++);
+        if (fertilizer != null && fertilizer.name != null)
+            fertilizer.name.text = "Pupuk (percepat tumbuh)";
+
         index = 0;
 
         AddSellRow(GameItems.Fertilizer, "Pupuk", 6, index++);

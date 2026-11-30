@@ -96,6 +96,8 @@ public static class TreeFactory
         durability.commodityYield = 1;
         durability.woodYield = Mathf.Max(1, variant.woodYield);
         durability.seedItemId = variant.seedItemId;
+        durability.variantId = variant.id;
+        durability.speciesName = variant.displayName;
         durability.alwaysShowHealthBar = alwaysShowHealthBar;
 
         root.SetActive(true);

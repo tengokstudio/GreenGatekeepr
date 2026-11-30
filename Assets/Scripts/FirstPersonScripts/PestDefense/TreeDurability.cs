@@ -43,6 +43,12 @@ public class TreeDurability : MonoBehaviour, IDamageable
     [Tooltip("Bibit yang dikembalikan saat pohon tanam dihapus lewat edit mode.")]
     public string seedItemId;
 
+    [Tooltip("Id TreeVariant (dipakai save/load dan statistik per jenis).")]
+    public string variantId;
+
+    [Tooltip("Nama jenis pohon untuk panel statistik.")]
+    public string speciesName;
+
     [Tooltip("True kalau pohon ini ditanam player lewat edit mode (bisa dihapus lagi).")]
     public bool plantedByPlayer;
 
@@ -118,6 +124,14 @@ public class TreeDurability : MonoBehaviour, IDamageable
         RefreshVisuals();
     }
 
+    /// <summary>Dipanggil SaveLoader untuk memulihkan HP pohon tanam.</summary>
+    public void RestoreHealth(float ratio)
+    {
+        currentHealth = Mathf.Clamp01(ratio) * Mathf.Max(1f, maxHealth);
+        if (currentHealth <= 0f) currentHealth = maxHealth;
+        RefreshVisuals();
+    }
+
     void RefreshVisuals()
     {
         float ratio = HealthRatio;
@@ -158,6 +172,9 @@ public class TreeDurability : MonoBehaviour, IDamageable
             if (colliders[i] != null) colliders[i].enabled = false;
 
         if (healthBarRoot != null) healthBarRoot.SetActive(false);
+
+        if (RunStats.Instance != null)
+            RunStats.Instance.NotifyTreeDestroyedByPest(this);
 
         onDestroyed?.Invoke();
         StartCoroutine(FallRoutine());

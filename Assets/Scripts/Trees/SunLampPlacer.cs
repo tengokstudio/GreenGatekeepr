@@ -164,6 +164,46 @@ public class SunLampPlacer : MonoBehaviour
             return false;
         }
 
+        BuildLampVisual(lamp, snappedCell);
+
+        message = "Lampu Matahari dipasang. Cahayanya menerangi area di sekitarnya.";
+        return true;
+    }
+
+    /// <summary>Pasang lampu tanpa memakai inventory (dipakai SaveLoader).</summary>
+    public bool RestoreLamp(Vector3 snappedCell)
+    {
+        GameObject lamp = ModelLibrary.Spawn(ModelLibrary.LampModel, visualParent,
+            snappedCell, 0f, modelScale);
+        if (lamp == null) return false;
+
+        BuildLampVisual(lamp, snappedCell);
+        return true;
+    }
+
+    /// <summary>Hapus semua lampu. refund=true mengembalikan tiap lampu ke inventory.</summary>
+    public void ClearLamps(bool refund)
+    {
+        int count = lamps.Count;
+
+        for (int i = 0; i < visuals.Count; i++) if (visuals[i] != null) Destroy(visuals[i]);
+        for (int i = 0; i < glows.Count; i++) if (glows[i] != null) Destroy(glows[i]);
+        for (int i = 0; i < bulbs.Count; i++) if (bulbs[i] != null) Destroy(bulbs[i]);
+        for (int i = 0; i < halos.Count; i++) if (halos[i] != null) Destroy(halos[i]);
+
+        lamps.Clear();
+        visuals.Clear();
+        glows.Clear();
+        bulbs.Clear();
+        halos.Clear();
+        lights.Clear();
+
+        if (refund && count > 0 && InventorySystem.Instance != null)
+            InventorySystem.Instance.AddItem(GameItems.SunLamp, count);
+    }
+
+    void BuildLampVisual(GameObject lamp, Vector3 snappedCell)
+    {
         lamp.name = "SunLamp_" + (lamps.Count + 1);
 
         // Model aslinya menghadap -Z. Dimiringkan 90° supaya memancar ke atas.
@@ -193,8 +233,8 @@ public class SunLampPlacer : MonoBehaviour
         Collider[] colliders = lamp.GetComponentsInChildren<Collider>(true);
         for (int i = 0; i < colliders.Length; i++) colliders[i].enabled = false;
 
-        GameObject glow = CreateGlowRing(snappedCell);
         if (glowMaterial == null) glowMaterial = CreateGlowMaterial();
+        GameObject glow = CreateGlowRing(snappedCell);
 
         // Bola cahaya yang benar-benar terlihat, mengapung di atas model lampu.
         Vector3 bulbPosition = snappedCell + Vector3.up * 1.15f;
@@ -207,9 +247,6 @@ public class SunLampPlacer : MonoBehaviour
         bulbs.Add(bulb);
         halos.Add(halo);
         lights.Add(light);
-
-        message = "Lampu Matahari dipasang. Cahayanya menerangi area di sekitarnya.";
-        return true;
     }
 
     GameObject CreateGlowSphere(string name, Vector3 worldPosition, float diameter, Material material)

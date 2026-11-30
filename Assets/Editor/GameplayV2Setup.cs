@@ -39,13 +39,20 @@ public static class GameplayV2Setup
         SetupGrid();
         SetupSunLamp();
         SetupSprayWeapon();
+        CleanupRuntimeObjects();
+        SetupGameFlow();
+        SetupNests();
+        SetupEconomy();
+        SetupForest();
+        SetupBuildScenes();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
 
-        Debug.Log("[GameplayV2Setup] Polusi+kabut, awan tebal FPS, laut+respawn, grid statis, " +
-                  "lampu placeable, dan senjata semprotan terpasang. Scene disimpan.");
+        Debug.Log("[GameplayV2Setup] Polusi+kabut, awan tebal FPS, laut+respawn, grid 48, " +
+                  "lampu placeable, senjata semprotan, siklus 5 hari, panel akhir, sarang hama " +
+                  "berjadwal, dan save/load terpasang. Scene disimpan.");
     }
 
     // ------------------------------------------------------------------
@@ -91,7 +98,7 @@ public static class GameplayV2Setup
             controller = root.AddComponent<PollutionFogController>();
         }
 
-        controller.targetTrees = 20;
+        controller.targetTrees = 100;
         controller.pollutedDensity = 0.028f;
         controller.pollutedColor = new Color(0.38f, 0.37f, 0.32f, 1f);
         controller.pollutedAmbient = 0.62f;
@@ -235,7 +242,7 @@ public static class GameplayV2Setup
 
         if (grid != null)
         {
-            grid.areaSize = 56f;
+            grid.areaSize = 48f;
             grid.cellSize = 2f;
             grid.height = 0.10f;
             grid.cellInset = 0.06f;
@@ -256,10 +263,12 @@ public static class GameplayV2Setup
         TreeEditController controller = Object.FindFirstObjectByType<TreeEditController>(FindObjectsInactive.Include);
         if (controller != null)
         {
-            controller.areaSize = 56f;
+            controller.areaSize = 48f;
             controller.cellSize = 2f;
             controller.grid = grid;
             controller.lampPlacer = placer;
+            controller.game = game;
+            controller.player = player != null ? player.transform : null;
             EditorUtility.SetDirty(controller);
         }
     }
@@ -598,6 +607,263 @@ public static class GameplayV2Setup
         GameObject created = new GameObject(name);
         created.transform.SetParent(parent, false);
         return created;
+    }
+
+    // ------------------------------------------------------------------
+    // Siklus hari, statistik, save/load, panel akhir
+    // ------------------------------------------------------------------
+    static void SetupGameFlow()
+    {
+        GameObject root = EnsureRoot("GameFlow");
+
+        DayCycleManager day = EnsureComponent<DayCycleManager>(root);
+        day.dayLengthSeconds = 240f;
+        day.totalDays = 5;
+        day.startHour = 6;
+        day.targetTrees = 100;
+        EditorUtility.SetDirty(day);
+
+        RunStats stats = EnsureComponent<RunStats>(root);
+        EditorUtility.SetDirty(stats);
+
+        EndGamePanelUI endPanel = EnsureComponent<EndGamePanelUI>(EnsureRoot("EndGameUI"));
+        EditorUtility.SetDirty(endPanel);
+
+        PestWarningUI warning = EnsureComponent<PestWarningUI>(EnsureRoot("PestWarningUI"));
+        EditorUtility.SetDirty(warning);
+
+        GameFlowManager flow = EnsureComponent<GameFlowManager>(root);
+        flow.day = day;
+        flow.stats = stats;
+        flow.endPanel = endPanel;
+        EditorUtility.SetDirty(flow);
+
+        SaveLoader loader = EnsureComponent<SaveLoader>(root);
+        EditorUtility.SetDirty(loader);
+
+        // HUD: hari + jam + target tanam.
+        PestDefenseGame game = Object.FindFirstObjectByType<PestDefenseGame>(FindObjectsInactive.Include);
+        if (game != null)
+        {
+            if (game.hudText != null)
+            {
+                game.hudText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                game.hudText.fontSize = 32;
+                game.hudText.alignment = TextAnchor.MiddleCenter;
+                game.hudText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                EditorUtility.SetDirty(game.hudText);
+            }
+
+            // Daftar pohon diisi runtime oleh ForestGenerator / edit mode / save.
+            game.trees = new TreeDurability[0];
+
+            GameObject pests = GameObject.Find("PestDefense/Pests");
+            if (pests != null) game.pestParent = pests.transform;
+
+            EditorUtility.SetDirty(game);
+        }
+
+        PollutionFogController fog =
+            Object.FindFirstObjectByType<PollutionFogController>(FindObjectsInactive.Include);
+        if (fog != null)
+        {
+            fog.targetTrees = 100;
+            EditorUtility.SetDirty(fog);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Sarang hama berjadwal + beacon
+    // ------------------------------------------------------------------
+    static void SetupNests()
+    {
+        PestDefenseGame game = Object.FindFirstObjectByType<PestDefenseGame>(FindObjectsInactive.Include);
+
+        Transform pestParent = null;
+        GameObject pests = GameObject.Find("PestDefense/Pests");
+        if (pests != null) pestParent = pests.transform;
+
+        PestSpawner[] spawners =
+            Object.FindObjectsByType<PestSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        for (int i = 0; i < spawners.Length; i++)
+        {
+            PestSpawner spawner = spawners[i];
+            if (spawner == null) continue;
+
+            bool right = spawner.name.ToLowerInvariant().Contains("right");
+
+            spawner.game = game;
+            if (spawner.pestPrefab == null && game != null) spawner.pestPrefab = game.pestPrefab;
+            if (spawner.pestParent == null) spawner.pestParent = pestParent;
+
+            // Nest kanan aktif hari 2, nest kiri menyusul hari 4.
+            spawner.activeFromDay = right ? 2 : 4;
+            spawner.warningDuration = 10f;
+            spawner.spawnDuration = 90f;
+            spawner.firstSpawnDelay = 0.5f;
+            spawner.spawnInterval = 12f;
+            spawner.maxAlive = 4;
+            spawner.pestLifetime = 90f;
+            spawner.phase = PestSpawner.Phase.Inactive;
+            spawner.phaseTimer = 0f;
+            spawner.observedDay = -1;
+            EditorUtility.SetDirty(spawner);
+
+            NestBeacon beacon = spawner.GetComponent<NestBeacon>();
+            if (beacon == null) beacon = spawner.gameObject.AddComponent<NestBeacon>();
+            beacon.spawner = spawner;
+            EditorUtility.SetDirty(beacon);
+        }
+
+        if (game != null)
+        {
+            game.spawners = spawners;
+            EditorUtility.SetDirty(game);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Ekonomi awal
+    // ------------------------------------------------------------------
+    static void SetupEconomy()
+    {
+        CurrencySystem currency = Object.FindFirstObjectByType<CurrencySystem>(FindObjectsInactive.Include);
+        if (currency != null)
+        {
+            currency.startingCoins = 60;
+            currency.coins = 60;
+            EditorUtility.SetDirty(currency);
+        }
+
+        InventorySystem inventory = Object.FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
+        if (inventory != null && inventory.startingItems != null)
+        {
+            for (int i = 0; i < inventory.startingItems.Length; i++)
+            {
+                StartingItem item = inventory.startingItems[i];
+                if (item == null) continue;
+                if (!string.IsNullOrEmpty(item.id) && item.id.StartsWith("seed_")) item.amount = 3;
+            }
+
+            EditorUtility.SetDirty(inventory);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Hutan acak
+    // ------------------------------------------------------------------
+    static void SetupForest()
+    {
+        ForestGenerator forest = Object.FindFirstObjectByType<ForestGenerator>(FindObjectsInactive.Include);
+        if (forest == null) return;
+
+        PestDefenseGame game = Object.FindFirstObjectByType<PestDefenseGame>(FindObjectsInactive.Include);
+        TreeCatalog catalog = Object.FindFirstObjectByType<TreeCatalog>(FindObjectsInactive.Include);
+
+        GameObject trees = GameObject.Find("PestDefense/Trees");
+
+        forest.treeCount = 20;
+        forest.areaSize = 60f;
+        forest.minSpacing = 4f;
+        forest.minDistanceFromNest = 6f;
+        forest.game = game;
+        forest.catalog = catalog;
+        if (trees != null) forest.treesParent = trees.transform;
+
+        EditorUtility.SetDirty(forest);
+    }
+
+    // ------------------------------------------------------------------
+    // Bersihkan sisa objek runtime dari play mode sebelumnya
+    // ------------------------------------------------------------------
+    static void CleanupRuntimeObjects()
+    {
+        PestEnemy[] pests = Object.FindObjectsByType<PestEnemy>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < pests.Length; i++)
+            if (pests[i] != null) Object.DestroyImmediate(pests[i].gameObject);
+
+        GameObjectsUnderPests();
+
+        TreeDurability[] trees = Object.FindObjectsByType<TreeDurability>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < trees.Length; i++)
+        {
+            TreeDurability tree = trees[i];
+            if (tree == null) continue;
+
+            string name = tree.gameObject.name;
+            if (name.StartsWith("Forest_") || name.StartsWith("Planted_"))
+                Object.DestroyImmediate(tree.gameObject);
+        }
+
+        // Visual lampu runtime hidup di bawah SunLampPlacer; prop lampu milik
+        // pengguna di tempat lain tidak disentuh.
+        SunLampPlacer placer = Object.FindFirstObjectByType<SunLampPlacer>(FindObjectsInactive.Include);
+        Transform lampRoot = placer != null ? (placer.visualParent != null ? placer.visualParent : placer.transform) : null;
+        if (lampRoot != null)
+        {
+            for (int i = lampRoot.childCount - 1; i >= 0; i--)
+            {
+                Transform child = lampRoot.GetChild(i);
+                if (child == null) continue;
+
+                string name = child.name;
+                if (name.StartsWith("SunLamp_") || name.StartsWith("LampGlow"))
+                    Object.DestroyImmediate(child.gameObject);
+            }
+        }
+    }
+
+    static void GameObjectsUnderPests()
+    {
+        GameObject pests = GameObject.Find("PestDefense/Pests");
+        if (pests == null) return;
+
+        for (int i = pests.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform child = pests.transform.GetChild(i);
+            if (child != null) Object.DestroyImmediate(child.gameObject);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Build Settings
+    // ------------------------------------------------------------------
+    static void SetupBuildScenes()
+    {
+        const string menuPath = "Assets/Scenes/MainMenu.unity";
+        const string gamePath = "Assets/Scenes/BaseMechanic.unity";
+
+        List<EditorBuildSettingsScene> result = new List<EditorBuildSettingsScene>();
+
+        if (File.Exists(menuPath)) result.Add(new EditorBuildSettingsScene(menuPath, true));
+        if (File.Exists(gamePath)) result.Add(new EditorBuildSettingsScene(gamePath, true));
+
+        EditorBuildSettingsScene[] existing = EditorBuildSettings.scenes;
+        for (int i = 0; i < existing.Length; i++)
+        {
+            EditorBuildSettingsScene scene = existing[i];
+            if (scene == null) continue;
+            if (scene.path == menuPath || scene.path == gamePath) continue;
+            result.Add(scene);
+        }
+
+        EditorBuildSettings.scenes = result.ToArray();
+    }
+
+    static GameObject EnsureRoot(string name)
+    {
+        GameObject existing = GameObject.Find(name);
+        return existing != null ? existing : new GameObject(name);
+    }
+
+    static T EnsureComponent<T>(GameObject target) where T : Component
+    {
+        T component = target.GetComponent<T>();
+        if (component == null) component = target.AddComponent<T>();
+        return component;
     }
 
     static void EnsureFolder(string path)

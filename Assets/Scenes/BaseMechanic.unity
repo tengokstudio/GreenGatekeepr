@@ -148,8 +148,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 683eb2c6d4b11ed4baffb742ab4d8d8d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurrencySystem
-  startingCoins: 30
-  coins: 30
+  startingCoins: 60
+  coins: 60
   maxCoins: 999999
 --- !u!4 &2899247
 Transform:
@@ -226,7 +226,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08343b7e101643441b05ade73bfcd586, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridOverlay
-  areaSize: 56
+  areaSize: 48
   cellSize: 2
   height: 0.1
   validColor: {r: 0.06, g: 0.78, b: 0.2, a: 0.34}
@@ -954,6 +954,80 @@ Transform:
   - {fileID: 2045690953}
   m_Father: {fileID: 850497142}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!21 &172145111
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Universal Render Pipeline/Particles/Unlit
+  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _FLIPBOOKBLENDING_OFF
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaClip: 0
+    - _AlphaToMask: 0
+    - _Blend: 0
+    - _BlendOp: 0
+    - _CameraFadingEnabled: 0
+    - _CameraFarFadeDistance: 2
+    - _CameraNearFadeDistance: 1
+    - _ColorMode: 0
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DistortionBlend: 0.5
+    - _DistortionEnabled: 0
+    - _DistortionStrength: 1
+    - _DistortionStrengthScaled: 0.1
+    - _DstBlend: 0
+    - _DstBlendAlpha: 0
+    - _FlipbookBlending: 0
+    - _FlipbookMode: 0
+    - _Mode: 0
+    - _QueueOffset: 0
+    - _SoftParticlesEnabled: 0
+    - _SoftParticlesFarFadeDistance: 1
+    - _SoftParticlesNearFadeDistance: 0
+    - _SrcBlend: 1
+    - _SrcBlendAlpha: 1
+    - _Surface: 0
+    - _ZWrite: 1
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColorAddSubDiff: {r: 0, g: 0, b: 0, a: 0}
+    - _CameraFadeParams: {r: 0, g: 0, b: 0, a: 0}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _SoftParticleFadeParams: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!1 &189431858
 GameObject:
   m_ObjectHideFlags: 0
@@ -1110,6 +1184,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: 596766264}
   m_ActionId: dad70c86-b58c-4b17-88ad-f5e53adf419e
+--- !u!1 &243910616
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 243910618}
+  - component: {fileID: 243910617}
+  m_Layer: 0
+  m_Name: EndGameUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &243910617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243910616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bde89274f035334ebcac83cb36dfc7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EndGamePanelUI
+--- !u!4 &243910618
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243910616}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &261522149
 GameObject:
   m_ObjectHideFlags: 0
@@ -2108,7 +2226,7 @@ MonoBehaviour:
   buttonLabel: {fileID: 853259721}
   hintRoot: {fileID: 531402468}
   hintText: {fileID: 493919276}
-  areaSize: 56
+  areaSize: 48
   cellSize: 2
   minTreeSpacing: 1.8
   minDistanceFromPlayer: 2
@@ -7000,7 +7118,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 547249998}
+  - {fileID: 172145111}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8511,80 +8629,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 535020131}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!21 &547249998
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Universal Render Pipeline/Particles/Unlit
-  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords:
-  - _FLIPBOOKBLENDING_OFF
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs:
-    - _BaseMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _BumpMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _EmissionMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Ints: []
-    m_Floats:
-    - _AlphaClip: 0
-    - _AlphaToMask: 0
-    - _Blend: 0
-    - _BlendOp: 0
-    - _CameraFadingEnabled: 0
-    - _CameraFarFadeDistance: 2
-    - _CameraNearFadeDistance: 1
-    - _ColorMode: 0
-    - _Cull: 2
-    - _Cutoff: 0.5
-    - _DistortionBlend: 0.5
-    - _DistortionEnabled: 0
-    - _DistortionStrength: 1
-    - _DistortionStrengthScaled: 0.1
-    - _DstBlend: 0
-    - _DstBlendAlpha: 0
-    - _FlipbookBlending: 0
-    - _FlipbookMode: 0
-    - _Mode: 0
-    - _QueueOffset: 0
-    - _SoftParticlesEnabled: 0
-    - _SoftParticlesFarFadeDistance: 1
-    - _SoftParticlesNearFadeDistance: 0
-    - _SrcBlend: 1
-    - _SrcBlendAlpha: 1
-    - _Surface: 0
-    - _ZWrite: 1
-    m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _BaseColorAddSubDiff: {r: 0, g: 0, b: 0, a: 0}
-    - _CameraFadeParams: {r: 0, g: 0, b: 0, a: 0}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _SoftParticleFadeParams: {r: 0, g: 0, b: 0, a: 0}
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1 &551227813
 GameObject:
   m_ObjectHideFlags: 0
@@ -10060,7 +10104,7 @@ MonoBehaviour:
   game: {fileID: 1497399624}
   player: {fileID: 1955228529825531625}
   treesParent: {fileID: 6870701}
-  treeCount: 40
+  treeCount: 20
   areaSize: 60
   minSpacing: 4
   minDistanceFromPlayer: 8
@@ -11667,12 +11711,12 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 34
+    m_FontSize: 32
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
     m_MaxSize: 40
-    m_Alignment: 3
+    m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 1
@@ -11902,6 +11946,50 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1039808853}
   m_Mesh: {fileID: 1649836035825008775, guid: c75f7715a17328147b0a98e0c421ed09, type: 3}
+--- !u!1 &1064856698
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1064856700}
+  - component: {fileID: 1064856699}
+  m_Layer: 0
+  m_Name: PestWarningUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1064856699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1064856698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de44222fd23df9d4e8a58f69306fc8ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PestWarningUI
+--- !u!4 &1064856700
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1064856698}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1096945332
 GameObject:
   m_ObjectHideFlags: 0
@@ -12487,6 +12575,105 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1164118048}
   m_CullTransparentMesh: 1
+--- !u!1 &1165747477
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1165747482}
+  - component: {fileID: 1165747481}
+  - component: {fileID: 1165747480}
+  - component: {fileID: 1165747479}
+  - component: {fileID: 1165747478}
+  m_Layer: 0
+  m_Name: GameFlow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1165747478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165747477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd64fb0a73d00547aa4af87699d8789, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveLoader
+--- !u!114 &1165747479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165747477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bddbc29a7f97b847b8c8358ab24321a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameFlowManager
+  day: {fileID: 1165747481}
+  stats: {fileID: 1165747480}
+  endPanel: {fileID: 243910617}
+  ended: 0
+  won: 0
+--- !u!114 &1165747480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165747477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b975588e64044e42b55960f1cc6982a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RunStats
+  plantedTotal: 0
+  pestsKilled: 0
+  treesDestroyedByPests: 0
+  species: []
+--- !u!114 &1165747481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165747477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fe783f7867624542ba4f36f3404c6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayCycleManager
+  dayLengthSeconds: 240
+  totalDays: 5
+  startHour: 6
+  targetTrees: 100
+  currentDay: 1
+  dayElapsed: 0
+  finished: 0
+--- !u!4 &1165747482
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165747477}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1197429740
 GameObject:
   m_ObjectHideFlags: 0
@@ -13172,6 +13359,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1338546391}
   - component: {fileID: 1338546390}
+  - component: {fileID: 1338546392}
   m_Layer: 0
   m_Name: Nest_Right
   m_TagString: Untagged
@@ -13194,14 +13382,20 @@ MonoBehaviour:
   pestPrefab: {fileID: 1332997969060886857, guid: b3e44d8217d8b0543bc45b8c5deeb67c, type: 3}
   pestParent: {fileID: 1924490589}
   game: {fileID: 1497399624}
-  firstSpawnDelay: 2
+  activeFromDay: 2
+  warningDuration: 10
+  spawnDuration: 90
+  firstSpawnDelay: 0.5
   spawnInterval: 12
-  spawnDuration: 60
   maxAlive: 4
+  pestLifetime: 90
   spawnRadius: 1.6
   onSpawned:
     m_PersistentCalls:
       m_Calls: []
+  phase: 0
+  phaseTimer: 0
+  observedDay: -1
 --- !u!4 &1338546391
 Transform:
   m_ObjectHideFlags: 0
@@ -13222,6 +13416,23 @@ Transform:
   - {fileID: 1599957087}
   m_Father: {fileID: 1588353331}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1338546392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1338546389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a53bc6597dc96846af878209727e72c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NestBeacon
+  spawner: {fileID: 1338546390}
+  warningColor: {r: 1, g: 0.42, b: 0.08, a: 1}
+  activeColor: {r: 1, g: 0.55, b: 0.14, a: 1}
+  warningLightIntensity: 7
+  activeLightIntensity: 4
 --- !u!1 &1341286026
 GameObject:
   m_ObjectHideFlags: 0
@@ -13917,14 +14128,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9da722d91e900d42b738096262e1347, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PestDefenseGame
-  trees:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  trees: []
   spawners:
-  - {fileID: 2098855463}
   - {fileID: 1338546390}
+  - {fileID: 2098855463}
   pestParent: {fileID: 1924490589}
   pestPrefab: {fileID: 1332997969060886857, guid: b3e44d8217d8b0543bc45b8c5deeb67c, type: 3}
   hudText: {fileID: 986853780}
@@ -14313,7 +14520,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 267cb6f9330ef68499d559d772843995, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PollutionFogController
-  targetTrees: 20
+  targetTrees: 100
   updateInterval: 0.5
   pollutedDensity: 0.028
   pollutedColor: {r: 0.38, g: 0.37, b: 0.32, a: 1}
@@ -16394,7 +16601,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 12}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1910528345
 MonoBehaviour:
@@ -16778,11 +16985,11 @@ MonoBehaviour:
     maxStack: 30
   startingItems:
   - id: seed_pohon
-    amount: 2
+    amount: 3
   - id: seed_pine
-    amount: 2
+    amount: 3
   - id: seed_sawit
-    amount: 2
+    amount: 3
   - id: watering_can
     amount: 1
   - id: sun_lamp
@@ -17207,7 +17414,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 4}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &2041724499
 MonoBehaviour:
@@ -17487,6 +17694,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2098855462}
   - component: {fileID: 2098855463}
+  - component: {fileID: 2098855464}
   m_Layer: 0
   m_Name: Nest_Left
   m_TagString: Untagged
@@ -17529,14 +17737,37 @@ MonoBehaviour:
   pestPrefab: {fileID: 1332997969060886857, guid: b3e44d8217d8b0543bc45b8c5deeb67c, type: 3}
   pestParent: {fileID: 1924490589}
   game: {fileID: 1497399624}
-  firstSpawnDelay: 2
+  activeFromDay: 4
+  warningDuration: 10
+  spawnDuration: 90
+  firstSpawnDelay: 0.5
   spawnInterval: 12
-  spawnDuration: 60
   maxAlive: 4
+  pestLifetime: 90
   spawnRadius: 1.6
   onSpawned:
     m_PersistentCalls:
       m_Calls: []
+  phase: 0
+  phaseTimer: 0
+  observedDay: -1
+--- !u!114 &2098855464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2098855461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a53bc6597dc96846af878209727e72c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NestBeacon
+  spawner: {fileID: 2098855463}
+  warningColor: {r: 1, g: 0.42, b: 0.08, a: 1}
+  activeColor: {r: 1, g: 0.55, b: 0.14, a: 1}
+  warningLightIntensity: 7
+  activeLightIntensity: 4
 --- !u!1 &2100805607
 GameObject:
   m_ObjectHideFlags: 0
@@ -18650,3 +18881,6 @@ SceneRoots:
   - {fileID: 1544077798}
   - {fileID: 933325541}
   - {fileID: 686646644}
+  - {fileID: 1165747482}
+  - {fileID: 243910618}
+  - {fileID: 1064856700}

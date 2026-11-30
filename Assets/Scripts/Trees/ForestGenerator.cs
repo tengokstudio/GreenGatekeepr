@@ -4,11 +4,13 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// [General] Menaruh 40 pohon acak dari 4 variasi di area 100x100 sekitar player.
+/// [General] Menaruh 20 pohon acak dari 3 variasi di area 60x60 sekitar player.
 /// Pohon yang dibuat ikut didaftarkan ke PestDefenseGame supaya bisa diserang hama.
 ///
 /// Layout hanya diacak SEKALI. Seed dan daftar pohon yang sudah hancur disimpan di
 /// PlayerPrefs per scene, jadi setiap run hutan yang sama muncul lagi di posisi yang sama.
+/// Main Menu &gt; Mulai Baru memanggil <see cref="RequestNewLayout"/> supaya run baru
+/// mendapat susunan pohon yang berbeda.
 /// </summary>
 [DisallowMultipleComponent]
 public class ForestGenerator : MonoBehaviour
@@ -20,7 +22,7 @@ public class ForestGenerator : MonoBehaviour
     public Transform treesParent;
 
     [Header("Placement")]
-    public int treeCount = 40;
+    public int treeCount = 20;
     public float areaSize = 60f;
     public float minSpacing = 4f;
     public float minDistanceFromPlayer = 8f;
@@ -40,9 +42,12 @@ public class ForestGenerator : MonoBehaviour
 
     bool generated;
 
+    static bool newLayoutRequested;
+
     const string KeyPrefix = "GG.Forest.";
-    // Naikkan kalau daftar jenis pohon berubah supaya layout lama tidak dipakai lagi.
-    const string LayoutVersion = "v2";
+    // Naikkan kalau jumlah jenis/jumlah pohon berubah supaya layout lama
+    // (dengan daftar pohon mati dari run sebelumnya) tidak dipakai lagi.
+    const string LayoutVersion = "v3";
 
     void Start()
     {
@@ -53,6 +58,13 @@ public class ForestGenerator : MonoBehaviour
     {
         if (generated) return;
         generated = true;
+
+        // Run baru (Main Menu / Retry): hutan diacak ulang.
+        if (newLayoutRequested)
+        {
+            newLayoutRequested = false;
+            ResetSavedLayout();
+        }
 
         if (catalog == null) catalog = FindFirstObjectByType<TreeCatalog>();
         if (game == null) game = PestDefenseGame.Instance;
@@ -95,7 +107,7 @@ public class ForestGenerator : MonoBehaviour
         int placed = 0;
         int created = 0;
         int attempts = 0;
-        int maxAttempts = Mathf.Max(1, treeCount) * 40;
+        int maxAttempts = Mathf.Max(1, treeCount) * 60;
 
         while (placed < treeCount && attempts < maxAttempts)
         {
@@ -197,7 +209,13 @@ public class ForestGenerator : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    /// <summary>Hapus save layout hutan untuk scene aktif (menu Tools > Tree Edit > Reset Forest Save).</summary>
+    /// <summary>Minta layout baru untuk run berikutnya (dipanggil Main Menu &gt; Mulai Baru / Retry).</summary>
+    public static void RequestNewLayout()
+    {
+        newLayoutRequested = true;
+    }
+
+    /// <summary>Hapus save layout hutan untuk scene aktif (menu Tools &gt; Tree Edit &gt; Reset Forest Save).</summary>
     public static void ResetSavedLayout()
     {
         PlayerPrefs.DeleteKey(SaveKey("seed"));

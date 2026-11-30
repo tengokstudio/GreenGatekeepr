@@ -76,9 +76,9 @@ public static class InventorySetup
         // [General] Stok awal: 2 bibit tiap variasi + alat permanen + pupuk.
         system.startingItems = new StartingItem[]
         {
-            new StartingItem { id = GameItems.SeedPohon, amount = 2 },
-            new StartingItem { id = GameItems.SeedPine, amount = 2 },
-            new StartingItem { id = GameItems.SeedSawit, amount = 2 },
+            new StartingItem { id = GameItems.SeedPohon, amount = 3 },
+            new StartingItem { id = GameItems.SeedPine, amount = 3 },
+            new StartingItem { id = GameItems.SeedSawit, amount = 3 },
             new StartingItem { id = GameItems.WateringCan, amount = 1 },
             new StartingItem { id = GameItems.SunLamp, amount = 2 },
             new StartingItem { id = GameItems.Fertilizer, amount = 6 }

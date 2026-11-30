@@ -38,8 +38,8 @@ public class TreeEditController : MonoBehaviour
     public Text hintText;
 
     [Header("Placement")]
-    [Tooltip("Ukuran area tanam (mengikuti grid 60x60).")]
-    public float areaSize = 60f;
+    [Tooltip("Ukuran area tanam (mengikuti grid 48x48).")]
+    public float areaSize = 48f;
     public float cellSize = 2f;
     public float minTreeSpacing = 1.8f;
     public float minDistanceFromPlayer = 2f;
@@ -303,6 +303,8 @@ public class TreeEditController : MonoBehaviour
         if (game == null) game = PestDefenseGame.Instance;
         if (game != null) game.UnregisterTree(tree);
 
+        if (RunStats.Instance != null) RunStats.Instance.UnregisterPlant(tree);
+
         if (!string.IsNullOrEmpty(itemId))
         {
             if (inventory == null) inventory = InventorySystem.Instance;
@@ -453,6 +455,8 @@ public class TreeEditController : MonoBehaviour
 
         if (game == null) game = PestDefenseGame.Instance;
         if (game != null) game.RegisterTree(tree);
+
+        if (RunStats.Instance != null) RunStats.Instance.RegisterPlant(variant);
 
         int left = inventory.CountItem(itemId);
         ShowHint(left > 0

@@ -36,7 +36,7 @@ public class TreeGrowth : MonoBehaviour
 {
     public const int MatureStage = 3;
 
-    // Pupuk: 10 detik -> 7 detik, HP maks 200 -> 250.
+    // Pupuk: 8 detik -> 5.6 detik, HP maks +25%.
     public const float FertilizerSpeedFactor = 0.70f;
     public const float FertilizerHealthFactor = 1.25f;
 
@@ -46,7 +46,7 @@ public class TreeGrowth : MonoBehaviour
 
     [Header("Progress")]
     public int stageIndex;
-    public float stageDuration = 10f;
+    public float stageDuration = 8f;
     public float stageTimer;
 
     [Header("Perawatan tahap ini")]
@@ -157,6 +157,40 @@ public class TreeGrowth : MonoBehaviour
         ApplyStageVisuals();
         CreateLabel();
         RefreshLabel();
+    }
+
+    /// <summary>Dipanggil SaveLoader setelah Initialize untuk memulihkan progres tumbuh.</summary>
+    public void RestoreState(int savedStage, float savedTimer, bool watered, bool fertilized,
+        float savedHealthRatio)
+    {
+        stageIndex = Mathf.Clamp(savedStage, 0, MatureStage);
+        stageTimer = Mathf.Max(0f, savedTimer);
+        fertilizerApplied = fertilized && stageIndex < MatureStage;
+        waterApplied = watered && stageIndex < MatureStage;
+
+        baseMaxHealth = variant != null && variant.maxHealth > 0f
+            ? variant.maxHealth
+            : (tree != null ? tree.maxHealth : 150f);
+
+        ApplyStageVisuals();
+
+        if (fertilizerApplied && tree != null)
+            tree.SetMaxHealth(baseMaxHealth * FertilizerHealthFactor, true);
+
+        if (IsMature)
+        {
+            // Jangan biarkan label "Pohon Dewasa" menumpuk lama setelah load.
+            matureAt = Time.time - 5f;
+            commodityTimer = 0f;
+            DestroyLabel();
+        }
+        else
+        {
+            RefreshLabel();
+        }
+
+        if (tree != null && savedHealthRatio > 0f && savedHealthRatio < 0.999f)
+            tree.RestoreHealth(savedHealthRatio);
     }
 
     // ------------------------------------------------------------------
