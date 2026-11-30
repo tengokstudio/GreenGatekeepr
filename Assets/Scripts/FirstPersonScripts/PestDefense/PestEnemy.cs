@@ -43,6 +43,8 @@ public class PestEnemy : MonoBehaviour, IDamageable
     public UnityEvent onAttackTree;
     public UnityEvent onDeath;
 
+    [SerializeField] Animator baraAnimator;
+    static readonly int IsAttacking = Animator.StringToHash("IsAttacking");
     static Material markerMaterial;
 
     PestDefenseGame game;
@@ -120,7 +122,9 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (despawning) return;
 
         // [Isometric] Edit mode mem-pause seluruh AI hama.
-        if (game != null && game.EditMode) return;
+        bool paused = game != null && game.EditMode;
+        if (baraAnimator != null) baraAnimator.speed = paused ? 0f : 1f;
+        if (paused) return;
 
         // [FPS] Hama hidup punya batas umur.
         aliveTime += Time.deltaTime;
@@ -133,16 +137,23 @@ public class PestEnemy : MonoBehaviour, IDamageable
         // Semua pohon sudah habis: hama berkeliaran sebentar lalu pergi.
         if (game != null && game.AllTreesDestroyed)
         {
+            if (baraAnimator != null) baraAnimator.speed = 0f;
             if (treesGoneAt < 0f) treesGoneAt = Time.time;
             if (Time.time - treesGoneAt >= despawnAfterTreesGone) StartDespawn();
             return;
         }
 
         if (target == null || !target.IsAlive) PickTarget();
-        if (target == null) return;
+        if (target == null)
+        {
+            if (baraAnimator != null) baraAnimator.speed = 0f;
+            return;
+        }
 
         MoveToTree();
-        TryAttack();
+        bool inRange = Vector3.Distance(transform.position, target.transform.position) <= attackRange + 0.35f;
+        if (baraAnimator != null) baraAnimator.SetBool(IsAttacking, inRange);
+        if (inRange) TryAttack();
     }
 
     void PickTarget()
@@ -179,8 +190,6 @@ public class PestEnemy : MonoBehaviour, IDamageable
     {
         if (target == null || !target.IsAlive) return;
 
-        float distanceToTree = Vector3.Distance(transform.position, target.transform.position);
-        if (distanceToTree > attackRange + 0.35f) return;
         if (Time.time < nextAttackTime) return;
 
         nextAttackTime = Time.time + Mathf.Max(0.1f, attackInterval);
@@ -198,7 +207,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
             }
         }
 
-        StartCoroutine(BiteRoutine());
+        if (baraAnimator == null) StartCoroutine(BiteRoutine());
     }
 
     IEnumerator BiteRoutine()
@@ -222,6 +231,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
     void Die()
     {
         dead = true;
+        if (baraAnimator != null) baraAnimator.speed = 0f;
         corpseAge = 0f;
         corpseStartScale = transform.localScale;
         corpseStartRotation = transform.rotation;
@@ -339,6 +349,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (dead || despawning) return;
 
         despawning = true;
+        if (baraAnimator != null) baraAnimator.speed = 0f;
         target = null;
         if (game != null) game.UnregisterPest(this);
         if (ownCollider != null) ownCollider.enabled = false;

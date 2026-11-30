@@ -230,8 +230,8 @@ public static class PestDefenseSetup
     static GameObject EnsurePestPrefab(Material bodyMat, Material headMat, Material eyeMat)
     {
         if (!AssetDatabase.IsValidFolder("Assets/Prefabs")) AssetDatabase.CreateFolder("Assets", "Prefabs");
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)
-            AssetDatabase.DeleteAsset(PrefabPath);
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        if (existing != null) return existing;
 
         GameObject pest = new GameObject("Pest");
 
