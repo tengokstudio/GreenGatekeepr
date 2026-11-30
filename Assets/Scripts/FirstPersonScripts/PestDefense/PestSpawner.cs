@@ -3,31 +3,52 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// Sarang hama. Memunculkan satu hama setiap <see cref="spawnInterval"/> detik,
-/// berhenti total setelah <see cref="spawnDuration"/> detik ATAU semua pohon habis.
-/// Jumlah hama hidup dibatasi <see cref="maxAlive"/> supaya layar tidak penuh.
+/// [World] Sarang hama dengan jadwal per hari:
+///  - Sebelum <see cref="activeFromDay"/>: diam.
+///  - Hari aktif: peringatan <see cref="warningDuration"/> detik (sarang menyala),
+///    lalu gelombang spawn selama <see cref="spawnDuration"/> detik.
+///  - Hama hidup hilang sendiri setelah <see cref="pestLifetime"/> detik.
+/// Timer ikut pause saat edit mode isometric dan saat panel akhir (Time.timeScale = 0).
 /// </summary>
 [DisallowMultipleComponent]
 public class PestSpawner : MonoBehaviour
 {
+    public enum Phase
+    {
+        Inactive,
+        Warning,
+        Spawning,
+        Done
+    }
+
     [Header("References")]
     public GameObject pestPrefab;
     public Transform pestParent;
     public PestDefenseGame game;
 
+    [Header("Jadwal Hari")]
+    [Tooltip("Hari pertama sarang ini aktif. 0 = aktif sejak hari 1.")]
+    public int activeFromDay = 1;
+
+    [Tooltip("Lama peringatan sebelum hama pertama muncul (detik).")]
+    public float warningDuration = 10f;
+
+    [Tooltip("Lama gelombang spawn dalam satu hari (detik).")]
+    public float spawnDuration = 90f;
+
     [Header("Timing")]
-    [Tooltip("Jeda sebelum hama pertama muncul (detik).")]
-    public float firstSpawnDelay = 1f;
+    [Tooltip("Jeda sebelum hama pertama muncul setelah peringatan (detik).")]
+    public float firstSpawnDelay = 0.5f;
 
     [Tooltip("Jarak antar spawn (detik).")]
-    public float spawnInterval = 5f;
-
-    [Tooltip("Berapa lama sarang terus spawn sebelum berhenti (detik).")]
-    public float spawnDuration = 60f;
+    public float spawnInterval = 12f;
 
     [Header("Batas")]
     [Tooltip("Maksimum hama hidup dari sarang ini. Spawn ditahan kalau sudah penuh.")]
     public int maxAlive = 4;
+
+    [Tooltip("Hama hidup menghilang setelah umur ini (detik).")]
+    public float pestLifetime = 90f;
 
     [Header("Placement")]
     [Tooltip("Hama muncul di dalam radius ini dari sarang (meter).")]
@@ -39,16 +60,20 @@ public class PestSpawner : MonoBehaviour
     [System.Serializable]
     public class PestSpawnedEvent : UnityEvent<PestEnemy> { }
 
-    float startTime;
-    float nextSpawnTime;
-    float pauseStart;
-    bool paused;
-    bool stopped;
-    int spawnedCount;
+    [Header("State (jangan diubah manual)")]
+    public Phase phase = Phase.Inactive;
+    public float phaseTimer;
+    public int observedDay = -1;
 
+    float nextSpawnTimer;
+    int spawnedCount;
     readonly List<PestEnemy> alivePests = new List<PestEnemy>();
 
-    public bool IsStopped => stopped;
+    public bool WarningActive => phase == Phase.Warning;
+    public bool SpawningActive => phase == Phase.Spawning;
+    public bool IsActiveToday => phase == Phase.Warning || phase == Phase.Spawning;
+    public float WarningSecondsLeft => phase == Phase.Warning ? Mathf.Max(0f, warningDuration - phaseTimer) : 0f;
+    public float SpawningSecondsLeft => phase == Phase.Spawning ? Mathf.Max(0f, spawnDuration - phaseTimer) : 0f;
     public int SpawnedCount => spawnedCount;
 
     /// <summary>Jumlah hama yang masih hidup (mayat tidak dihitung).</summary>
@@ -68,66 +93,86 @@ public class PestSpawner : MonoBehaviour
 
     void Start()
     {
-        startTime = Time.time;
-        nextSpawnTime = Time.time + Mathf.Max(0f, firstSpawnDelay);
-
         if (game == null) game = PestDefenseGame.Instance;
         if (pestParent == null)
         {
             GameObject parent = GameObject.Find("Pests");
             if (parent != null) pestParent = parent.transform;
         }
+
+        int day = DayCycleManager.Instance != null ? DayCycleManager.Instance.currentDay : 1;
+        observedDay = day;
+        BeginDay(day);
     }
 
     void Update()
     {
         if (game == null) game = PestDefenseGame.Instance;
 
-        // [Isometric] Edit mode: spawner ikut pause, timer digeser saat resume.
-        if (game != null && game.EditMode)
+        // Edit mode mem-pause hama, jadi jadwal sarang juga pause.
+        if (game != null && game.EditMode) return;
+
+        int day = DayCycleManager.Instance != null ? DayCycleManager.Instance.currentDay : observedDay;
+        if (day != observedDay)
         {
-            if (!paused)
-            {
-                paused = true;
-                pauseStart = Time.time;
-            }
+            observedDay = day;
+            BeginDay(day);
+        }
+
+        float delta = Time.deltaTime;
+        if (delta <= 0f) return;
+
+        if (phase == Phase.Warning)
+        {
+            phaseTimer += delta;
+            if (phaseTimer >= warningDuration)
+                BeginSpawning();
             return;
         }
 
-        if (paused)
-        {
-            float pauseDuration = Time.time - pauseStart;
-            startTime += pauseDuration;
-            nextSpawnTime += pauseDuration;
-            paused = false;
-        }
+        if (phase != Phase.Spawning) return;
 
-        if (stopped) return;
-
-        if (Time.time - startTime >= spawnDuration)
+        phaseTimer += delta;
+        if (phaseTimer >= spawnDuration)
         {
-            StopSpawning("waktu habis");
+            phase = Phase.Done;
+            Debug.Log("[PestSpawner] " + name + " selesai gelombang hari " + day +
+                      " (total " + spawnedCount + " hama).");
             return;
         }
 
-        if (game != null && game.AllTreesDestroyed)
+        if (game != null && game.AllTreesDestroyed) return;
+
+        nextSpawnTimer -= delta;
+        if (nextSpawnTimer > 0f) return;
+        if (maxAlive > 0 && AliveCount >= maxAlive) return;
+
+        SpawnPest();
+        nextSpawnTimer = Mathf.Max(0.5f, spawnInterval);
+    }
+
+    void BeginDay(int day)
+    {
+        phaseTimer = 0f;
+        nextSpawnTimer = 0f;
+
+        if (activeFromDay > 0 && day < activeFromDay)
         {
-            StopSpawning("semua pohon hancur");
+            phase = Phase.Inactive;
             return;
         }
 
-        while (Time.time >= nextSpawnTime)
-        {
-            nextSpawnTime += Mathf.Max(0.1f, spawnInterval);
+        phase = Phase.Warning;
+        Debug.Log("[PestSpawner] " + name + " mulai peringatan hama (hari " + day +
+                  ", spawn dalam " + warningDuration + " detik).");
+    }
 
-            // Jangan menumpuk spawn setelah frame yang sangat lambat.
-            if (Time.time - startTime > spawnDuration) break;
-
-            // Sudah penuh: tahan spawn sampai ada hama yang mati.
-            if (maxAlive > 0 && AliveCount >= maxAlive) break;
-
-            SpawnPest();
-        }
+    void BeginSpawning()
+    {
+        phase = Phase.Spawning;
+        phaseTimer = 0f;
+        nextSpawnTimer = Mathf.Max(0.05f, firstSpawnDelay);
+        Debug.Log("[PestSpawner] " + name + " mulai spawn hama selama " + spawnDuration + " detik.");
     }
 
     void SpawnPest()
@@ -144,6 +189,8 @@ public class PestSpawner : MonoBehaviour
         PestEnemy pest = pestObject.GetComponent<PestEnemy>();
         if (pest != null)
         {
+            // Hama hidup menghilang setelah 90 detik (default baru).
+            pest.maxLifetime = Mathf.Max(0f, pestLifetime);
             alivePests.Add(pest);
             pest.Initialize(game);
             onSpawned?.Invoke(pest);
@@ -152,9 +199,9 @@ public class PestSpawner : MonoBehaviour
 
     public void StopSpawning(string reason)
     {
-        if (stopped) return;
+        if (phase == Phase.Done) return;
 
-        stopped = true;
+        phase = Phase.Done;
         Debug.Log("[PestSpawner] " + name + " berhenti spawn: " + reason +
                   " (total " + spawnedCount + " hama).");
     }

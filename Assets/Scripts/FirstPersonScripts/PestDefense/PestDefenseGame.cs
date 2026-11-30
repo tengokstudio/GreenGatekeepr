@@ -37,6 +37,24 @@ public class PestDefenseGame : MonoBehaviour
 
     public int PestsAlive => pests.Count;
     public int Kills => kills;
+
+    /// <summary>Jumlah pohon tanam player yang masih hidup (dipakai target 100 pohon).</summary>
+    public int PlantedAlive
+    {
+        get
+        {
+            EnsureTreeList();
+
+            int count = 0;
+            for (int i = 0; i < allTrees.Count; i++)
+            {
+                TreeDurability tree = allTrees[i];
+                if (tree != null && tree.plantedByPlayer && tree.IsAlive) count++;
+            }
+
+            return count;
+        }
+    }
     public float Elapsed => ready ? Mathf.Max(0f, Time.time - startTime - pausedTime -
         (editMode ? Time.time - pauseStart : 0f)) : 0f;
 
@@ -164,6 +182,15 @@ public class PestDefenseGame : MonoBehaviour
     {
         kills++;
         if (pest != null) pests.Remove(pest);
+
+        if (RunStats.Instance != null)
+            RunStats.Instance.NotifyPestKilled();
+    }
+
+    /// <summary>Dipanggil SaveLoader supaya jumlah kill tetap sama setelah load.</summary>
+    public void SetSessionKills(int value)
+    {
+        kills = Mathf.Max(0, value);
     }
 
     public TreeDurability GetNearestTree(Vector3 from)
@@ -194,25 +221,23 @@ public class PestDefenseGame : MonoBehaviour
 
         EnsureTreeList();
 
-        int totalTrees = allTrees.Count;
-        int alive = TreesAlive;
-        string time = FormatTime(Elapsed) + " / " + FormatTime(roundDuration);
+        DayCycleManager day = DayCycleManager.Instance;
+        int planted = PlantedAlive;
+        int target = day != null ? Mathf.Max(1, day.targetTrees) : 100;
+        string dayLabel = day != null ? day.DayLabel : "HARI 1 / 5";
+        string clock = day != null ? day.ClockLabel : "--:--";
 
         string state;
-        if (EditMode) state = "  |  EDIT MODE";
-        else if (AllTreesDestroyed) state = "  |  SEMUA POHON HANCUR";
-        else if (TimeUp) state = "  |  SPAWN BERHENTI";
+        if (EditMode) state = "  |  EDIT MODE (waktu berhenti)";
+        else if (GameFlowManager.Instance != null && GameFlowManager.Instance.ended)
+            state = GameFlowManager.Instance.won ? "  |  TARGET TERCAPAI" : "  |  WAKTU HABIS";
+        else if (day != null && day.TimeUp) state = "  |  WAKTU HABIS";
         else state = "";
 
-        hudText.text = "POHON " + alive + "/" + totalTrees +
+        hudText.text = dayLabel +
+                       "   |   " + clock +
+                       "   |   TANAM " + planted + "/" + target +
                        "   |   HAMA " + PestsAlive +
-                       "   |   KILL " + kills +
-                       "   |   " + time + state;
-    }
-
-    static string FormatTime(float seconds)
-    {
-        int total = Mathf.Max(0, Mathf.FloorToInt(seconds));
-        return (total / 60).ToString("00") + ":" + (total % 60).ToString("00");
+                       "   |   KILL " + kills + state;
     }
 }
