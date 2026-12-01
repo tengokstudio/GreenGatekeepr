@@ -144,13 +144,13 @@ public class MobileCameraRig : MonoBehaviour
     }
 
     [Header("First Person: mata dan langkah")]
-    [Tooltip("Posisi mata relatif karakter (tinggi karakter 1.54 m).")]
-    public Vector3 firstPersonEye = new Vector3(0f, 1.16f, 0.22f);
+    [Tooltip("Posisi mata relatif karakter (tinggi karakter 1.65 m).")]
+    public Vector3 firstPersonEye = new Vector3(0f, 1.31f, 0.15f);
     [Tooltip("Batas menunduk / mendongak (derajat).")]
     public Vector2 lookRange = new Vector2(-60f, 84f);
-    public float bobHeight = 0.07f;
-    public float bobSide = 0.025f;
-    public float bobStepLength = 0.8f;
+    public float bobHeight = 0.025f;
+    public float bobSide = 0.008f;
+    public float bobStepLength = 0.95f;
 
     View transitionFrom;
     float transition = 1f;
@@ -160,8 +160,9 @@ public class MobileCameraRig : MonoBehaviour
     CharacterController body;
     Transform model;
     Transform head;
+    Transform neck;
     [Tooltip("Jarak model bergeser ke belakang saat menunduk (meter).")]
-    public float bodyBack = 0.14f;
+    public float bodyBack = 0.03f;
     [Tooltip("Kepala disembunyikan kalau kamera lebih dekat dari ini ke tengah kepala.")]
     public float headHideDistance = 0.75f;
     const float HeadCenterHeight = 0.3f;
@@ -269,7 +270,8 @@ public class MobileCameraRig : MonoBehaviour
         bobSteps = Mathf.Repeat(bobSteps + speed * Time.deltaTime / Mathf.Max(0.1f, bobStepLength), 2f);
 
         // Naik-turun sekali tiap langkah, goyang kiri-kanan sekali tiap dua langkah.
-        float up = (Mathf.Abs(Mathf.Sin(bobSteps * Mathf.PI)) - 0.6f) * bobHeight;
+        // Kosinus penuh (tanpa sudut tajam di titik bawah) supaya ayunannya lembut.
+        float up = -0.5f * Mathf.Cos(bobSteps * 2f * Mathf.PI) * bobHeight;
         float side = Mathf.Sin(bobSteps * Mathf.PI) * bobSide;
         return desired + (Vector3.up * up + yawRotation * Vector3.right * side) * bobWeight;
     }
@@ -346,6 +348,9 @@ public class MobileCameraRig : MonoBehaviour
         // Saat menunduk model digeser sedikit ke belakang mata, supaya perut chibi
         // tidak menutupi kaki.
         float back = bodyBack * Mathf.InverseLerp(20f, 70f, pitch);
+        // Animasi lari mencondongkan badan; mundurkan sebanyak itu supaya dada tidak masuk kamera.
+        if (neck != null)
+            back += Mathf.Max(0f, Vector3.Dot(neck.position - model.position, model.forward));
         model.position = player.position - model.forward * back;
     }
 
@@ -358,7 +363,10 @@ public class MobileCameraRig : MonoBehaviour
 
         model = animated.transform;
         foreach (Transform bone in model.GetComponentsInChildren<Transform>())
+        {
             if (bone.name == "Head") head = bone;
+            if (bone.name == "Neck") neck = bone;
+        }
 
         BuildHeadless();
     }
@@ -371,7 +379,9 @@ public class MobileCameraRig : MonoBehaviour
         if (skin == null || head == null || !skin.sharedMesh.isReadable) return;
 
         fullMesh = skin.sharedMesh;
-        int headIndex = System.Array.IndexOf(skin.bones, head);
+        // Kepala beserta anak tulangnya (rambut).
+        Transform[] bones = skin.bones;
+        bool[] hidden = System.Array.ConvertAll(bones, bone => bone != null && bone.IsChildOf(head));
         BoneWeight[] weights = fullMesh.boneWeights;
 
         headlessMesh = Instantiate(fullMesh);
@@ -382,9 +392,9 @@ public class MobileCameraRig : MonoBehaviour
             for (int i = 0; i < source.Length; i += 3)
             {
                 // boneIndex0 adalah bobot terbesar.
-                if (weights[source[i]].boneIndex0 == headIndex ||
-                    weights[source[i + 1]].boneIndex0 == headIndex ||
-                    weights[source[i + 2]].boneIndex0 == headIndex) continue;
+                if (hidden[weights[source[i]].boneIndex0] ||
+                    hidden[weights[source[i + 1]].boneIndex0] ||
+                    hidden[weights[source[i + 2]].boneIndex0]) continue;
 
                 kept.Add(source[i]);
                 kept.Add(source[i + 1]);
