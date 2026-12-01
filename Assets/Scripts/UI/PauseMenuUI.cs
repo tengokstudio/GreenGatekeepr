@@ -1,11 +1,9 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
 /// [UI] Tombol jeda + menu jeda: Lanjutkan, atau Simpan &amp; Menu Utama.
-/// Dipasang otomatis oleh <see cref="GameFlowManager"/>. Tombol Escape / Back
-/// Android juga membuka menu ini.
+/// Dipasang otomatis oleh <see cref="GameFlowManager"/>.
 /// </summary>
 [DisallowMultipleComponent]
 public class PauseMenuUI : MonoBehaviour
@@ -21,8 +19,8 @@ public class PauseMenuUI : MonoBehaviour
 
     void Build()
     {
-        // Di bawah panel akhir (sorting 60), di atas HUD dan banner hama.
-        Canvas canvas = RuntimeUI.CreateCanvas(transform, "PauseCanvas", 55);
+        // Harus di atas semua canvas HUD scene (sampai 128), di bawah panel akhir (210).
+        Canvas canvas = RuntimeUI.CreateCanvas(transform, "PauseCanvas", 200);
 
         Button pause = RuntimeUI.CreateButton(canvas.transform, "PauseButton", "II", 34,
             new Color(0.08f, 0.10f, 0.10f, 0.75f), Color.white);
@@ -57,14 +55,6 @@ public class PauseMenuUI : MonoBehaviour
         settings.onClick.AddListener(() => SettingsPanelUI.Open(transform));
 
         overlay.SetActive(false);
-    }
-
-    void Update()
-    {
-        if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
-
-        if (IsOpen) Close();
-        else Open();
     }
 
     public void Open()

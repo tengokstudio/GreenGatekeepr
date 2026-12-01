@@ -128,7 +128,8 @@ public class GridOverlay : MonoBehaviour
         // Saat memasang/ambil lampu, selain aturan bangunan semua sel boleh diketuk.
         if (lampMode) return true;
 
-        if (!DarkZones.IsPlantable(world, lampPlacer)) return false;
+        if (lampPlacer == null) return true;
+        if (!lampPlacer.IsIlluminated(world)) return false;
 
         if (game != null)
         {
@@ -289,7 +290,7 @@ public class GridOverlay : MonoBehaviour
         triangles.Add(index + 3);
     }
 
-    /// <summary>Material unlit transparan; dipakai grid dan <see cref="DarkZones"/>.</summary>
+    /// <summary>Material unlit transparan untuk grid.</summary>
     public static Material CreateMaterial(Color color)
     {
         Shader shader = Shader.Find("Universal Render Pipeline/Unlit");

@@ -56,15 +56,7 @@ public class GameFlowManager : MonoBehaviour
 
         if (GetComponent<WeatherSystem>() == null) gameObject.AddComponent<WeatherSystem>();
 
-        DarkZones dark = DarkZones.Instance;
-        if (dark == null)
-        {
-            // Objek sendiri di origin: mesh cakram memakai koordinat dunia.
-            dark = new GameObject("DarkZones").AddComponent<DarkZones>();
-        }
-
-        // Sebelum DarkZones.Start membuat mesh, supaya radius sesuai level.
-        GameLevel.Apply(day, dark);
+        GameLevel.Apply(day);
         GameSettings.Apply();
     }
 

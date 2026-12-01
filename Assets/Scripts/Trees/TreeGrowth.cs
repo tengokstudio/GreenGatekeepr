@@ -134,10 +134,8 @@ public class TreeGrowth : MonoBehaviour
             return;
         }
 
-        bool needsLight = !DarkZones.IsPlantable(tree.transform.position, SunLampPlacer.Instance);
-
-        // Diabaikan (tidak disiram saat tumbuh, atau gelap) -> lama-lama busuk.
-        if (needsLight || (!IsMature && !waterApplied))
+        // Diabaikan (tidak disiram saat tumbuh) -> lama-lama busuk.
+        if (!IsMature && !waterApplied)
         {
             neglectTimer += Time.deltaTime;
             if (neglectTimer >= NeglectLimit)
@@ -151,7 +149,7 @@ public class TreeGrowth : MonoBehaviour
         if (IsMature)
         {
             // Label pohon dewasa hanya bertahan selama imun, atau sesaat setelah dewasa.
-            if (tree.IsImmune || needsLight)
+            if (tree.IsImmune)
             {
                 CreateLabel();
                 RefreshLabel();
@@ -159,12 +157,11 @@ public class TreeGrowth : MonoBehaviour
             else if (labelObject != null && Time.time - matureAt > 4f)
                 DestroyLabel();
 
-            // Area gelap tanpa lampu: panen berhenti.
-            if (!needsLight) TickCommodity();
+            TickCommodity();
             return;
         }
 
-        if (IsGrowing && !needsLight)
+        if (IsGrowing)
         {
             stageTimer += Time.deltaTime;
             if (stageTimer >= EffectiveStageDuration)
@@ -634,14 +631,7 @@ public class TreeGrowth : MonoBehaviour
             label.color = new Color(0.78f, 1f, 0.82f);
         }
 
-        if (tree == null) return;
-
-        if (!DarkZones.IsPlantable(tree.transform.position, SunLampPlacer.Instance))
-        {
-            label.text = "GELAP  -  butuh lampu";
-            label.color = new Color(1f, 0.7f, 0.45f);
-        }
-        else if (tree.IsImmune)
+        if (tree != null && tree.IsImmune)
         {
             label.text += "  [IMUN " + Mathf.CeilToInt(tree.immuneTimer) + "s]";
         }

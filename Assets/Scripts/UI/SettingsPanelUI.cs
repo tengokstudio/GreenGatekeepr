@@ -20,7 +20,7 @@ public class SettingsPanelUI : MonoBehaviour
 
     void Build()
     {
-        Canvas canvas = RuntimeUI.CreateCanvas(transform, "SettingsCanvas", 70);
+        Canvas canvas = RuntimeUI.CreateCanvas(transform, "SettingsCanvas", 220);
 
         Image dim = RuntimeUI.CreateImage(canvas.transform, "Dim",
             new Color(0.02f, 0.04f, 0.035f, 0.97f));

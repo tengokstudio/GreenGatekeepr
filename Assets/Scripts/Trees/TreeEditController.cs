@@ -50,7 +50,7 @@ public class TreeEditController : MonoBehaviour
     bool editing;
     float hintUntil;
     float nextGridRefresh;
-    string defaultHint = "Pilih bibit lalu tap sel untuk menanam. Area gelap butuh Lampu Matahari. Tap pohon dewasa untuk menghapus.";
+    string defaultHint = "Pasang Lampu Matahari dulu, lalu pilih bibit dan tap sel yang tersinari. Tap pohon dewasa untuk menghapus.";
 
     public bool IsEditing => editing;
 
@@ -155,7 +155,7 @@ public class TreeEditController : MonoBehaviour
         }
 
         UpdateButtonLabel();
-        ShowHint("EDIT MODE: pilih bibit lalu tap sel. Area gelap butuh Lampu Matahari.", 3.5f);
+        ShowHint("EDIT MODE: pasang Lampu Matahari dulu, lalu pilih bibit dan tap sel yang tersinari.", 3.5f);
 
         // Langsung buka inventory supaya player tinggal memilih variasi pohon.
         if (inventoryUI != null && !inventoryUI.IsOpen) inventoryUI.Open();
@@ -458,9 +458,9 @@ public class TreeEditController : MonoBehaviour
         }
 
         if (lampPlacer == null) lampPlacer = FindFirstObjectByType<SunLampPlacer>();
-        if (!DarkZones.IsPlantable(position, lampPlacer))
+        if (lampPlacer != null && !lampPlacer.IsIlluminated(position))
         {
-            ShowHint("Area gelap. Pasang Lampu Matahari di dekatnya dulu.", 2.5f);
+            ShowHint("Sel ini belum tersinari Lampu Matahari. Pasang lampu di dekatnya dulu.", 2.5f);
             return false;
         }
 

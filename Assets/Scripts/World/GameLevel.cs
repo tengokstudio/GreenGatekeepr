@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// [General] Level peta. Pulaunya sama; target, tekanan hama, dan luas area gelap
+/// [General] Level peta. Pulaunya sama; target dan tekanan hama
 /// naik tiap level. Level terpilih disimpan di PlayerPrefs dan ikut save.
 /// </summary>
 public static class GameLevel
@@ -12,23 +12,21 @@ public static class GameLevel
         public int targetTrees;
         public float spawnInterval;
         public int maxAlive;
-        public float darkScale;
 
-        public Level(string name, int targetTrees, float spawnInterval, int maxAlive, float darkScale)
+        public Level(string name, int targetTrees, float spawnInterval, int maxAlive)
         {
             this.name = name;
             this.targetTrees = targetTrees;
             this.spawnInterval = spawnInterval;
             this.maxAlive = maxAlive;
-            this.darkScale = darkScale;
         }
     }
 
     public static readonly Level[] All =
     {
-        new Level("Pulau Awal", 100, 12f, 4, 1f),
-        new Level("Pulau Berkabut", 150, 9f, 5, 1.2f),
-        new Level("Pulau Gelap", 200, 7f, 6, 1.45f)
+        new Level("Pulau Awal", 100, 12f, 4),
+        new Level("Pulau Berkabut", 150, 9f, 5),
+        new Level("Pulau Gelap", 200, 7f, 6)
     };
 
     const string Key = "GG.Level";
@@ -46,7 +44,7 @@ public static class GameLevel
     public static int Playing { get; private set; }
 
     /// <summary>Terapkan ke scene permainan. Dipanggil GameFlowManager.Start.</summary>
-    public static void Apply(DayCycleManager day, DarkZones dark)
+    public static void Apply(DayCycleManager day)
     {
         Playing = Current;
         Level level = Active;
@@ -61,9 +59,5 @@ public static class GameLevel
             spawner.spawnInterval = level.spawnInterval;
             spawner.maxAlive = level.maxAlive;
         }
-
-        if (dark == null) return;
-        for (int i = 0; i < dark.zones.Length; i++)
-            dark.zones[i].radius *= level.darkScale;
     }
 }

@@ -36,7 +36,7 @@ public class EndGamePanelUI : MonoBehaviour
         if (built) return;
         built = true;
 
-        canvas = RuntimeUI.CreateCanvas(transform, "EndGameCanvas", 60);
+        canvas = RuntimeUI.CreateCanvas(transform, "EndGameCanvas", 210);
 
         Image dim = RuntimeUI.CreateImage(canvas.transform, "Dim", new Color(0f, 0f, 0f, 0.78f));
         RuntimeUI.Stretch(dim.rectTransform);
