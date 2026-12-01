@@ -18386,7 +18386,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MobilePlayerInput
   joystick: {fileID: 870865501}
-  runSpeed: 8
+  runSpeed: 3
   applyRunSpeed: 1
   deadZone: 0.1
 --- !u!95 &1955228529825531628 stripped
