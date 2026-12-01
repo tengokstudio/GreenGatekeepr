@@ -49,6 +49,10 @@ public class PestEnemy : MonoBehaviour, IDamageable
     Animator animator;
     float animationRate = 1f;
     int lootAmount = 1;
+    bool armored;
+
+    /// <summary>Bagian damage yang tembus kulit berlapis tanpa Pestisida Khusus.</summary>
+    const float ArmorLeak = 0.2f;
     PestDefenseGame game;
     TreeDurability target;
     Collider ownCollider;
@@ -92,6 +96,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         moveSpeed = variant.speed;
         damagePerBite = variant.damage;
         lootAmount = Mathf.Max(1, variant.loot);
+        armored = variant.armored;
         transform.localScale *= variant.scale;
 
         MaterialPropertyBlock block = new MaterialPropertyBlock();
@@ -246,6 +251,16 @@ public class PestEnemy : MonoBehaviour, IDamageable
     public void ApplyDamage(float amount, Vector3 hitPoint)
     {
         if (dead || despawning || amount <= 0f) return;
+
+        // Tiap tembakan kena hama berlapis memakai 1 Pestisida Khusus kalau ada.
+        if (armored && (InventorySystem.Instance == null ||
+                        !InventorySystem.Instance.RemoveItem(GameItems.SpecialSpray, 1)))
+        {
+            amount *= ArmorLeak;
+            if (TreeEditController.Instance != null)
+                TreeEditController.Instance.ShowHint(
+                    "Hama berlapis! Beli Pestisida Khusus di toko.", 2f);
+        }
 
         currentHealth -= amount;
         if (currentHealth > 0f) return;

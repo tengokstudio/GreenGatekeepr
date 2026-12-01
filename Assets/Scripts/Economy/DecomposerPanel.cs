@@ -100,7 +100,9 @@ public class DecomposerPanel : MonoBehaviour
 
         SetVisible(true);
         BuildCards();
-        ShowMessage("Tap MASUKKAN HAMA dua kali di satu kotak, lalu tunggu 10 detik.",
+        if (hintText != null)
+            hintText.text = "Tiap kotak butuh 2 bahan, memproses 10 detik, lalu menghasilkan 1 pupuk.";
+        ShowMessage("Tap MASUKKAN BAHAN dua kali di satu kotak, lalu tunggu 10 detik.",
             new Color(0.82f, 0.9f, 1f));
         Refresh();
     }
@@ -317,7 +319,7 @@ public class DecomposerPanel : MonoBehaviour
 
         card.buttonLabel = labelRect.gameObject.AddComponent<Text>();
         card.buttonLabel.font = UiFont;
-        card.buttonLabel.text = "MASUKKAN HAMA";
+        card.buttonLabel.text = "MASUKKAN BAHAN";
         card.buttonLabel.fontSize = 21;
         card.buttonLabel.fontStyle = FontStyle.Bold;
         card.buttonLabel.alignment = TextAnchor.MiddleCenter;
@@ -356,22 +358,27 @@ public class DecomposerPanel : MonoBehaviour
             return;
         }
 
-        if (inventory.CountItem(GameItems.PestCorpse) <= 0)
+        string input = null;
+        for (int i = 0; i < GameItems.CompostInputs.Length && input == null; i++)
+            if (inventory.CountItem(GameItems.CompostInputs[i]) > 0)
+                input = GameItems.CompostInputs[i];
+
+        if (input == null)
         {
-            ShowMessage("Tidak ada mayat hama. Bunuh hama dulu di mode FPS.",
+            ShowMessage("Tidak ada bahan: mayat hama, kayu busuk, atau ranting.",
                 new Color(1f, 0.7f, 0.6f));
             return;
         }
 
-        if (!inventory.RemoveItem(GameItems.PestCorpse, 1))
+        if (!inventory.RemoveItem(input, 1))
         {
-            ShowMessage("Gagal mengambil mayat hama.", new Color(1f, 0.7f, 0.6f));
+            ShowMessage("Gagal mengambil bahan.", new Color(1f, 0.7f, 0.6f));
             return;
         }
 
         if (!box.TryAddPest(out string message))
         {
-            inventory.AddItem(GameItems.PestCorpse, 1);
+            inventory.AddItem(input, 1);
             ShowMessage(message, new Color(1f, 0.7f, 0.6f));
             return;
         }
@@ -402,10 +409,12 @@ public class DecomposerPanel : MonoBehaviour
         if (titleText != null)
             titleText.text = station != null ? station.stationName : "Dekomposer Hama";
 
-        int pests = inventory != null ? inventory.CountItem(GameItems.PestCorpse) : 0;
+        int pests = 0;
+        if (inventory != null)
+            foreach (string input in GameItems.CompostInputs) pests += inventory.CountItem(input);
         int fertilizer = inventory != null ? inventory.CountItem(GameItems.Fertilizer) : 0;
 
-        if (pestCountText != null) pestCountText.text = pests + " hama";
+        if (pestCountText != null) pestCountText.text = pests + " bahan";
         if (fertilizerCountText != null) fertilizerCountText.text = fertilizer + " pupuk";
 
         for (int i = 0; i < cards.Count; i++)
@@ -473,8 +482,8 @@ public class DecomposerPanel : MonoBehaviour
             {
                 if (box.readyFertilizer > 0) card.buttonLabel.text = "AMBIL PUPUK";
                 else if (box.processing) card.buttonLabel.text = "TUNGGU...";
-                else if (pests <= 0) card.buttonLabel.text = "BUTUH HAMA";
-                else card.buttonLabel.text = "MASUKKAN HAMA (" + box.StoredPests + "/" +
+                else if (pests <= 0) card.buttonLabel.text = "BUTUH BAHAN";
+                else card.buttonLabel.text = "MASUKKAN BAHAN (" + box.StoredPests + "/" +
                                               box.PestRequirement + ")";
             }
         }

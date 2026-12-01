@@ -90,6 +90,14 @@ public class TreeCareController : MonoBehaviour
             return false;
         }
 
+        if (growth.IsRotten)
+        {
+            string result = growth.Cut();
+            if (TreeEditController.Instance != null)
+                TreeEditController.Instance.ShowHint(result, 3f);
+            return true;
+        }
+
         // Pohon dewasa juga membuka panel: pupuk memberi kekebalan hama.
         OpenFor(growth);
         return true;

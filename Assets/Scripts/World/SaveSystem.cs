@@ -22,6 +22,8 @@ public class TreeSave
     public bool fertilized;
     public float healthRatio = 1f;
     public float immuneTimer;
+    public bool rotten;
+    public float neglectTimer;
 }
 
 [System.Serializable]
@@ -47,6 +49,7 @@ public class SaveData
     public List<BoxSave> boxes = new List<BoxSave>();
     public int version = 1;
     public int weaponLevel = 1;
+    public int level;
     public bool completed;
     public int day = 1;
     public float dayElapsed;
@@ -113,6 +116,9 @@ public static class SaveSystem
     /// <summary>Main Menu > Lanjutkan.</summary>
     public static void RequestContinue()
     {
+        SaveData saved = Peek();
+        if (saved != null) GameLevel.Current = saved.level;
+
         PendingLoad = true;
         LoadedCompleted = false;
     }
@@ -172,6 +178,7 @@ public static class SaveSystem
         if (game == null && day == null) return null;
 
         SaveData data = new SaveData();
+        data.level = GameLevel.Playing;
 
         if (day != null)
         {
@@ -234,7 +241,9 @@ public static class SaveSystem
                     watered = growth != null && growth.waterApplied,
                     fertilized = growth != null && growth.fertilizerApplied,
                     healthRatio = tree.HealthRatio,
-                    immuneTimer = tree.immuneTimer
+                    immuneTimer = tree.immuneTimer,
+                    rotten = tree.rotten,
+                    neglectTimer = growth != null ? growth.neglectTimer : 0f
                 });
             }
         }

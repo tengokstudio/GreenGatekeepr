@@ -149,6 +149,8 @@ public class SaveLoader : MonoBehaviour
             growth.Initialize(tree, variant);
             growth.RestoreState(saved.stage, saved.stageTimer, saved.watered, saved.fertilized, saved.healthRatio);
             tree.immuneTimer = Mathf.Max(0f, saved.immuneTimer);
+            growth.neglectTimer = Mathf.Max(0f, saved.neglectTimer);
+            if (saved.rotten) growth.Rot();
 
             if (game != null) game.RegisterTree(tree);
         }

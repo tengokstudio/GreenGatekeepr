@@ -63,6 +63,7 @@ public class ShopPanel : MonoBehaviour
 
     // Baris khusus (bukan item inventory): upgrade semprotan pestisida.
     const string UpgradeId = "upgrade_pestisida";
+    const int SpecialPack = 5;
 
     MobileAttackInput weapon;
 
@@ -251,6 +252,10 @@ public class ShopPanel : MonoBehaviour
         if (lamp != null && lamp.name != null)
             lamp.name.text = "Lampu Matahari";
 
+        Row special = AddRow(buyContent, GameItems.SpecialSpray, 20, true, index++);
+        if (special != null && special.name != null)
+            special.name.text = "Pestisida Khusus x" + SpecialPack;
+
         AddRow(buyContent, UpgradeId, 0, true, index++);
 
         index = 0;
@@ -302,11 +307,11 @@ public class ShopPanel : MonoBehaviour
         rowObject.transform.SetParent(parent, false);
 
         RectTransform rowRect = (RectTransform)rowObject.transform;
-        // 88: enam baris beli harus muat tanpa terpotong.
-        rowRect.sizeDelta = new Vector2(0f, 88f);
+        // 74: tujuh baris beli harus muat tanpa terpotong.
+        rowRect.sizeDelta = new Vector2(0f, 74f);
 
         LayoutElement layout = rowObject.GetComponent<LayoutElement>();
-        layout.preferredHeight = 88f;
+        layout.preferredHeight = 74f;
 
         Image background = rowObject.AddComponent<Image>();
         background.color = index % 2 == 0 ? RowColor : RowColorAlt;
@@ -436,14 +441,15 @@ public class ShopPanel : MonoBehaviour
                 return;
             }
 
-            if (!inventory.AddItem(row.itemId, 1))
+            int amount = row.itemId == GameItems.SpecialSpray ? SpecialPack : 1;
+            if (!inventory.AddItem(row.itemId, amount))
             {
                 currency.Add(row.price);
                 ShowMessage("Inventory penuh.", new Color(1f, 0.7f, 0.6f));
                 return;
             }
 
-            ShowMessage("Membeli 1 " + ItemName(row.itemId) + " (-" + row.price + " koin).",
+            ShowMessage("Membeli " + amount + " " + ItemName(row.itemId) + " (-" + row.price + " koin).",
                 new Color(0.72f, 1f, 0.76f));
         }
         else

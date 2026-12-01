@@ -16,6 +16,8 @@ public class PestVariant
     public float scale;
     public int loot;
     public Color tint;
+    [Tooltip("Kulit berlapis: butuh Pestisida Khusus.")]
+    public bool armored;
 
     public PestVariant() { }
 
@@ -94,23 +96,30 @@ public class PestSpawner : MonoBehaviour
         new PestVariant("Raksasa", 4, 0.15f, 90f, 2.2f, 7f, 1.6f, 2, new Color(0.65f, 0.45f, 1f))
     };
 
+    // Field terpisah supaya scene lama (yang sudah menyimpan variants) tetap mendapatkannya.
+    public PestVariant armoredVariant = new PestVariant("Berlapis", 3, 0.18f, 60f, 2.8f, 4f,
+        1.15f, 2, new Color(0.4f, 0.85f, 0.95f)) { armored = true };
+
     [Header("Events")]
     public PestSpawnedEvent onSpawned;
 
     /// <summary>Acak berbobot di antara varian yang sudah terbuka pada hari itu.</summary>
     public PestVariant PickVariant(int day, float roll01)
     {
+        List<PestVariant> all = new List<PestVariant>(variants);
+        if (armoredVariant != null) all.Add(armoredVariant);
+
         float total = 0f;
-        for (int i = 0; i < variants.Length; i++)
-            if (day >= variants[i].fromDay) total += variants[i].weight;
+        for (int i = 0; i < all.Count; i++)
+            if (day >= all[i].fromDay) total += all[i].weight;
 
         float roll = roll01 * total;
         PestVariant picked = null;
-        for (int i = 0; i < variants.Length; i++)
+        for (int i = 0; i < all.Count; i++)
         {
-            if (day < variants[i].fromDay) continue;
+            if (day < all[i].fromDay) continue;
 
-            picked = variants[i];
+            picked = all[i];
             roll -= picked.weight;
             if (roll <= 0f) break;
         }

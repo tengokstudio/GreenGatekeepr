@@ -76,6 +76,9 @@ public class TreeDurability : MonoBehaviour, IDamageable
 
     public bool IsImmune => immuneTimer > 0f;
 
+    [Tooltip("Pohon busuk: tidak dihitung, menular, dan harus ditebang.")]
+    public bool rotten;
+
     void Update()
     {
         if (immuneTimer <= 0f) return;

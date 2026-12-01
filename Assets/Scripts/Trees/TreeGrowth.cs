@@ -41,6 +41,16 @@ public class TreeGrowth : MonoBehaviour
     public const float FertilizerSpeedFactor = 0.70f;
     public const float FertilizerHealthFactor = 1.25f;
     public const float ImmunityDuration = 90f;
+    /// <summary>Detik tanpa air / cahaya sebelum pohon yang tumbuh membusuk.</summary>
+    public const float NeglectLimit = 150f;
+    public const float ContagionInterval = 30f;
+    public const float ContagionRadius = 3f;
+
+    [Header("Busuk")]
+    public float neglectTimer;
+    float contagionTimer;
+
+    public bool IsRotten => tree != null && tree.rotten;
 
     [Header("Data")]
     public TreeDurability tree;
@@ -117,7 +127,26 @@ public class TreeGrowth : MonoBehaviour
         // Edit mode menghentikan waktu: tumbuh dan panen ikut berhenti.
         if (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) return;
 
+        if (tree.rotten)
+        {
+            SpreadRot();
+            if (Time.unscaledTime >= nextLabelRefresh) RefreshLabel();
+            return;
+        }
+
         bool needsLight = !DarkZones.IsPlantable(tree.transform.position, SunLampPlacer.Instance);
+
+        // Diabaikan (tidak disiram saat tumbuh, atau gelap) -> lama-lama busuk.
+        if (needsLight || (!IsMature && !waterApplied))
+        {
+            neglectTimer += Time.deltaTime;
+            if (neglectTimer >= NeglectLimit)
+            {
+                Rot();
+                return;
+            }
+        }
+        else neglectTimer = 0f;
 
         if (IsMature)
         {
@@ -217,6 +246,9 @@ public class TreeGrowth : MonoBehaviour
         if (tree == null || !tree.IsAlive)
             return new TreeCareResult(false, "Pohon sudah tidak ada.");
 
+        if (tree.rotten)
+            return new TreeCareResult(false, "Pohon busuk. Tebang supaya tidak menular.");
+
         if (IsMature && type != TreeCareType.Fertilizer)
             return new TreeCareResult(false, "Pohon sudah dewasa. Tidak perlu disiram.");
 
@@ -270,6 +302,7 @@ public class TreeGrowth : MonoBehaviour
 
                 if (!waterApplied) stageTimer = 0f;
                 waterApplied = true;
+                neglectTimer = 0f;
                 RefreshLabel();
                 return new TreeCareResult(true, StageName + " disiram! Tumbuh dalam " +
                     Mathf.RoundToInt(EffectiveStageDuration) + " detik. Air tersisa " +
@@ -282,6 +315,90 @@ public class TreeGrowth : MonoBehaviour
 
         RefreshLabel();
         return new TreeCareResult(true, CareSummary());
+    }
+
+    // ------------------------------------------------------------------
+    // Busuk
+    // ------------------------------------------------------------------
+    /// <summary>Pohon menjadi busuk: berhenti tumbuh, menular, harus ditebang.</summary>
+    public void Rot()
+    {
+        if (tree == null || !tree.IsAlive) return;
+
+        tree.rotten = true;
+        waterApplied = false;
+        contagionTimer = 0f;
+
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+        foreach (Renderer part in GetComponentsInChildren<Renderer>(true))
+        {
+            if (tree.healthBarRoot != null && part.transform.IsChildOf(tree.healthBarRoot.transform))
+                continue;
+
+            part.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", new Color(0.42f, 0.28f, 0.16f));
+            part.SetPropertyBlock(block);
+        }
+
+        CreateLabel();
+        RefreshLabel();
+
+        if (TreeEditController.Instance != null)
+            TreeEditController.Instance.ShowHint("Ada pohon busuk! Tap untuk menebang.", 3f);
+    }
+
+    // Menulari pohon sehat terdekat. Pohon yang sedang imun (pupuk) tahan.
+    void SpreadRot()
+    {
+        contagionTimer += Time.deltaTime;
+        if (contagionTimer < ContagionInterval) return;
+        contagionTimer = 0f;
+
+        TreeGrowth victim = null;
+        float best = ContagionRadius * ContagionRadius;
+        foreach (TreeGrowth other in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
+        {
+            if (other == this || other.tree == null || !other.tree.IsAlive) continue;
+            if (other.tree.rotten || other.tree.IsImmune) continue;
+
+            float distance = (other.transform.position - transform.position).sqrMagnitude;
+            if (distance > best) continue;
+
+            best = distance;
+            victim = other;
+        }
+
+        if (victim != null) victim.Rot();
+    }
+
+    /// <summary>Tebang pohon busuk: dapat Kayu Busuk dan Ranting untuk dekomposer.</summary>
+    public string Cut()
+    {
+        if (!IsRotten) return "Hanya pohon busuk yang perlu ditebang.";
+
+        InventorySystem inventory = InventorySystem.Instance;
+        if (inventory == null || !inventory.AddItem(GameItems.RottenWood, 1))
+            return "Inventory penuh. Pohon belum ditebang.";
+
+        bool twig = inventory.AddItem(GameItems.Twig, 1);
+
+        if (PestDefenseGame.Instance != null) PestDefenseGame.Instance.UnregisterTree(tree);
+        tree.rotten = true;
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+
+        return "Pohon busuk ditebang: +1 Kayu Busuk" + (twig ? ", +1 Ranting." : ".");
+    }
+
+    /// <summary>Hujan menyiram pohon yang sedang menunggu air.</summary>
+    public void WaterByRain()
+    {
+        if (tree == null || !tree.IsAlive || tree.rotten || IsMature || waterApplied) return;
+
+        stageTimer = 0f;
+        waterApplied = true;
+        neglectTimer = 0f;
+        RefreshLabel();
     }
 
     string CareSummary()
@@ -493,6 +610,13 @@ public class TreeGrowth : MonoBehaviour
     void RefreshLabel()
     {
         if (label == null) return;
+
+        if (IsRotten)
+        {
+            label.text = "BUSUK  -  tap untuk tebang";
+            label.color = new Color(1f, 0.55f, 0.25f);
+            return;
+        }
 
         if (IsMature)
         {

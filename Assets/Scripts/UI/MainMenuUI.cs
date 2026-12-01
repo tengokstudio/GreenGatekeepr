@@ -51,8 +51,7 @@ public class MainMenuUI : MonoBehaviour
             new Vector2(0.5f, 0.5f), new Vector2(1400f, 100f), new Vector2(0f, 270f));
         title.fontStyle = FontStyle.Bold;
 
-        Text subtitle = RuntimeUI.CreateText(canvas.transform, "Subtitle",
-            "Tanam 100 pohon dalam 5 hari. Bersihkan polusi, lawan hama.", 28,
+        Text subtitle = RuntimeUI.CreateText(canvas.transform, "Subtitle", Goal(), 28,
             new Color(0.72f, 0.84f, 0.77f), TextAnchor.MiddleCenter);
         RuntimeUI.SetRect(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(1300f, 50f), new Vector2(0f, 200f));
@@ -61,21 +60,33 @@ public class MainMenuUI : MonoBehaviour
             new Color(0.18f, 0.56f, 0.32f, 1f), Color.white);
         RuntimeUI.SetRect(newGame.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(460f, 78f),
-            new Vector2(0f, 58f));
+            new Vector2(0f, 105f));
         newGame.onClick.AddListener(StartNewGame);
+
+        Button level = MenuButton(canvas.transform, "Level", LevelLabel(), -75f);
+        Text levelText = level.GetComponentInChildren<Text>();
+        level.onClick.AddListener(() =>
+        {
+            GameLevel.Current = (GameLevel.Current + 1) % GameLevel.All.Length;
+            levelText.text = LevelLabel();
+            subtitle.text = Goal();
+        });
+
+        Button settings = MenuButton(canvas.transform, "Settings", "PENGATURAN", -160f);
+        settings.onClick.AddListener(() => SettingsPanelUI.Open(transform));
 
         continueButton = RuntimeUI.CreateButton(canvas.transform, "Continue", "LANJUTKAN", 28,
             new Color(0.19f, 0.32f, 0.25f, 1f), Color.white);
         RuntimeUI.SetRect(continueButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(460f, 78f),
-            new Vector2(0f, -46f));
+            new Vector2(0f, 15f));
         continueButton.onClick.AddListener(ContinueGame);
 
         Button quit = RuntimeUI.CreateButton(canvas.transform, "Quit", "KELUAR", 26,
             new Color(0.20f, 0.22f, 0.21f, 1f), new Color(0.9f, 0.92f, 0.9f));
         RuntimeUI.SetRect(quit.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(460f, 66f),
-            new Vector2(0f, -150f));
+            new Vector2(0f, -248f));
         quit.onClick.AddListener(QuitGame);
 
         saveInfo = RuntimeUI.CreateText(canvas.transform, "SaveInfo",
@@ -83,7 +94,7 @@ public class MainMenuUI : MonoBehaviour
             SaveSystem.HasSave ? new Color(0.78f, 0.95f, 0.80f) : new Color(0.58f, 0.64f, 0.60f),
             TextAnchor.MiddleCenter);
         RuntimeUI.SetRect(saveInfo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(900f, 40f), new Vector2(0f, -212f));
+            new Vector2(0.5f, 0.5f), new Vector2(900f, 40f), new Vector2(0f, -310f));
 
         continueButton.interactable = SaveSystem.HasSave;
 
@@ -92,6 +103,22 @@ public class MainMenuUI : MonoBehaviour
             TextAnchor.MiddleCenter);
         RuntimeUI.SetRect(footer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
             new Vector2(0.5f, 0f), new Vector2(600f, 30f), new Vector2(0f, 28f));
+    }
+
+    static string Goal() => "Tanam " + GameLevel.Active.targetTrees +
+        " pohon dalam 5 hari. Bersihkan polusi, lawan hama.";
+
+    static string LevelLabel() => "LEVEL " + (GameLevel.Current + 1) + ": " +
+        GameLevel.Active.name.ToUpperInvariant();
+
+    static Button MenuButton(Transform parent, string name, string label, float y)
+    {
+        Button button = RuntimeUI.CreateButton(parent, name, label, 26,
+            new Color(0.19f, 0.32f, 0.25f, 1f), Color.white);
+        Vector2 middle = new Vector2(0.5f, 0.5f);
+        RuntimeUI.SetRect(button.GetComponent<RectTransform>(), middle, middle, middle,
+            new Vector2(460f, 70f), new Vector2(0f, y));
+        return button;
     }
 
     void StartNewGame()

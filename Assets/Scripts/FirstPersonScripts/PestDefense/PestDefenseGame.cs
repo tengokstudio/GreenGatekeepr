@@ -49,7 +49,7 @@ public class PestDefenseGame : MonoBehaviour
             for (int i = 0; i < allTrees.Count; i++)
             {
                 TreeDurability tree = allTrees[i];
-                if (tree != null && tree.plantedByPlayer && tree.IsAlive) count++;
+                if (tree != null && tree.plantedByPlayer && tree.IsAlive && !tree.rotten) count++;
             }
 
             return count;
@@ -203,7 +203,7 @@ public class PestDefenseGame : MonoBehaviour
         for (int i = 0; i < allTrees.Count; i++)
         {
             TreeDurability tree = allTrees[i];
-            if (tree == null || !tree.IsAlive || tree.IsImmune) continue;
+            if (tree == null || !tree.IsAlive || tree.IsImmune || tree.rotten) continue;
 
             float distance = (tree.transform.position - from).sqrMagnitude;
             if (distance >= bestDistance) continue;

@@ -74,6 +74,29 @@ public class SprayWeapon : MonoBehaviour
             new Vector3(recoil * 22f, 0f, 0f);
     }
 
+    void Start()
+    {
+        ApplySkin();
+    }
+
+    /// <summary>Warnai viewmodel sesuai skin pilihan di Pengaturan.</summary>
+    public void ApplySkin()
+    {
+        if (viewModel == null) return;
+
+        int skin = GameSettings.Skin;
+        MaterialPropertyBlock block = null;
+        if (skin > 0)
+        {
+            block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", GameSettings.SkinColors[skin]);
+        }
+
+        // Blok null mengembalikan warna material asli.
+        foreach (Renderer part in viewModel.GetComponentsInChildren<Renderer>(true))
+            if (!(part is ParticleSystemRenderer)) part.SetPropertyBlock(block);
+    }
+
     /// <summary>Dipanggil lewat MobileAttackInput.onAttack setiap kali menyemprot.</summary>
     public void OnFire()
     {

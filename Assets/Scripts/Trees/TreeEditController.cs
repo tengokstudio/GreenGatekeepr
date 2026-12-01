@@ -287,6 +287,14 @@ public class TreeEditController : MonoBehaviour
         // Pohon yang masih tumbuh belum bisa dihapus; panel rawat sengaja
         // tidak dibuka selama edit mode.
         TreeGrowth growth = tree.GetComponent<TreeGrowth>();
+
+        // Pohon busuk ditebang, bibitnya tidak kembali.
+        if (growth != null && growth.IsRotten)
+        {
+            ShowHint(growth.Cut(), 3f);
+            return true;
+        }
+
         if (growth != null && !growth.IsMature)
         {
             ShowHint("Pohon masih " + growth.StageName +

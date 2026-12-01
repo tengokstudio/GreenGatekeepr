@@ -54,7 +54,7 @@ public class DecomposerBox : MonoBehaviour
         {
             if (processing) return "Memproses " + Mathf.CeilToInt(RemainingTime) + "s";
             if (readyFertilizer > 0) return "Pupuk siap: " + readyFertilizer;
-            return "Hama " + storedPests + "/" + Mathf.Max(1, pestRequirement);
+            return "Bahan " + storedPests + "/" + Mathf.Max(1, pestRequirement);
         }
     }
 
@@ -130,11 +130,11 @@ public class DecomposerBox : MonoBehaviour
             storedPests = 0;
             processing = true;
             processTimer = 0f;
-            message = "2 hama masuk. Memproses " + Mathf.RoundToInt(processDuration) + " detik.";
+            message = "2 bahan masuk. Memproses " + Mathf.RoundToInt(processDuration) + " detik.";
         }
         else
         {
-            message = "Hama masuk (" + storedPests + "/" + Mathf.Max(1, pestRequirement) + ").";
+            message = "Bahan masuk (" + storedPests + "/" + Mathf.Max(1, pestRequirement) + ").";
         }
 
         RefreshVisuals();

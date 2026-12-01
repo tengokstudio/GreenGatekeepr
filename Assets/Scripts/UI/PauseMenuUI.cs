@@ -51,6 +51,11 @@ public class PauseMenuUI : MonoBehaviour
         Center(menu.GetComponent<RectTransform>(), new Vector2(460f, 80f), -70f);
         menu.onClick.AddListener(SaveAndMenu);
 
+        Button settings = RuntimeUI.CreateButton(dim.transform, "PauseSettings", "PENGATURAN", 28,
+            new Color(0.19f, 0.32f, 0.25f, 1f), Color.white);
+        Center(settings.GetComponent<RectTransform>(), new Vector2(460f, 80f), -180f);
+        settings.onClick.AddListener(() => SettingsPanelUI.Open(transform));
+
         overlay.SetActive(false);
     }
 
