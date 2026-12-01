@@ -95,7 +95,10 @@ public class DecomposerBox : MonoBehaviour
     void LateUpdate()
     {
         if (labelObject == null) return;
-        labelObject.transform.position = transform.position + Vector3.up * labelHeight;
+
+        // Kotak berdempetan: tinggi label diselang-seling per kotak supaya tidak bertumpuk.
+        labelObject.transform.position = transform.position +
+            Vector3.up * (labelHeight + transform.GetSiblingIndex() * 0.4f);
     }
 
     // ------------------------------------------------------------------
@@ -166,7 +169,12 @@ public class DecomposerBox : MonoBehaviour
     {
         if (label != null)
         {
-            label.text = StatusText;
+            // Teks dunia dibuat pendek (panel tetap memakai StatusText).
+            label.text = processing
+                ? Mathf.CeilToInt(RemainingTime) + "s"
+                : readyFertilizer > 0 ? "SIAP" : storedPests + "/" + PestRequirement;
+            // Kotak kosong tidak perlu label.
+            labelObject.SetActive(processing || readyFertilizer > 0 || storedPests > 0);
             label.color = processing
                 ? new Color(1f, 0.82f, 0.45f)
                 : readyFertilizer > 0
@@ -198,7 +206,7 @@ public class DecomposerBox : MonoBehaviour
         label.text = "Kosong";
         label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         label.fontSize = 64;
-        label.characterSize = 0.055f;
+        label.characterSize = 0.05f;
         label.anchor = TextAnchor.MiddleCenter;
         label.alignment = TextAlignment.Center;
         label.fontStyle = FontStyle.Bold;

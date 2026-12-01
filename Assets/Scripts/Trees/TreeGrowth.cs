@@ -448,7 +448,7 @@ public class TreeGrowth : MonoBehaviour
         label.text = StageName;
         label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         label.fontSize = 64;
-        label.characterSize = 0.06f;
+        label.characterSize = 0.038f;
         label.anchor = TextAnchor.MiddleCenter;
         label.alignment = TextAlignment.Center;
         label.fontStyle = FontStyle.Bold;
@@ -481,7 +481,7 @@ public class TreeGrowth : MonoBehaviour
         }
         else
         {
-            label.text = CareSummary();
+            label.text = StageName + "  -  siram" + (fertilizerApplied ? " (pupuk OK)" : "");
             label.color = new Color(0.78f, 1f, 0.82f);
         }
     }

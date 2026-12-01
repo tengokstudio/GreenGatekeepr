@@ -44,7 +44,7 @@ public class EndGamePanelUI : MonoBehaviour
 
         RectTransform panel = RuntimeUI.CreateRect("Panel", canvas.transform);
         RuntimeUI.SetRect(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(880f, 660f), Vector2.zero);
+            new Vector2(0.5f, 0.5f), new Vector2(880f, 820f), Vector2.zero);
 
         panelImage = panel.gameObject.AddComponent<Image>();
         panelImage.color = new Color(0.055f, 0.075f, 0.070f, 0.985f);
@@ -67,15 +67,15 @@ public class EndGamePanelUI : MonoBehaviour
 
         RectTransform statsBox = RuntimeUI.CreateRect("StatsBox", panel);
         RuntimeUI.SetRect(statsBox, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(760f, 334f), new Vector2(0f, -4f));
+            new Vector2(0.5f, 0.5f), new Vector2(760f, 420f), new Vector2(0f, 10f));
         Image statsBackground = statsBox.gameObject.AddComponent<Image>();
         statsBackground.color = new Color(0.03f, 0.045f, 0.042f, 0.92f);
         statsBackground.raycastTarget = false;
 
-        statsText = RuntimeUI.CreateText(statsBox, "Stats", "", 26,
+        statsText = RuntimeUI.CreateText(statsBox, "Stats", "", 24,
             new Color(0.90f, 0.95f, 0.91f), TextAnchor.UpperLeft);
-        RuntimeUI.Stretch(statsText.rectTransform, 32f);
-        statsText.lineSpacing = 1.18f;
+        RuntimeUI.Stretch(statsText.rectTransform, 24f);
+        statsText.lineSpacing = 1.12f;
 
         primaryButton = RuntimeUI.CreateButton(panel, "Primary", "LANJUTKAN", 28,
             new Color(0.18f, 0.56f, 0.32f, 1f), Color.white);

@@ -62,6 +62,8 @@ public class MobileAttackInput : MonoBehaviour
     float reloadTimer;
     bool? buttonVisible;
     bool firing;
+    UnityEngine.UI.Text ammoText;
+    int shownAmmo;
 
     void Awake()
     {
@@ -95,6 +97,32 @@ public class MobileAttackInput : MonoBehaviour
     void LateUpdate()
     {
         RefreshButton();
+        RefreshAmmo();
+    }
+
+    /// <summary>
+    /// Teks peluru di atas tombol ATK. Menjadi child tombol, jadi otomatis ikut
+    /// tampil hanya di mode FPS dan berada di dalam safe area.
+    /// </summary>
+    void RefreshAmmo()
+    {
+        if (buttonRoot == null) return;
+
+        if (ammoText == null)
+        {
+            ammoText = RuntimeUI.CreateText(buttonRoot.transform, "Ammo", "", 32,
+                Color.white, TextAnchor.MiddleCenter);
+            ammoText.fontStyle = FontStyle.Bold;
+            RuntimeUI.SetRect(ammoText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 0f), new Vector2(260f, 48f), new Vector2(0f, 10f));
+            shownAmmo = int.MinValue;
+        }
+
+        int value = IsReloading ? -1 : AmmoRemaining;
+        if (value == shownAmmo) return;
+
+        shownAmmo = value;
+        ammoText.text = value < 0 ? "ISI ULANG" : "AMMO " + value + "/" + Mathf.Max(1, magazineSize);
     }
 
     /// <summary>Dipanggil HoldAttackButton saat tombol ATK ditekan.</summary>
