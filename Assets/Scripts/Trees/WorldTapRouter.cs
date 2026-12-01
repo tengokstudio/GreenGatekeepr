@@ -65,24 +65,23 @@ public class WorldTapRouter : MonoBehaviour, IPointerDownHandler, IPointerUpHand
         Camera camera = Camera.main;
         Vector2 position = eventData.position;
 
+        // [Isometric] Edit mode: tap hanya untuk tanam/hapus. Collider bangunan dan
+        // area tap kolam tidak boleh menelan tap pada sel grid.
+        if (TreeEditController.Instance != null && TreeEditController.Instance.IsEditing)
+        {
+            TreeEditController.Instance.TryHandleTapFromScreen(position);
+            return;
+        }
+
         if (ShopStation.TryHandleTapFromScreen(position, camera, player)) return;
         if (DecomposerStation.TryHandleTapFromScreen(position, camera, player)) return;
 
         // Kolam: tap untuk mengisi ulang air Penyiram.
         if (PondRefillStation.TryHandleTapFromScreen(position, camera, player)) return;
 
-        // [Isometric] Edit mode: rawat pohon dimatikan, tap langsung ke tanam/hapus.
-        bool editing = TreeEditController.Instance != null && TreeEditController.Instance.IsEditing;
-        if (!editing && TreeCareController.TryHandleTapFromScreen(position)) return;
+        if (TreeCareController.TryHandleTapFromScreen(position)) return;
 
-        if (switcher.CurrentMode == CameraSwitcher.Mode.Isometric)
-        {
-            if (TreeEditController.Instance != null)
-                TreeEditController.Instance.TryHandleTapFromScreen(position);
-        }
-        else
-        {
+        if (switcher.CurrentMode == CameraSwitcher.Mode.FirstPerson)
             PestPickupController.TryPickupFromScreen(position, camera, switcher);
-        }
     }
 }

@@ -322,6 +322,16 @@ public class TreeGrowth : MonoBehaviour
                 tree.healthBarRoot.transform.localPosition = new Vector3(0f, height + 0.7f, 0f);
 
             labelHeight = height + 1.1f;
+
+            // Collider mengikuti tinggi tahap, supaya bibit tidak menghalangi tap
+            // dan peluru setinggi pohon dewasa. Rumus radius sama dengan TreeFactory.
+            CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+            if (capsule != null)
+            {
+                capsule.radius = Mathf.Max(0.35f, height * 0.18f);
+                capsule.height = Mathf.Max(1f, height);
+                capsule.center = new Vector3(0f, capsule.height * 0.5f, 0f);
+            }
         }
         else
         {

@@ -82,6 +82,16 @@ public class DecomposerBox : MonoBehaviour
         RefreshVisuals();
     }
 
+    /// <summary>Dipanggil SaveLoader.</summary>
+    public void Restore(int stored, float timer, bool isProcessing, int ready)
+    {
+        storedPests = Mathf.Clamp(stored, 0, PestRequirement);
+        processTimer = Mathf.Max(0f, timer);
+        processing = isProcessing;
+        readyFertilizer = Mathf.Clamp(ready, 0, Mathf.Max(1, maxReadyFertilizer));
+        RefreshVisuals();
+    }
+
     void LateUpdate()
     {
         if (labelObject == null) return;

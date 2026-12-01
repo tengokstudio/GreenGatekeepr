@@ -164,7 +164,7 @@ public class MobileAttackInput : MonoBehaviour
     {
         if (firePoint == null) return;
 
-        Vector3 direction = firePoint.forward;
+        Vector3 direction = AimDirection();
         GameObject bullet = bulletPrefab != null
             ? Instantiate(bulletPrefab, firePoint.position, Quaternion.LookRotation(direction))
             : CreateFallbackBullet();
@@ -174,6 +174,30 @@ public class MobileAttackInput : MonoBehaviour
         MobileBullet projectile = bullet.GetComponent<MobileBullet>();
         if (projectile != null)
             projectile.Launch(direction, transform.root, bulletSpeed, bulletLifetime, hitMask);
+    }
+
+    /// <summary>
+    /// FirePoint berada di samping kamera, jadi peluru diarahkan ke titik yang
+    /// ditunjuk crosshair (tengah layar), bukan sejajar dengan pandangan.
+    /// </summary>
+    Vector3 AimDirection()
+    {
+        Camera view = Camera.main;
+        if (view == null) return firePoint.forward;
+
+        Ray ray = new Ray(view.transform.position, view.transform.forward);
+        float distance = 50f;
+        RaycastHit[] hits = Physics.RaycastAll(ray, distance, hitMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i].collider.transform.IsChildOf(transform.root)) continue;
+            distance = Mathf.Min(distance, hits[i].distance);
+        }
+
+        Vector3 toTarget = ray.GetPoint(distance) - firePoint.position;
+
+        // Target menempel atau di belakang FirePoint: tembak lurus saja.
+        return Vector3.Dot(toTarget, ray.direction) > 0.5f ? toTarget.normalized : firePoint.forward;
     }
 
     GameObject CreateFallbackBullet()

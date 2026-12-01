@@ -32,8 +32,18 @@ public class LampSave
 }
 
 [System.Serializable]
+public class BoxSave
+{
+    public int storedPests;
+    public float processTimer;
+    public bool processing;
+    public int readyFertilizer;
+}
+
+[System.Serializable]
 public class SaveData
 {
+    public List<BoxSave> boxes = new List<BoxSave>();
     public int version = 1;
     public bool completed;
     public int day = 1;
@@ -235,6 +245,23 @@ public static class SaveSystem
             {
                 Vector3 lamp = lamps[i];
                 data.lamps.Add(new LampSave { x = lamp.x, y = lamp.y, z = lamp.z });
+            }
+        }
+
+        DecomposerStation station = Object.FindFirstObjectByType<DecomposerStation>(FindObjectsInactive.Include);
+        if (station != null && station.boxes != null)
+        {
+            // Urutan sama dengan station.boxes; kotak kosong tetap disimpan sebagai slot.
+            for (int i = 0; i < station.boxes.Length; i++)
+            {
+                DecomposerBox box = station.boxes[i];
+                data.boxes.Add(box == null ? new BoxSave() : new BoxSave
+                {
+                    storedPests = box.storedPests,
+                    processTimer = box.processTimer,
+                    processing = box.processing,
+                    readyFertilizer = box.readyFertilizer
+                });
             }
         }
 

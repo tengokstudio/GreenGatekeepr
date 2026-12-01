@@ -65,6 +65,7 @@ public class SaveLoader : MonoBehaviour
         }
 
         RestoreLamps(data);
+        RestoreBoxes(data);
 
         PestDefenseGame game = PestDefenseGame.Instance;
         if (game != null) game.SetSessionKills(data.pestsKilled);
@@ -76,6 +77,21 @@ public class SaveLoader : MonoBehaviour
 
         Debug.Log("[SaveLoader] Save dimuat: Hari " + data.day + ", " + data.plantedTotal +
                   " pohon, " + data.coins + " koin.");
+    }
+
+    static void RestoreBoxes(SaveData data)
+    {
+        DecomposerStation station = Object.FindFirstObjectByType<DecomposerStation>(FindObjectsInactive.Include);
+        if (station == null || station.boxes == null || data.boxes == null) return;
+
+        int count = Mathf.Min(station.boxes.Length, data.boxes.Count);
+        for (int i = 0; i < count; i++)
+        {
+            DecomposerBox box = station.boxes[i];
+            BoxSave saved = data.boxes[i];
+            if (box != null && saved != null)
+                box.Restore(saved.storedPests, saved.processTimer, saved.processing, saved.readyFertilizer);
+        }
     }
 
     static void RestoreLamps(SaveData data)
