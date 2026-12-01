@@ -110,6 +110,9 @@ public class TreeGrowth : MonoBehaviour
             return;
         }
 
+        // Edit mode menghentikan waktu: tumbuh dan panen ikut berhenti.
+        if (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) return;
+
         if (IsMature)
         {
             if (labelObject != null && matureAt > 0f && Time.time - matureAt > 4f)

@@ -26,6 +26,9 @@ public class SaveLoader : MonoBehaviour
         }
 
         Time.timeScale = 1f;
+
+        if (GameFlowManager.Instance != null)
+            GameFlowManager.Instance.EnableAutosave();
     }
 
     void Apply(SaveData data)

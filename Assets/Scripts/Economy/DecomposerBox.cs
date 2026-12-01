@@ -68,6 +68,7 @@ public class DecomposerBox : MonoBehaviour
     void Update()
     {
         if (!processing) return;
+        if (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) return;
 
         processTimer += Time.deltaTime;
         if (processTimer >= processDuration)
