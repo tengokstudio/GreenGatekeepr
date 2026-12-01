@@ -17,6 +17,9 @@ public class Localization : MonoBehaviour
     {
         // Menu dan panel
         "Tanam", "Plant",
+        "pohon dalam 5 hari.", "trees in 5 days.",
+        "Bersihkan polusi, lawan hama.", "Clear the smog, fight the pests.",
+        "Belum ada progres tersimpan.", "No saved progress yet.",
         "pohon dalam 5 hari. Bersihkan polusi, lawan hama.", "trees in 5 days. Clear the smog, fight the pests.",
         "MULAI BARU", "NEW GAME", "LANJUTKAN", "CONTINUE", "KELUAR", "QUIT", "PENGATURAN", "SETTINGS",
         "TUTUP", "CLOSE", "Bahasa", "Language", "Sensitivitas kamera", "Camera sensitivity",

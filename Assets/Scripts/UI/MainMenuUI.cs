@@ -5,14 +5,44 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// [UI] Main menu sederhana: Mulai Baru, Lanjutkan (jika ada save), Keluar.
+/// [UI] Main menu: Mulai Baru, Lanjutkan (jika ada save), Level, Pengaturan, Keluar.
 /// Scene ini dibuat oleh Tools > Gameplay > Create Main Menu Scene.
 /// </summary>
 [DisallowMultipleComponent]
 public class MainMenuUI : MonoBehaviour
 {
-    Text saveInfo;
-    Button continueButton;
+    [Header("Judul dan keterangan")]
+    [SerializeField] Sprite titleLogo;
+    [Tooltip("Isi untuk memakai judul tulisan sebagai pengganti logo.")]
+    [SerializeField, TextArea(1, 2)] string titleOverride;
+    [Tooltip("Angka 100 diganti target pohon level terpilih.")]
+    [SerializeField, TextArea(2, 4)] string description = "Tanam 100 pohon dalam 5 hari.\nBersihkan polusi, lawan hama.";
+    [SerializeField] string emptySaveText = "Belum ada progres tersimpan.";
+
+    [System.Serializable]
+    class ButtonStyle
+    {
+        public string label;
+        public Sprite artwork;
+        public ButtonStyle(string text) { label = text; }
+    }
+
+    [Header("Tombol")]
+    [SerializeField] ButtonStyle mulaiBaru = new ButtonStyle("MULAI BARU");
+    [SerializeField] ButtonStyle lanjutkan = new ButtonStyle("LANJUTKAN");
+    [Tooltip("Label diisi otomatis. Artwork kosong = ikut tombol Lanjutkan.")]
+    [SerializeField] ButtonStyle pilihLevel = new ButtonStyle("LEVEL");
+    [Tooltip("Artwork kosong = ikut tombol Lanjutkan.")]
+    [SerializeField] ButtonStyle pengaturan = new ButtonStyle("PENGATURAN");
+    [SerializeField] ButtonStyle keluar = new ButtonStyle("KELUAR");
+    [SerializeField] Sprite panelShade;
+
+    static readonly Color Cream = new Color32(255, 242, 211, 255);
+    static readonly Color Ink = new Color32(24, 49, 31, 255);
+    const float ButtonHeight = 52f;
+
+    Text descriptionText;
+    Text levelText;
 
     void Awake()
     {
@@ -29,95 +59,109 @@ public class MainMenuUI : MonoBehaviour
     {
         Canvas canvas = RuntimeUI.CreateCanvas(transform, "MainMenuCanvas", 0);
 
-        Image background = RuntimeUI.CreateImage(canvas.transform, "Background",
-            new Color(0.025f, 0.055f, 0.048f, 1f));
-        RuntimeUI.Stretch(background.rectTransform);
-        background.raycastTarget = false;
+        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+        scaler.referenceResolution = new Vector2(480f, 600f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-        Image glow = RuntimeUI.CreateImage(canvas.transform, "Glow",
-            new Color(0.16f, 0.42f, 0.26f, 0.28f));
-        RuntimeUI.SetRect(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(1000f, 1000f), new Vector2(0f, 40f));
-        glow.raycastTarget = false;
+        RectTransform safe = RuntimeUI.CreateRect("Safe Area", canvas.transform);
+        safe.gameObject.AddComponent<SafeAreaFitter>();
+        Image shade = RuntimeUI.CreateImage(canvas.transform, "Forest Shade",
+            panelShade != null ? Color.white : new Color(0.04f, 0.12f, 0.09f, 0.9f));
+        shade.sprite = panelShade;
+        shade.transform.SetAsFirstSibling();
+        RuntimeUI.SetRect(shade.rectTransform, Vector2.zero, Vector2.up,
+            new Vector2(0, 0.5f), new Vector2(535f, 0), Vector2.zero);
 
-        Image topStripe = RuntimeUI.CreateImage(canvas.transform, "TopStripe",
-            new Color(0.30f, 0.82f, 0.42f, 0.9f));
-        RuntimeUI.SetRect(topStripe.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-            new Vector2(0.5f, 1f), new Vector2(0f, 6f), Vector2.zero);
+        RectTransform panel = RuntimeUI.CreateRect("Menu", safe);
+        Vector2 leftCenter = new Vector2(0f, 0.5f);
+        RuntimeUI.SetRect(panel, leftCenter, leftCenter, leftCenter,
+            new Vector2(405f, 560f), new Vector2(34f, 0f));
 
-        Text title = RuntimeUI.CreateText(canvas.transform, "Title", "GREEN GATEKEEPER", 78,
-            new Color(0.78f, 1f, 0.82f), TextAnchor.MiddleCenter);
-        RuntimeUI.SetRect(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(1400f, 100f), new Vector2(0f, 270f));
-        title.fontStyle = FontStyle.Bold;
-
-        Text subtitle = RuntimeUI.CreateText(canvas.transform, "Subtitle", Goal(), 28,
-            new Color(0.72f, 0.84f, 0.77f), TextAnchor.MiddleCenter);
-        RuntimeUI.SetRect(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(1300f, 50f), new Vector2(0f, 200f));
-
-        Button newGame = RuntimeUI.CreateButton(canvas.transform, "NewGame", "MULAI BARU", 30,
-            new Color(0.18f, 0.56f, 0.32f, 1f), Color.white);
-        RuntimeUI.SetRect(newGame.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(460f, 78f),
-            new Vector2(0f, 105f));
-        newGame.onClick.AddListener(StartNewGame);
-
-        Button level = MenuButton(canvas.transform, "Level", LevelLabel(), -75f);
-        Text levelText = level.GetComponentInChildren<Text>();
-        level.onClick.AddListener(() =>
+        if (titleLogo != null && string.IsNullOrWhiteSpace(titleOverride))
         {
-            GameLevel.Current = (GameLevel.Current + 1) % GameLevel.All.Length;
-            levelText.text = LevelLabel();
-            subtitle.text = Goal();
-        });
+            Image logo = RuntimeUI.CreateImage(panel, "Title Logo", Color.white);
+            logo.sprite = titleLogo;
+            logo.preserveAspect = true;
+            Place(logo.rectTransform, 0, 405, 137);
+        }
+        else
+        {
+            var title = Label(panel, "Title", string.IsNullOrWhiteSpace(titleOverride)
+                ? "GREEN\nGATEKEEPER" : titleOverride, 56, Cream, 0, 137);
+            title.fontStyle = FontStyle.Bold;
+        }
 
-        Button settings = MenuButton(canvas.transform, "Settings", "PENGATURAN", -160f);
-        settings.onClick.AddListener(() => SettingsPanelUI.Open(transform));
+        descriptionText = Label(panel, "Description", Goal(), 21, Cream, 147, 63);
 
-        continueButton = RuntimeUI.CreateButton(canvas.transform, "Continue", "LANJUTKAN", 28,
-            new Color(0.19f, 0.32f, 0.25f, 1f), Color.white);
-        RuntimeUI.SetRect(continueButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(460f, 78f),
-            new Vector2(0f, 15f));
-        continueButton.onClick.AddListener(ContinueGame);
+        bool hasSave = SaveSystem.HasSave;
+        AddButton(panel, mulaiBaru, 220, true, true, StartNewGame);
+        AddButton(panel, lanjutkan, 278, false, hasSave, ContinueGame);
 
-        Button quit = RuntimeUI.CreateButton(canvas.transform, "Quit", "KELUAR", 26,
-            new Color(0.20f, 0.22f, 0.21f, 1f), new Color(0.9f, 0.92f, 0.9f));
-        RuntimeUI.SetRect(quit.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(460f, 66f),
-            new Vector2(0f, -248f));
-        quit.onClick.AddListener(QuitGame);
+        Button level = AddButton(panel, pilihLevel, 336, false, true, CycleLevel);
+        levelText = level.GetComponentInChildren<Text>();
+        levelText.text = LevelLabel();
 
-        saveInfo = RuntimeUI.CreateText(canvas.transform, "SaveInfo",
-            SaveSystem.DescribeSave(), 21,
-            SaveSystem.HasSave ? new Color(0.78f, 0.95f, 0.80f) : new Color(0.58f, 0.64f, 0.60f),
-            TextAnchor.MiddleCenter);
-        RuntimeUI.SetRect(saveInfo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(900f, 40f), new Vector2(0f, -310f));
-
-        continueButton.interactable = SaveSystem.HasSave;
-
-        Text footer = RuntimeUI.CreateText(canvas.transform, "Footer",
-            "Green Gatekeeper - Prototype", 18, new Color(0.45f, 0.53f, 0.49f),
-            TextAnchor.MiddleCenter);
-        RuntimeUI.SetRect(footer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-            new Vector2(0.5f, 0f), new Vector2(600f, 30f), new Vector2(0f, 28f));
+        AddButton(panel, pengaturan, 394, false, true, OpenSettings);
+        AddButton(panel, keluar, 452, false, true, QuitGame);
+        Label(panel, "Save Info", hasSave ? SaveSystem.DescribeSave() : emptySaveText,
+            16, new Color32(225, 210, 169, 255), 515, 40);
     }
 
-    static string Goal() => "Tanam " + GameLevel.Active.targetTrees +
-        " pohon dalam 5 hari. Bersihkan polusi, lawan hama.";
+    string Goal() => description.Replace("100", GameLevel.Active.targetTrees.ToString());
 
     static string LevelLabel() => "LEVEL " + (GameLevel.Current + 1) + ": " +
         GameLevel.Active.name.ToUpperInvariant();
 
-    static Button MenuButton(Transform parent, string name, string label, float y)
+    void CycleLevel()
     {
-        Button button = RuntimeUI.CreateButton(parent, name, label, 26,
-            new Color(0.19f, 0.32f, 0.25f, 1f), Color.white);
-        Vector2 middle = new Vector2(0.5f, 0.5f);
-        RuntimeUI.SetRect(button.GetComponent<RectTransform>(), middle, middle, middle,
-            new Vector2(460f, 70f), new Vector2(0f, y));
+        GameLevel.Current = (GameLevel.Current + 1) % GameLevel.All.Length;
+        levelText.text = LevelLabel();
+        descriptionText.text = Goal();
+    }
+
+    void OpenSettings()
+    {
+        SettingsPanelUI.Open(transform);
+    }
+
+    static void Place(RectTransform rect, float down, float width, float height)
+    {
+        RuntimeUI.SetRect(rect, Vector2.up, Vector2.up, Vector2.up,
+            new Vector2(width, height), new Vector2(0, -down));
+    }
+
+    static Text Label(Transform parent, string name, string content, int size,
+        Color color, float down, float height)
+    {
+        Text text = RuntimeUI.CreateText(parent, name, content, size, color, TextAnchor.MiddleLeft);
+        Place(text.rectTransform, down, 405, height);
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        text.resizeTextForBestFit = true;
+        text.resizeTextMinSize = 12;
+        text.resizeTextMaxSize = size;
+        return text;
+    }
+
+    Button AddButton(Transform parent, ButtonStyle style, float down, bool primary,
+        bool enabled, UnityEngine.Events.UnityAction action)
+    {
+        Sprite artwork = style.artwork != null || primary ? style.artwork : lanjutkan.artwork;
+        Color fill = artwork != null ? Color.white :
+            (primary ? new Color32(200, 225, 125, 255) : new Color32(43, 70, 49, 255));
+        Button button = RuntimeUI.CreateButton(parent, action.Method.Name, style.label, 24,
+            fill, enabled ? (primary ? Ink : Cream) : new Color32(155, 166, 151, 255));
+        Place((RectTransform)button.transform, down, 350, ButtonHeight);
+        button.image.sprite = artwork;
+        ColorBlock colors = button.colors;
+        colors.pressedColor = new Color32(174, 188, 151, 255);
+        button.colors = colors;
+        Text label = button.GetComponentInChildren<Text>();
+        RuntimeUI.Stretch(label.rectTransform, 6f);
+        label.resizeTextForBestFit = true;
+        label.resizeTextMinSize = 12;
+        label.resizeTextMaxSize = 24;
+        button.interactable = enabled;
+        button.onClick.AddListener(action);
         return button;
     }
 

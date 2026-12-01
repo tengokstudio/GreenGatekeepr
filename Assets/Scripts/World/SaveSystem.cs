@@ -76,7 +76,7 @@ public static class SaveSystem
 {
     public const string SaveKey = "GG.Save.v1";
     public const string SceneName = "BaseMechanic";
-    public const string MenuSceneName = "MainMenu";
+    public const string MenuSceneName = "MAIN MENU";
 
     /// <summary>True kalau scene berikutnya harus memuat save ini.</summary>
     public static bool PendingLoad { get; set; }
