@@ -52,6 +52,32 @@ public class MobileAttackInput : MonoBehaviour
     [Tooltip("Lama reload dalam detik.")]
     public float reloadDuration = 1.5f;
 
+    [Header("Upgrade Pestisida")]
+    [Tooltip("Level semprotan saat ini (mulai 1).")]
+    public int weaponLevel = 1;
+    public float[] levelDamage = { 20f, 30f, 45f };
+    public int[] levelMagazine = { 12, 16, 20 };
+    [Tooltip("Harga naik ke level 2, level 3, dst.")]
+    public int[] upgradePrices = { 60, 120 };
+
+    public int MaxLevel => Mathf.Min(levelDamage.Length,
+        Mathf.Min(levelMagazine.Length, upgradePrices.Length + 1));
+    public int Level => Mathf.Clamp(weaponLevel, 1, MaxLevel);
+    public bool CanUpgrade => Level < MaxLevel;
+    public int NextUpgradePrice => CanUpgrade ? upgradePrices[Level - 1] : 0;
+    public float Damage => levelDamage[Level - 1];
+
+    /// <summary>Dipakai toko (upgrade) dan SaveLoader. Magasin langsung terisi penuh.</summary>
+    public void SetLevel(int level)
+    {
+        weaponLevel = Mathf.Clamp(level, 1, MaxLevel);
+        magazineSize = levelMagazine[Level - 1];
+        AmmoRemaining = magazineSize;
+        IsReloading = false;
+        reloadTimer = 0f;
+        shownAmmo = int.MinValue;
+    }
+
     public int AmmoRemaining { get; private set; }
     public bool IsReloading { get; private set; }
     public float ReloadProgress => IsReloading
@@ -201,7 +227,10 @@ public class MobileAttackInput : MonoBehaviour
 
         MobileBullet projectile = bullet.GetComponent<MobileBullet>();
         if (projectile != null)
+        {
+            projectile.damage = Damage;
             projectile.Launch(direction, transform.root, bulletSpeed, bulletLifetime, hitMask);
+        }
     }
 
     /// <summary>

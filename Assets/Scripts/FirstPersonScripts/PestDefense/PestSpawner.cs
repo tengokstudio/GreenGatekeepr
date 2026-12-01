@@ -2,6 +2,38 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
+/// <summary>Satu jenis hama: statistik, ukuran, warna, dan jumlah bangkai yang didapat.</summary>
+[System.Serializable]
+public class PestVariant
+{
+    public string name;
+    [Tooltip("Hari pertama jenis ini bisa muncul.")]
+    public int fromDay;
+    public float weight;
+    public float health;
+    public float speed;
+    public float damage;
+    public float scale;
+    public int loot;
+    public Color tint;
+
+    public PestVariant() { }
+
+    public PestVariant(string name, int fromDay, float weight, float health, float speed,
+        float damage, float scale, int loot, Color tint)
+    {
+        this.name = name;
+        this.fromDay = fromDay;
+        this.weight = weight;
+        this.health = health;
+        this.speed = speed;
+        this.damage = damage;
+        this.scale = scale;
+        this.loot = loot;
+        this.tint = tint;
+    }
+}
+
 /// <summary>
 /// [World] Sarang hama dengan jadwal per hari:
 ///  - Sebelum <see cref="activeFromDay"/>: diam.
@@ -54,8 +86,37 @@ public class PestSpawner : MonoBehaviour
     [Tooltip("Hama muncul di dalam radius ini dari sarang (meter).")]
     public float spawnRadius = 1.6f;
 
+    [Header("Variasi Hama")]
+    public PestVariant[] variants =
+    {
+        new PestVariant("Biasa", 1, 0.6f, 30f, 3.5f, 3f, 1f, 1, Color.white),
+        new PestVariant("Cepat", 3, 0.25f, 20f, 5.5f, 2f, 0.75f, 1, new Color(1f, 0.85f, 0.35f)),
+        new PestVariant("Raksasa", 4, 0.15f, 90f, 2.2f, 7f, 1.6f, 2, new Color(0.65f, 0.45f, 1f))
+    };
+
     [Header("Events")]
     public PestSpawnedEvent onSpawned;
+
+    /// <summary>Acak berbobot di antara varian yang sudah terbuka pada hari itu.</summary>
+    public PestVariant PickVariant(int day, float roll01)
+    {
+        float total = 0f;
+        for (int i = 0; i < variants.Length; i++)
+            if (day >= variants[i].fromDay) total += variants[i].weight;
+
+        float roll = roll01 * total;
+        PestVariant picked = null;
+        for (int i = 0; i < variants.Length; i++)
+        {
+            if (day < variants[i].fromDay) continue;
+
+            picked = variants[i];
+            roll -= picked.weight;
+            if (roll <= 0f) break;
+        }
+
+        return picked;
+    }
 
     [System.Serializable]
     public class PestSpawnedEvent : UnityEvent<PestEnemy> { }
@@ -191,6 +252,10 @@ public class PestSpawner : MonoBehaviour
         {
             // Hama hidup menghilang setelah 90 detik (default baru).
             pest.maxLifetime = Mathf.Max(0f, pestLifetime);
+
+            PestVariant variant = PickVariant(observedDay, Random.value);
+            if (variant != null) pest.ApplyVariant(variant);
+
             alivePests.Add(pest);
             pest.Initialize(game);
             onSpawned?.Invoke(pest);

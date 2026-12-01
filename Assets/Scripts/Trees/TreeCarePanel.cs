@@ -77,7 +77,10 @@ public class TreeCarePanel : MonoBehaviour
 
         CurrentTree = growth;
         SetVisible(true);
-        ShowMessage("Siram untuk mulai tumbuh. Pupuk opsional (+30% cepat, +25% HP).", new Color(0.82f, 0.9f, 1f));
+        ShowMessage(growth.IsMature
+            ? "Pupuk membuat pohon kebal hama " + Mathf.RoundToInt(TreeGrowth.ImmunityDuration) + " detik."
+            : "Siram untuk mulai tumbuh. Pupuk: kebal hama, +30% cepat, +25% HP.",
+            new Color(0.82f, 0.9f, 1f));
         Refresh();
     }
 
@@ -98,12 +101,6 @@ public class TreeCarePanel : MonoBehaviour
         if (!IsOpen) return;
 
         if (CurrentTree == null || CurrentTree.tree == null || !CurrentTree.tree.IsAlive)
-        {
-            Close();
-            return;
-        }
-
-        if (CurrentTree.IsMature)
         {
             Close();
             return;
@@ -157,7 +154,14 @@ public class TreeCarePanel : MonoBehaviour
 
         if (stageText != null)
         {
-            if (growth.IsGrowing)
+            if (growth.IsMature)
+            {
+                stageText.text = growth.tree.IsImmune
+                    ? "Pohon dewasa  -  kebal hama " + Mathf.CeilToInt(growth.tree.immuneTimer) + " detik"
+                    : "Pohon dewasa  -  panen otomatis tiap " +
+                      Mathf.RoundToInt(growth.commodityInterval) + " detik";
+            }
+            else if (growth.IsGrowing)
             {
                 stageText.text = growth.StageName + "  -  tumbuh " +
                                  Mathf.CeilToInt(growth.RemainingTime) + " detik lagi";
@@ -189,11 +193,11 @@ public class TreeCarePanel : MonoBehaviour
         bool hasWater = waterSupply != null && waterSupply.HasWater;
 
         // Siram hanya bisa sebelum timer berjalan. Pupuk boleh dipakai kapan saja
-        // selama pohon belum dewasa (termasuk saat sedang tumbuh).
+        // selama pohon tidak sedang kebal.
         SetButton(waterButton, waterLabel, hasWater ? "SIRAM" : "ISI AIR",
             growth.waterApplied, growth.IsGrowing || growth.IsMature || !hasWater);
-        SetButton(fertilizerButton, fertilizerLabel, "PUPUK", growth.fertilizerApplied,
-            growth.IsMature);
+        SetButton(fertilizerButton, fertilizerLabel, "PUPUK",
+            growth.tree != null && growth.tree.IsImmune, false);
         SetButton(lampButton, lampLabel, "LAMPU", true, true);
     }
 

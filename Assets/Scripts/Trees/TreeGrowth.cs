@@ -40,6 +40,7 @@ public class TreeGrowth : MonoBehaviour
     // Pupuk: durasi tahap x0.7 (30 -> 21 detik, 15 -> 10.5 detik), HP maks +25%.
     public const float FertilizerSpeedFactor = 0.70f;
     public const float FertilizerHealthFactor = 1.25f;
+    public const float ImmunityDuration = 90f;
 
     [Header("Data")]
     public TreeDurability tree;
@@ -116,16 +117,25 @@ public class TreeGrowth : MonoBehaviour
         // Edit mode menghentikan waktu: tumbuh dan panen ikut berhenti.
         if (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) return;
 
+        bool needsLight = !DarkZones.IsPlantable(tree.transform.position, SunLampPlacer.Instance);
+
         if (IsMature)
         {
-            if (labelObject != null && matureAt > 0f && Time.time - matureAt > 4f)
+            // Label pohon dewasa hanya bertahan selama imun, atau sesaat setelah dewasa.
+            if (tree.IsImmune || needsLight)
+            {
+                CreateLabel();
+                RefreshLabel();
+            }
+            else if (labelObject != null && Time.time - matureAt > 4f)
                 DestroyLabel();
 
-            TickCommodity();
+            // Area gelap tanpa lampu: panen berhenti.
+            if (!needsLight) TickCommodity();
             return;
         }
 
-        if (IsGrowing)
+        if (IsGrowing && !needsLight)
         {
             stageTimer += Time.deltaTime;
             if (stageTimer >= EffectiveStageDuration)
@@ -207,25 +217,37 @@ public class TreeGrowth : MonoBehaviour
         if (tree == null || !tree.IsAlive)
             return new TreeCareResult(false, "Pohon sudah tidak ada.");
 
-        if (IsMature)
-            return new TreeCareResult(false, "Pohon sudah dewasa. Pupuk tidak bisa dipakai lagi.");
+        if (IsMature && type != TreeCareType.Fertilizer)
+            return new TreeCareResult(false, "Pohon sudah dewasa. Tidak perlu disiram.");
 
         InventorySystem inventory = InventorySystem.Instance;
 
         switch (type)
         {
             case TreeCareType.Fertilizer:
-                if (fertilizerApplied)
-                    return new TreeCareResult(false, "Pupuk untuk tahap ini sudah dipakai.");
+                if (tree.IsImmune)
+                    return new TreeCareResult(false, "Pohon masih kebal hama " +
+                        Mathf.CeilToInt(tree.immuneTimer) + " detik.");
                 if (inventory == null || inventory.CountItem(GameItems.Fertilizer) <= 0)
                     return new TreeCareResult(false, "Pupuk habis. Buat pupuk di dekomposer.");
                 if (!inventory.RemoveItem(GameItems.Fertilizer, 1))
                     return new TreeCareResult(false, "Pupuk gagal dipakai.");
 
+                tree.immuneTimer = ImmunityDuration;
+                string immune = "Pupuk dipakai: kebal hama " +
+                    Mathf.RoundToInt(ImmunityDuration) + " detik.";
+
+                if (IsMature)
+                {
+                    CreateLabel();
+                    RefreshLabel();
+                    return new TreeCareResult(true, immune);
+                }
+
                 fertilizerApplied = true;
                 tree.SetMaxHealth(baseMaxHealth * FertilizerHealthFactor, true);
                 RefreshLabel();
-                return new TreeCareResult(true, "Pupuk dipakai: tumbuh 30% lebih cepat, " +
+                return new TreeCareResult(true, immune + " Tumbuh 30% lebih cepat, " +
                     "HP maks +25%." + (waterApplied
                         ? " Sisa " + Mathf.CeilToInt(RemainingTime) + " detik."
                         : " Siram dengan Penyiram untuk mulai tumbuh."));
@@ -486,6 +508,18 @@ public class TreeGrowth : MonoBehaviour
         {
             label.text = StageName + "  -  siram" + (fertilizerApplied ? " (pupuk OK)" : "");
             label.color = new Color(0.78f, 1f, 0.82f);
+        }
+
+        if (tree == null) return;
+
+        if (!DarkZones.IsPlantable(tree.transform.position, SunLampPlacer.Instance))
+        {
+            label.text = "GELAP  -  butuh lampu";
+            label.color = new Color(1f, 0.7f, 0.45f);
+        }
+        else if (tree.IsImmune)
+        {
+            label.text += "  [IMUN " + Mathf.CeilToInt(tree.immuneTimer) + "s]";
         }
     }
 

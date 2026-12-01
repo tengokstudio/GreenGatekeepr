@@ -61,7 +61,51 @@ public class ShopPanel : MonoBehaviour
         public Image accent;
     }
 
-    static readonly Color RowColor = new Color(0.10f, 0.13f, 0.16f, 0.96f);
+    // Baris khusus (bukan item inventory): upgrade semprotan pestisida.
+    const string UpgradeId = "upgrade_pestisida";
+
+    MobileAttackInput weapon;
+
+    MobileAttackInput Weapon => weapon != null
+        ? weapon
+        : weapon = FindFirstObjectByType<MobileAttackInput>(FindObjectsInactive.Include);
+
+    void BuyUpgrade()
+    {
+        if (Weapon == null || !Weapon.CanUpgrade) return;
+
+        int price = Weapon.NextUpgradePrice;
+        if (!currency.TrySpend(price))
+        {
+            ShowMessage("Koin tidak cukup.", new Color(1f, 0.7f, 0.6f));
+            return;
+        }
+
+        Weapon.SetLevel(Weapon.Level + 1);
+        ShowMessage("Pestisida naik ke Lv " + Weapon.Level + " (-" + price + " koin).",
+            new Color(0.72f, 1f, 0.76f));
+        Refresh();
+    }
+
+    void RefreshUpgradeRow(Row row)
+    {
+        if (Weapon == null) return;
+
+        bool can = Weapon.CanUpgrade;
+        if (row.name != null) row.name.text = "Upgrade Pestisida  (Lv " + Weapon.Level + ")";
+        if (row.detail != null)
+            row.detail.text = can
+                ? "Damage " + Weapon.Damage + " -> " + Weapon.levelDamage[Weapon.Level] +
+                  ", peluru " + Weapon.magazineSize + " -> " + Weapon.levelMagazine[Weapon.Level]
+                : "Level maksimum. Damage " + Weapon.Damage + ", peluru " + Weapon.magazineSize;
+        if (row.buttonLabel != null)
+            row.buttonLabel.text = can ? "BELI " + Weapon.NextUpgradePrice : "MAKS";
+        if (row.button != null)
+            row.button.interactable = can && currency != null &&
+                                      currency.CanAfford(Weapon.NextUpgradePrice);
+    }
+
+    static readonly Color RowColor =new Color(0.10f, 0.13f, 0.16f, 0.96f);
     static readonly Color RowColorAlt = new Color(0.13f, 0.17f, 0.20f, 0.96f);
     static readonly Color BuyColor = new Color(0.16f, 0.45f, 0.26f, 1f);
     static readonly Color SellColor = new Color(0.52f, 0.37f, 0.12f, 1f);
@@ -201,11 +245,13 @@ public class ShopPanel : MonoBehaviour
         // Pupuk dibeli lebih mahal daripada harga jualnya (beli 12, jual 6).
         Row fertilizer = AddRow(buyContent, GameItems.Fertilizer, 12, true, index++);
         if (fertilizer != null && fertilizer.name != null)
-            fertilizer.name.text = "Pupuk (percepat tumbuh)";
+            fertilizer.name.text = "Pupuk (kebal hama)";
 
         Row lamp = AddRow(buyContent, GameItems.SunLamp, 30, true, index++);
         if (lamp != null && lamp.name != null)
             lamp.name.text = "Lampu Matahari";
+
+        AddRow(buyContent, UpgradeId, 0, true, index++);
 
         index = 0;
 
@@ -256,10 +302,11 @@ public class ShopPanel : MonoBehaviour
         rowObject.transform.SetParent(parent, false);
 
         RectTransform rowRect = (RectTransform)rowObject.transform;
-        rowRect.sizeDelta = new Vector2(0f, 96f);
+        // 88: enam baris beli harus muat tanpa terpotong.
+        rowRect.sizeDelta = new Vector2(0f, 88f);
 
         LayoutElement layout = rowObject.GetComponent<LayoutElement>();
-        layout.preferredHeight = 96f;
+        layout.preferredHeight = 88f;
 
         Image background = rowObject.AddComponent<Image>();
         background.color = index % 2 == 0 ? RowColor : RowColorAlt;
@@ -375,6 +422,12 @@ public class ShopPanel : MonoBehaviour
         if (currency == null) currency = CurrencySystem.Instance;
         if (inventory == null || currency == null) return;
 
+        if (row.itemId == UpgradeId)
+        {
+            BuyUpgrade();
+            return;
+        }
+
         if (row.buy)
         {
             if (!currency.TrySpend(row.price))
@@ -448,6 +501,12 @@ public class ShopPanel : MonoBehaviour
         for (int i = 0; i < rows.Count; i++)
         {
             Row row = rows[i];
+            if (row.itemId == UpgradeId)
+            {
+                RefreshUpgradeRow(row);
+                continue;
+            }
+
             int owned = inventory != null ? inventory.CountItem(row.itemId) : 0;
 
             if (row.detail != null)

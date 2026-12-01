@@ -67,6 +67,9 @@ public class SaveLoader : MonoBehaviour
         RestoreLamps(data);
         RestoreBoxes(data);
 
+        MobileAttackInput weapon = Object.FindFirstObjectByType<MobileAttackInput>(FindObjectsInactive.Include);
+        if (weapon != null) weapon.SetLevel(data.weaponLevel);
+
         PestDefenseGame game = PestDefenseGame.Instance;
         if (game != null) game.SetSessionKills(data.pestsKilled);
 
@@ -145,6 +148,7 @@ public class SaveLoader : MonoBehaviour
             TreeGrowth growth = tree.gameObject.AddComponent<TreeGrowth>();
             growth.Initialize(tree, variant);
             growth.RestoreState(saved.stage, saved.stageTimer, saved.watered, saved.fertilized, saved.healthRatio);
+            tree.immuneTimer = Mathf.Max(0f, saved.immuneTimer);
 
             if (game != null) game.RegisterTree(tree);
         }

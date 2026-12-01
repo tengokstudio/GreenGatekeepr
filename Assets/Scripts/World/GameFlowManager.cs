@@ -53,6 +53,12 @@ public class GameFlowManager : MonoBehaviour
         if (endPanel != null) endPanel.Hide();
 
         if (GetComponent<PauseMenuUI>() == null) gameObject.AddComponent<PauseMenuUI>();
+
+        if (DarkZones.Instance == null)
+        {
+            // Objek sendiri di origin: mesh cakram memakai koordinat dunia.
+            new GameObject("DarkZones").AddComponent<DarkZones>();
+        }
     }
 
     /// <summary>

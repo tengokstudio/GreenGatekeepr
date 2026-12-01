@@ -47,6 +47,8 @@ public class PestEnemy : MonoBehaviour, IDamageable
     static readonly int AttackingId = Animator.StringToHash("Attacking");
 
     Animator animator;
+    float animationRate = 1f;
+    int lootAmount = 1;
     PestDefenseGame game;
     TreeDurability target;
     Collider ownCollider;
@@ -77,6 +79,28 @@ public class PestEnemy : MonoBehaviour, IDamageable
         animator = GetComponentInChildren<Animator>();
         if (game == null) game = PestDefenseGame.Instance;
         switcher = FindFirstObjectByType<CameraSwitcher>();
+    }
+
+    /// <summary>Dipanggil PestSpawner tepat setelah Instantiate.</summary>
+    public void ApplyVariant(PestVariant variant)
+    {
+        // Animasi jalan ikut kecepatan relatif terhadap hama biasa (nilai prefab).
+        if (moveSpeed > 0f) animationRate = variant.speed / moveSpeed;
+
+        maxHealth = variant.health;
+        currentHealth = variant.health;
+        moveSpeed = variant.speed;
+        damagePerBite = variant.damage;
+        lootAmount = Mathf.Max(1, variant.loot);
+        transform.localScale *= variant.scale;
+
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+        foreach (Renderer part in GetComponentsInChildren<Renderer>())
+        {
+            part.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", variant.tint);
+            part.SetPropertyBlock(block);
+        }
     }
 
     public void Initialize(PestDefenseGame owner)
@@ -124,7 +148,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
 
         // [Isometric] Edit mode mem-pause seluruh AI hama.
         bool paused = game != null && game.EditMode;
-        if (animator != null) animator.speed = paused ? 0f : 1f;
+        if (animator != null) animator.speed = paused ? 0f : animationRate;
         if (paused) return;
 
         // [FPS] Hama hidup punya batas umur.
@@ -143,7 +167,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
             return;
         }
 
-        if (target == null || !target.IsAlive) PickTarget();
+        if (target == null || !target.IsAlive || target.IsImmune) PickTarget();
         if (animator != null)
             animator.SetBool(AttackingId, target != null && InAttackRange());
         if (target == null) return;
@@ -306,7 +330,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (player == null) return false;
         if (HorizontalDistance(player.position, transform.position) > pickupRange) return false;
         if (InventorySystem.Instance == null) return false;
-        if (!InventorySystem.Instance.AddItem(lootItemId, 1)) return false;
+        if (!InventorySystem.Instance.AddItem(lootItemId, lootAmount)) return false;
 
         pickedUp = true;
         if (marker != null) marker.SetActive(false);

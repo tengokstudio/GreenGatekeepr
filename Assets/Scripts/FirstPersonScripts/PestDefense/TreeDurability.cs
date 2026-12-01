@@ -71,6 +71,19 @@ public class TreeDurability : MonoBehaviour, IDamageable
     public float HealthRatio => maxHealth <= 0f ? 0f : Mathf.Clamp01(currentHealth / maxHealth);
     public bool IsAlive => !destroyed && currentHealth > 0f;
 
+    [Tooltip("Sisa detik kebal hama (dari pupuk).")]
+    public float immuneTimer;
+
+    public bool IsImmune => immuneTimer > 0f;
+
+    void Update()
+    {
+        if (immuneTimer <= 0f) return;
+        if (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) return;
+
+        immuneTimer = Mathf.Max(0f, immuneTimer - Time.deltaTime);
+    }
+
     void Awake()
     {
         currentHealth = maxHealth;
@@ -95,7 +108,7 @@ public class TreeDurability : MonoBehaviour, IDamageable
     /// </summary>
     public void ApplyDamage(float amount, Vector3 hitPoint, bool allowLoot)
     {
-        if (destroyed || amount <= 0f) return;
+        if (destroyed || amount <= 0f || IsImmune) return;
 
         currentHealth = Mathf.Max(0f, currentHealth - amount);
         RefreshVisuals();

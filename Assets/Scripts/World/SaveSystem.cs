@@ -21,6 +21,7 @@ public class TreeSave
     public bool watered;
     public bool fertilized;
     public float healthRatio = 1f;
+    public float immuneTimer;
 }
 
 [System.Serializable]
@@ -45,6 +46,7 @@ public class SaveData
 {
     public List<BoxSave> boxes = new List<BoxSave>();
     public int version = 1;
+    public int weaponLevel = 1;
     public bool completed;
     public int day = 1;
     public float dayElapsed;
@@ -231,7 +233,8 @@ public static class SaveSystem
                     stageTimer = growth != null ? growth.stageTimer : 0f,
                     watered = growth != null && growth.waterApplied,
                     fertilized = growth != null && growth.fertilizerApplied,
-                    healthRatio = tree.HealthRatio
+                    healthRatio = tree.HealthRatio,
+                    immuneTimer = tree.immuneTimer
                 });
             }
         }
@@ -247,6 +250,9 @@ public static class SaveSystem
                 data.lamps.Add(new LampSave { x = lamp.x, y = lamp.y, z = lamp.z });
             }
         }
+
+        MobileAttackInput weapon = Object.FindFirstObjectByType<MobileAttackInput>(FindObjectsInactive.Include);
+        if (weapon != null) data.weaponLevel = weapon.Level;
 
         DecomposerStation station = Object.FindFirstObjectByType<DecomposerStation>(FindObjectsInactive.Include);
         if (station != null && station.boxes != null)
