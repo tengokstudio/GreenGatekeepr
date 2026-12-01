@@ -17,7 +17,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class MainMenuSetup
 {
-    const string ScenePath = "Assets/Scenes/MainMenu.unity";
+    const string ScenePath = "Assets/Scenes/MAIN MENU.unity";
     const string GameScenePath = "Assets/Scenes/BaseMechanic.unity";
 
     [MenuItem("Tools/Gameplay/Create Main Menu Scene", priority = 71)]

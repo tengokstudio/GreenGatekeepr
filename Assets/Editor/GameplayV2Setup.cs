@@ -833,7 +833,7 @@ public static class GameplayV2Setup
     // ------------------------------------------------------------------
     static void SetupBuildScenes()
     {
-        const string menuPath = "Assets/Scenes/MainMenu.unity";
+        const string menuPath = "Assets/Scenes/MAIN MENU.unity";
         const string gamePath = "Assets/Scenes/BaseMechanic.unity";
 
         List<EditorBuildSettingsScene> result = new List<EditorBuildSettingsScene>();
