@@ -229,7 +229,9 @@ public class MobileAttackInput : MonoBehaviour
         if (projectile != null)
         {
             projectile.damage = Damage;
-            projectile.Launch(direction, transform.root, bulletSpeed, bulletLifetime, hitMask);
+            // Damage sampai bersamaan dengan air, dan tidak lebih jauh dari semburan.
+            projectile.Launch(direction, transform.root, WaterSpray.StreamSpeed,
+                WaterSpray.MaxFlightTime, hitMask);
         }
     }
 

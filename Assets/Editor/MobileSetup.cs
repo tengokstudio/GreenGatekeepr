@@ -241,7 +241,6 @@ public static class MobileSetup
         rig.fpCam = fpCamera;
         rig.switcher = switcher;
         rig.modeLabel = label;
-        rig.fpEyeOffset = new Vector3(0f, 1.6f, 0.15f);
 
         MobilePlayerInput playerInput = player.GetComponent<MobilePlayerInput>();
         if (playerInput == null) playerInput = player.AddComponent<MobilePlayerInput>();
