@@ -20,11 +20,11 @@ RenderSettings:
   m_FogDensity: 0.028
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.42, g: 0.41, b: 0.37, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientSkyColor: {r: 0.53, g: 0.56, b: 0.57, a: 1}
+  m_AmbientEquatorColor: {r: 0.33, g: 0.37, b: 0.33, a: 1}
+  m_AmbientGroundColor: {r: 0.2, g: 0.2, b: 0.16, a: 1}
   m_AmbientIntensity: 0.62
-  m_AmbientMode: 3
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 12f4f2145f014b029fd5e647fb38e094, type: 2}
   m_HaloStrength: 0.5
@@ -256,6 +256,21 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!4 &71049006 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8f8ef43155610404689d53f8d4784d7c, type: 3}
+  m_PrefabInstance: {fileID: 514562146}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &230848441 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8f8ef43155610404689d53f8d4784d7c, type: 3}
+  m_PrefabInstance: {fileID: 502863877}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &254257237 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9fc4f97c32e8d3b489db881ba8c613d7, type: 3}
+  m_PrefabInstance: {fileID: 605850084}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &289555056
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -754,6 +769,133 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &625113100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 625113102}
+  - component: {fileID: 625113101}
+  - component: {fileID: 625113103}
+  m_Layer: 0
+  m_Name: Character - Warm Fill
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!108 &625113101
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 625113100}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 2
+  m_Color: {r: 1, g: 0.86, b: 0.64, a: 1}
+  m_Intensity: 2.3
+  m_Range: 4.8
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!4 &625113102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 625113100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalPosition: {x: 1.25, y: 2.95, z: -9.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!114 &625113103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 625113100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &686646642
 GameObject:
   m_ObjectHideFlags: 0
@@ -807,6 +949,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &712660011 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8b45a47eeb764a146be3752b3b1e244e, type: 3}
+  m_PrefabInstance: {fileID: 2111086191}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &712660012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712660011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23fe4eb6aac248ad9aaab2785aec314b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuCharacterIdle
+  closedEyes: {fileID: 2800000, guid: 490996041e1a43ba90d0fe0551b7fc43, type: 3}
+  breathPeriod: 3.8
+  headTurn: 3
+--- !u!4 &712660015 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8b45a47eeb764a146be3752b3b1e244e, type: 3}
+  m_PrefabInstance: {fileID: 2111086191}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &778073053
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -978,6 +1145,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e9089b1db16b58f4282a94e020b9c0e8, type: 3}
+--- !u!4 &912999567 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f318175d3e4a25f46b02203f6a872666, type: 3}
+  m_PrefabInstance: {fileID: 1589148152}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &949368687
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1206,6 +1378,91 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 67bc2e452ddd8fb4ca012910aec8341c, type: 3}
+--- !u!1 &1401018446
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1401018448}
+  - component: {fileID: 1401018447}
+  - component: {fileID: 1401018449}
+  m_Layer: 0
+  m_Name: MainMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1401018447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401018446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7e40f5456985954caa9307b8c9f8525, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
+  titleLogo: {fileID: 21300000, guid: a7622f41216341cead3353358cf5f40d, type: 3}
+  titleOverride: 
+  description: 'Tanam 100 pohon dalam 5 hari.
+
+    Bersihkan polusi, lawan hama.'
+  emptySaveText: Belum ada progres tersimpan.
+  mulaiBaru:
+    label: MULAI BARU
+    artwork: {fileID: 21300000, guid: 6e9401b83dae4021b4548e862b8d663d, type: 3}
+  lanjutkan:
+    label: LANJUTKAN
+    artwork: {fileID: 21300000, guid: b260440a3dd24e1b914f465eea55458f, type: 3}
+  keluar:
+    label: KELUAR
+    artwork: {fileID: 21300000, guid: b260440a3dd24e1b914f465eea55458f, type: 3}
+  panelShade: {fileID: 21300000, guid: 95529118faba41fb9ecc0dc66c26ec69, type: 3}
+--- !u!4 &1401018448
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401018446}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1401018449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401018446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 164240d977b34091a54ee24262cc61a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuForestBreeze
+  trees:
+  - {fileID: 230848441}
+  - {fileID: 71049006}
+  - {fileID: 912999567}
+  - {fileID: 2036503363}
+  - {fileID: 1892628232}
+  - {fileID: 254257237}
+  character: {fileID: 712660015}
+  menuCamera: {fileID: 15440256}
+  leafMaterial: {fileID: 2100000, guid: a7bf82b792f0a704ab3622464ed8c659, type: 2}
+  crownSway: 0.0301
+  leafInterval: 8
 --- !u!1001 &1419165625
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1377,6 +1634,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f318175d3e4a25f46b02203f6a872666, type: 3}
+--- !u!4 &1892628232 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4511a57f5c82bd348812fa03122d8aed, type: 3}
+  m_PrefabInstance: {fileID: 289555056}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1917619149
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1450,6 +1712,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e9089b1db16b58f4282a94e020b9c0e8, type: 3}
+--- !u!4 &2036503363 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 67bc2e452ddd8fb4ca012910aec8341c, type: 3}
+  m_PrefabInstance: {fileID: 1211924945}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2111086191
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1505,7 +1772,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8b45a47eeb764a146be3752b3b1e244e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 712660012}
   m_SourcePrefab: {fileID: 100100000, guid: 8b45a47eeb764a146be3752b3b1e244e, type: 3}
 --- !u!1 &2146653209
 GameObject:
@@ -1535,8 +1805,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  m_Intensity: 0.55
+  m_Color: {r: 0.84, g: 0.9, b: 0.91, a: 1}
+  m_Intensity: 0.79
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1545,7 +1815,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.48
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -1634,68 +1904,11 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1 &1401018446
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1401018448}
-  - component: {fileID: 1401018447}
-  m_Layer: 0
-  m_Name: MainMenu
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1401018447
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1401018446}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e7e40f5456985954caa9307b8c9f8525, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
-  titleLogo: {fileID: 21300000, guid: a7622f41216341cead3353358cf5f40d, type: 3}
-  titleOverride: ""
-  description: "Tanam 100 pohon dalam 5 hari.\nBersihkan polusi, lawan hama."
-  emptySaveText: Belum ada progres tersimpan.
-  mulaiBaru:
-    label: MULAI BARU
-    artwork: {fileID: 21300000, guid: 6e9401b83dae4021b4548e862b8d663d, type: 3}
-  lanjutkan:
-    label: LANJUTKAN
-    artwork: {fileID: 21300000, guid: b260440a3dd24e1b914f465eea55458f, type: 3}
-  keluar:
-    label: KELUAR
-    artwork: {fileID: 21300000, guid: b260440a3dd24e1b914f465eea55458f, type: 3}
-  panelShade: {fileID: 21300000, guid: 95529118faba41fb9ecc0dc66c26ec69, type: 3}
---- !u!4 &1401018448
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1401018446}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 625113102}
   - {fileID: 1401018448}
   - {fileID: 610041021}
   - {fileID: 610041011}

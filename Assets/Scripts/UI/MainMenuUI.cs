@@ -1,7 +1,8 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
-using UnityEngine.SceneManagement;
+
 using UnityEngine.UI;
 
 /// <summary>
@@ -37,6 +38,12 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] ButtonStyle keluar = new ButtonStyle("KELUAR");
     [SerializeField] Sprite panelShade;
 
+    [Header("Suara tombol")]
+    [SerializeField] AudioClip tapSound;
+    [SerializeField, Range(0f, 1f)] float tapVolume = 0.5f;
+    AudioSource buttonAudio;
+    bool actionPending;
+
     static readonly Color Cream = new Color32(255, 242, 211, 255);
     static readonly Color Ink = new Color32(24, 49, 31, 255);
     const float ButtonHeight = 52f;
@@ -49,6 +56,11 @@ public class MainMenuUI : MonoBehaviour
         Time.timeScale = 1f;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+
+        buttonAudio = gameObject.AddComponent<AudioSource>();
+        buttonAudio.playOnAwake = false;
+        buttonAudio.spatialBlend = 0f;
+        if (tapSound == null) tapSound = Resources.Load<AudioClip>("MenuWoodTap");
 
         EnsureEventSystem();
         EnsureCamera();
@@ -151,25 +163,47 @@ public class MainMenuUI : MonoBehaviour
         Button button = RuntimeUI.CreateButton(parent, action.Method.Name, style.label, 24,
             fill, enabled ? (primary ? Ink : Cream) : new Color32(155, 166, 151, 255));
         Place((RectTransform)button.transform, down, 350, ButtonHeight);
-        button.image.sprite = artwork;
+        Image hitTarget = button.image;
+        hitTarget.color = Color.clear;
+        Image face = RuntimeUI.CreateImage(button.transform, "Artwork", fill);
+        RuntimeUI.Stretch(face.rectTransform);
+        face.transform.SetAsFirstSibling();
+        face.sprite = artwork;
+        button.targetGraphic = face;
+        var press = button.gameObject.AddComponent<MenuButtonPress>();
+        press.artwork = face.rectTransform;
         ColorBlock colors = button.colors;
         colors.pressedColor = new Color32(174, 188, 151, 255);
         button.colors = colors;
         Text label = button.GetComponentInChildren<Text>();
+        label.transform.SetParent(face.transform, false);
         RuntimeUI.Stretch(label.rectTransform, 6f);
         label.resizeTextForBestFit = true;
         label.resizeTextMinSize = 12;
         label.resizeTextMaxSize = 24;
         button.interactable = enabled;
-        button.onClick.AddListener(action);
+        button.onClick.AddListener(() =>
+        {
+            if (actionPending || MenuFogTransition.IsRunning || !button.IsInteractable()) return;
+            actionPending = true;
+            press.Confirm();
+            if (tapSound != null) buttonAudio.PlayOneShot(tapSound, tapVolume);
+            StartCoroutine(CompletePress(action));
+        });
         return button;
+    }
+
+    IEnumerator CompletePress(UnityEngine.Events.UnityAction action)
+    {
+        yield return new WaitForSecondsRealtime(0.12f);
+        action.Invoke();
+        actionPending = false;
     }
 
     void StartNewGame()
     {
         Time.timeScale = 1f;
-        SaveSystem.RequestNewGame();
-        SceneManager.LoadScene(SaveSystem.SceneName);
+        MenuFogTransition.EnterGame(false);
     }
 
     void ContinueGame()
@@ -177,8 +211,7 @@ public class MainMenuUI : MonoBehaviour
         if (!SaveSystem.HasSave) return;
 
         Time.timeScale = 1f;
-        SaveSystem.RequestContinue();
-        SceneManager.LoadScene(SaveSystem.SceneName);
+        MenuFogTransition.EnterGame(true);
     }
 
     void QuitGame()
