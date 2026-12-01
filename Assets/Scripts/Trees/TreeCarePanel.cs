@@ -165,7 +165,8 @@ public class TreeCarePanel : MonoBehaviour
             else
             {
                 stageText.text = growth.StageName + "  (tahap " +
-                                 (growth.stageIndex + 1) + "/3)  -  wajib disiram, pupuk opsional";
+                                 (growth.stageIndex + 1) + "/" + TreeGrowth.MatureStage +
+                                 ")  -  wajib disiram, pupuk opsional";
             }
         }
 

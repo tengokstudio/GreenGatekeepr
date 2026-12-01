@@ -203,6 +203,10 @@ public class ShopPanel : MonoBehaviour
         if (fertilizer != null && fertilizer.name != null)
             fertilizer.name.text = "Pupuk (percepat tumbuh)";
 
+        Row lamp = AddRow(buyContent, GameItems.SunLamp, 30, true, index++);
+        if (lamp != null && lamp.name != null)
+            lamp.name.text = "Lampu Matahari";
+
         index = 0;
 
         AddSellRow(GameItems.Fertilizer, "Pupuk", 6, index++);

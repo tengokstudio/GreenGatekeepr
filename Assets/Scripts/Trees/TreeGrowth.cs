@@ -21,9 +21,10 @@ public struct TreeCareResult
 }
 
 /// <summary>
-/// [General] Pertumbuhan pohon tanam: Bibit -> Tunas -> Pohon Muda -> Pohon Dewasa.
+/// [General] Pertumbuhan pohon tanam sesuai GDD:
+/// Tunas (siram, 30 detik) -> Peninggian (siram, 15 detik) -> Penebalan (dewasa).
 /// Satu-satunya syarat tumbuh adalah disiram memakai Penyiram (alat permanen).
-/// Setelah disiram, tahap berjalan <see cref="stageDuration"/> detik.
+/// Lama tiap tahap diatur di <see cref="stageDurations"/>.
 /// Pupuk opsional: mempercepat 30% dan menambah HP maksimum 25%, hanya untuk
 /// pohon yang belum dewasa. Lampu matahari bukan lagi perawatan — ia dipasang
 /// di grid saat edit mode dan menentukan sel mana yang boleh ditanami.
@@ -34,9 +35,9 @@ public struct TreeCareResult
 [DisallowMultipleComponent]
 public class TreeGrowth : MonoBehaviour
 {
-    public const int MatureStage = 3;
+    public const int MatureStage = 2;
 
-    // Pupuk: 8 detik -> 5.6 detik, HP maks +25%.
+    // Pupuk: durasi tahap x0.7 (30 -> 21 detik, 15 -> 10.5 detik), HP maks +25%.
     public const float FertilizerSpeedFactor = 0.70f;
     public const float FertilizerHealthFactor = 1.25f;
 
@@ -46,7 +47,8 @@ public class TreeGrowth : MonoBehaviour
 
     [Header("Progress")]
     public int stageIndex;
-    public float stageDuration = 8f;
+    [Tooltip("Lama tumbuh (detik) setelah disiram: Tunas, Peninggian.")]
+    public float[] stageDurations = { 30f, 15f };
     public float stageTimer;
 
     [Header("Perawatan tahap ini")]
@@ -67,11 +69,11 @@ public class TreeGrowth : MonoBehaviour
     public float popupHeight = 7.4f;
 
     [Header("Visual")]
-    public float[] stageScales = { 0.38f, 0.55f, 0.78f, 1f };
-    public float[] stageHealthRatio = { 0.35f, 0.55f, 0.78f, 1f };
+    public float[] stageScales = { 0.45f, 0.72f, 1f };
+    public float[] stageHealthRatio = { 0.35f, 0.65f, 1f };
     public float labelHeight = 6.4f;
 
-    public string[] stageNames = { "Bibit", "Tunas", "Pohon Muda", "Pohon Dewasa" };
+    public string[] stageNames = { "Tunas", "Peninggian", "Penebalan" };
 
     TextMesh label;
     GameObject labelObject;
@@ -84,7 +86,8 @@ public class TreeGrowth : MonoBehaviour
     public bool CareComplete => waterApplied;
 
     /// <summary>Durasi tahap setelah memperhitungkan pupuk.</summary>
-    public float EffectiveStageDuration => stageDuration *
+    public float EffectiveStageDuration =>
+        stageDurations[Mathf.Clamp(stageIndex, 0, stageDurations.Length - 1)] *
         (fertilizerApplied ? FertilizerSpeedFactor : 1f);
 
     public string StageName
