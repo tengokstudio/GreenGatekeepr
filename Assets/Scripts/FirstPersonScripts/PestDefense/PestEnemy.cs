@@ -44,7 +44,9 @@ public class PestEnemy : MonoBehaviour, IDamageable
     public UnityEvent onDeath;
 
     static Material markerMaterial;
+    static readonly int AttackingId = Animator.StringToHash("Attacking");
 
+    Animator animator;
     PestDefenseGame game;
     TreeDurability target;
     Collider ownCollider;
@@ -72,6 +74,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
     {
         currentHealth = maxHealth;
         ownCollider = GetComponent<Collider>();
+        animator = GetComponentInChildren<Animator>();
         if (game == null) game = PestDefenseGame.Instance;
         switcher = FindFirstObjectByType<CameraSwitcher>();
     }
@@ -120,7 +123,9 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (despawning) return;
 
         // [Isometric] Edit mode mem-pause seluruh AI hama.
-        if (game != null && game.EditMode) return;
+        bool paused = game != null && game.EditMode;
+        if (animator != null) animator.speed = paused ? 0f : 1f;
+        if (paused) return;
 
         // [FPS] Hama hidup punya batas umur.
         aliveTime += Time.deltaTime;
@@ -139,11 +144,16 @@ public class PestEnemy : MonoBehaviour, IDamageable
         }
 
         if (target == null || !target.IsAlive) PickTarget();
+        if (animator != null)
+            animator.SetBool(AttackingId, target != null && InAttackRange());
         if (target == null) return;
 
         MoveToTree();
         TryAttack();
     }
+
+    bool InAttackRange() =>
+        Vector3.Distance(transform.position, target.transform.position) <= attackRange + 0.35f;
 
     void PickTarget()
     {
@@ -179,8 +189,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
     {
         if (target == null || !target.IsAlive) return;
 
-        float distanceToTree = Vector3.Distance(transform.position, target.transform.position);
-        if (distanceToTree > attackRange + 0.35f) return;
+        if (!InAttackRange()) return;
         if (Time.time < nextAttackTime) return;
 
         nextAttackTime = Time.time + Mathf.Max(0.1f, attackInterval);
@@ -198,7 +207,8 @@ public class PestEnemy : MonoBehaviour, IDamageable
             }
         }
 
-        StartCoroutine(BiteRoutine());
+        // Squash hanya untuk model tanpa animasi gigit.
+        if (animator == null) StartCoroutine(BiteRoutine());
     }
 
     IEnumerator BiteRoutine()
@@ -226,6 +236,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         corpseStartScale = transform.localScale;
         corpseStartRotation = transform.rotation;
 
+        if (animator != null) animator.speed = 0f;
         if (game != null) game.OnPestKilled(this);
         onDeath?.Invoke();
 
