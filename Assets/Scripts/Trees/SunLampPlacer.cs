@@ -33,6 +33,7 @@ public class SunLampPlacer : MonoBehaviour
     public Material glowMaterial;
 
     readonly List<Vector3> lamps = new List<Vector3>();
+    readonly List<float> yaws = new List<float>();
     readonly List<GameObject> visuals = new List<GameObject>();
     readonly List<GameObject> glows = new List<GameObject>();
     readonly List<GameObject> bulbs = new List<GameObject>();
@@ -44,6 +45,10 @@ public class SunLampPlacer : MonoBehaviour
 
     public IReadOnlyList<Vector3> Lamps => lamps;
     public int LampCount => lamps.Count;
+
+    public float GetYaw(int index) => index >= 0 && index < yaws.Count ? yaws[index] : 0f;
+    public Vector3 GetLampPosition(int index) => index >= 0 && index < lamps.Count ? lamps[index] : Vector3.zero;
+    public int FindLampAt(Vector3 snappedCell) => FindLamp(snappedCell);
 
     void Awake()
     {
@@ -115,43 +120,40 @@ public class SunLampPlacer : MonoBehaviour
         return FindLamp(snappedCell) >= 0;
     }
 
+    public bool HasLampAt(Vector3 snappedCell, int excludeIndex)
+    {
+        int found = FindLamp(snappedCell);
+        return found >= 0 && found != excludeIndex;
+    }
+
     /// <summary>
     /// Pasang lampu di sel atau ambil lagi kalau sudah ada lampu di sel itu.
     /// </summary>
     public bool ToggleAt(Vector3 snappedCell, out string message)
     {
         int index = FindLamp(snappedCell);
-        if (index >= 0)
+        if (index >= 0) return RemoveAt(index, out message);
+        return PlaceAt(snappedCell, 0f, out message);
+    }
+
+    public bool PlaceAt(Vector3 snappedCell, float yaw, out string message)
+    {
+        if (FindLamp(snappedCell) >= 0)
         {
-            if (visuals.Count > index && visuals[index] != null) Destroy(visuals[index]);
-            if (glows.Count > index && glows[index] != null) Destroy(glows[index]);
-            if (bulbs.Count > index && bulbs[index] != null) Destroy(bulbs[index]);
-            if (halos.Count > index && halos[index] != null) Destroy(halos[index]);
-
-            if (visuals.Count > index) visuals.RemoveAt(index);
-            if (glows.Count > index) glows.RemoveAt(index);
-            if (bulbs.Count > index) bulbs.RemoveAt(index);
-            if (halos.Count > index) halos.RemoveAt(index);
-            if (index < lights.Count) lights.RemoveAt(index);
-            lamps.RemoveAt(index);
-
-            if (InventorySystem.Instance != null)
-                InventorySystem.Instance.AddItem(GameItems.SunLamp, 1);
-
-            message = "Lampu Matahari diambil lagi (kembali ke inventory).";
-            return true;
+            message = "A Sun Lamp is already on this cell.";
+            return false;
         }
 
         InventorySystem inventory = InventorySystem.Instance;
         if (inventory == null || inventory.CountItem(GameItems.SunLamp) <= 0)
         {
-            message = "Stok Lampu Matahari habis.";
+            message = "Out of Sun Lamps.";
             return false;
         }
 
         if (!inventory.RemoveItem(GameItems.SunLamp, 1))
         {
-            message = "Gagal mengambil Lampu Matahari dari inventory.";
+            message = "Could not take Sun Lamp from inventory.";
             return false;
         }
 
@@ -160,24 +162,118 @@ public class SunLampPlacer : MonoBehaviour
         if (lamp == null)
         {
             inventory.AddItem(GameItems.SunLamp, 1);
-            message = "Model lampu tidak ditemukan.";
+            message = "Lamp model not found.";
             return false;
         }
 
-        BuildLampVisual(lamp, snappedCell);
+        BuildLampVisual(lamp, snappedCell, yaw);
 
-        message = "Lampu Matahari dipasang. Cahayanya menerangi area di sekitarnya.";
+        message = "Sun Lamp placed. It lights the area around it.";
         return true;
     }
 
+    public bool RemoveAt(int index, out string message)
+    {
+        if (index < 0 || index >= lamps.Count)
+        {
+            message = "";
+            return false;
+        }
+
+        if (visuals.Count > index && visuals[index] != null) Destroy(visuals[index]);
+        if (glows.Count > index && glows[index] != null) Destroy(glows[index]);
+        if (bulbs.Count > index && bulbs[index] != null) Destroy(bulbs[index]);
+        if (halos.Count > index && halos[index] != null) Destroy(halos[index]);
+
+        if (visuals.Count > index) visuals.RemoveAt(index);
+        if (glows.Count > index) glows.RemoveAt(index);
+        if (bulbs.Count > index) bulbs.RemoveAt(index);
+        if (halos.Count > index) halos.RemoveAt(index);
+        if (index < lights.Count) lights.RemoveAt(index);
+        if (index < yaws.Count) yaws.RemoveAt(index);
+        lamps.RemoveAt(index);
+
+        if (InventorySystem.Instance != null)
+            InventorySystem.Instance.AddItem(GameItems.SunLamp, 1);
+
+        message = "Sun Lamp picked up.";
+        return true;
+    }
+
+    public bool MoveLamp(int index, Vector3 newSnappedCell, float yaw)
+    {
+        if (index < 0 || index >= lamps.Count) return false;
+
+        lamps[index] = newSnappedCell;
+        yaws[index] = yaw;
+
+        if (index < visuals.Count && visuals[index] != null)
+        {
+            visuals[index].transform.position = newSnappedCell;
+            visuals[index].transform.localRotation = LampRotation(yaw);
+        }
+
+        if (index < glows.Count && glows[index] != null)
+        {
+            glows[index].transform.position = newSnappedCell;
+            MeshFilter filter = glows[index].GetComponent<MeshFilter>();
+            if (filter != null)
+            {
+                if (filter.sharedMesh != null) Destroy(filter.sharedMesh);
+                filter.sharedMesh = BuildAnnulus(newSnappedCell, radius * 0.84f, radius, 56);
+            }
+        }
+
+        Vector3 bulbPosition = newSnappedCell + Vector3.up * 1.15f;
+        if (index < bulbs.Count && bulbs[index] != null) bulbs[index].transform.position = bulbPosition;
+        if (index < halos.Count && halos[index] != null) halos[index].transform.position = bulbPosition;
+        return true;
+    }
+
+    public void RotateLamp(int index, float yaw)
+    {
+        if (index < 0 || index >= lamps.Count) return;
+        yaws[index] = yaw;
+        if (index < visuals.Count && visuals[index] != null)
+            visuals[index].transform.localRotation = LampRotation(yaw);
+    }
+
+    public GameObject CreatePreviewRing(Transform parent, Vector3 worldPos)
+    {
+        if (glowMaterial == null) glowMaterial = CreateGlowMaterial();
+        GameObject holder = new GameObject("LampPreviewRing");
+        holder.transform.SetParent(parent, false);
+        holder.transform.position = worldPos;
+
+        MeshFilter filter = holder.AddComponent<MeshFilter>();
+        MeshRenderer renderer = holder.AddComponent<MeshRenderer>();
+        filter.sharedMesh = BuildAnnulus(worldPos, radius * 0.84f, radius, 56);
+        renderer.sharedMaterial = glowMaterial;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        return holder;
+    }
+
+    public void UpdatePreviewRing(GameObject ring, Vector3 worldPos)
+    {
+        if (ring == null) return;
+        ring.transform.position = worldPos;
+        MeshFilter filter = ring.GetComponent<MeshFilter>();
+        if (filter != null)
+        {
+            if (filter.sharedMesh != null) Destroy(filter.sharedMesh);
+            filter.sharedMesh = BuildAnnulus(worldPos, radius * 0.84f, radius, 56);
+        }
+    }
+
     /// <summary>Pasang lampu tanpa memakai inventory (dipakai SaveLoader).</summary>
-    public bool RestoreLamp(Vector3 snappedCell)
+    public bool RestoreLamp(Vector3 snappedCell, float yaw = 0f)
     {
         GameObject lamp = ModelLibrary.Spawn(ModelLibrary.LampModel, visualParent,
             snappedCell, 0f, modelScale);
         if (lamp == null) return false;
 
-        BuildLampVisual(lamp, snappedCell);
+        BuildLampVisual(lamp, snappedCell, yaw);
         return true;
     }
 
@@ -192,6 +288,7 @@ public class SunLampPlacer : MonoBehaviour
         for (int i = 0; i < halos.Count; i++) if (halos[i] != null) Destroy(halos[i]);
 
         lamps.Clear();
+        yaws.Clear();
         visuals.Clear();
         glows.Clear();
         bulbs.Clear();
@@ -202,12 +299,16 @@ public class SunLampPlacer : MonoBehaviour
             InventorySystem.Instance.AddItem(GameItems.SunLamp, count);
     }
 
-    void BuildLampVisual(GameObject lamp, Vector3 snappedCell)
+    public static Quaternion LampRotation(float yaw)
+    {
+        // Model aslinya menghadap -Z. Dimiringkan 90° supaya memancar ke atas, lalu diputar di sumbu Y.
+        return Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(90f, 0f, 0f);
+    }
+
+    void BuildLampVisual(GameObject lamp, Vector3 snappedCell, float yaw)
     {
         lamp.name = "SunLamp_" + (lamps.Count + 1);
-
-        // Model aslinya menghadap -Z. Dimiringkan 90° supaya memancar ke atas.
-        lamp.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        lamp.transform.localRotation = LampRotation(yaw);
 
         Light light = lamp.AddComponent<Light>();
         light.type = LightType.Point;
@@ -242,6 +343,7 @@ public class SunLampPlacer : MonoBehaviour
         GameObject halo = CreateGlowSphere("LampGlowHalo", bulbPosition, 1.15f, haloMaterial);
 
         lamps.Add(snappedCell);
+        yaws.Add(yaw);
         visuals.Add(lamp);
         glows.Add(glow);
         bulbs.Add(bulb);

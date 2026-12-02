@@ -35,6 +35,8 @@ public class GridOverlay : MonoBehaviour
 
     /// <summary>Diisi TreeEditController saat item Lampu Matahari dipilih.</summary>
     [HideInInspector] public bool lampMode;
+    /// <summary>Pohon yang sedang dipindahkan di Edit Mode (tidak memblokir dirinya sendiri).</summary>
+    [HideInInspector] public TreeDurability ignoredTree;
 
     readonly List<Vector3> cellCenters = new List<Vector3>();
     readonly List<bool> cellValidity = new List<bool>();
@@ -138,7 +140,7 @@ public class GridOverlay : MonoBehaviour
             for (int i = 0; i < trees.Count; i++)
             {
                 TreeDurability tree = trees[i];
-                if (tree == null) continue;
+                if (tree == null || tree == ignoredTree) continue;
 
                 Vector3 delta = tree.transform.position - world;
                 delta.y = 0f;

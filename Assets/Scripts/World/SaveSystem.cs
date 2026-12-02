@@ -32,6 +32,7 @@ public class LampSave
     public float x;
     public float y;
     public float z;
+    public float yaw;
 }
 
 [System.Serializable]
@@ -256,7 +257,7 @@ public static class SaveSystem
             for (int i = 0; i < lamps.Count; i++)
             {
                 Vector3 lamp = lamps[i];
-                data.lamps.Add(new LampSave { x = lamp.x, y = lamp.y, z = lamp.z });
+                data.lamps.Add(new LampSave { x = lamp.x, y = lamp.y, z = lamp.z, yaw = placer.GetYaw(i) });
             }
         }
 
