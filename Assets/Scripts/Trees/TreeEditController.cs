@@ -189,6 +189,7 @@ public class TreeEditController : MonoBehaviour
         if (grid != null)
         {
             grid.ignoredTree = null;
+            grid.ignoredLampIndex = -1;
             grid.RefreshValidity(true);
             grid.SetVisible(true);
         }
@@ -216,6 +217,7 @@ public class TreeEditController : MonoBehaviour
         if (grid != null)
         {
             grid.ignoredTree = null;
+            grid.ignoredLampIndex = -1;
             grid.lampMode = false;
             grid.SetVisible(false);
         }
@@ -323,6 +325,7 @@ public class TreeEditController : MonoBehaviour
         if (grid != null)
         {
             grid.ignoredTree = null;
+            grid.ignoredLampIndex = -1;
             grid.lampMode = itemId == GameItems.SunLamp;
             grid.RefreshValidity(true);
         }
@@ -345,6 +348,7 @@ public class TreeEditController : MonoBehaviour
         {
             grid.lampMode = false;
             grid.ignoredTree = null;
+            grid.ignoredLampIndex = -1;
             grid.RefreshValidity(true);
         }
 
@@ -368,10 +372,12 @@ public class TreeEditController : MonoBehaviour
         {
             grid.lampMode = true;
             grid.ignoredTree = null;
+            grid.ignoredLampIndex = -1;
             grid.RefreshValidity(true);
         }
 
         ShowCellHighlight(previewCell, highlightSelectedMat);
+        lampPlacer.SetHighlightedLamp(lampIndex);
         UpdateActionBar();
         ShowHint("Selected: Sun Lamp. Move, Rotate, or Remove.", 2.5f);
     }
@@ -389,6 +395,7 @@ public class TreeEditController : MonoBehaviour
             {
                 grid.lampMode = false;
                 grid.ignoredTree = selectedTree;
+                grid.ignoredLampIndex = -1;
                 grid.RefreshValidity(true);
             }
 
@@ -407,6 +414,7 @@ public class TreeEditController : MonoBehaviour
             {
                 grid.lampMode = true;
                 grid.ignoredTree = null;
+                grid.ignoredLampIndex = selectedLampIndex;
                 grid.RefreshValidity(true);
             }
 
@@ -425,10 +433,15 @@ public class TreeEditController : MonoBehaviour
         {
             if (ghostRoot != null)
             {
-                ghostRoot.transform.position = cell;
-                ghostRoot.transform.rotation = previewItemId == GameItems.SunLamp
-                    ? SunLampPlacer.LampRotation(previewYaw)
-                    : Quaternion.Euler(0f, previewYaw, 0f);
+                if (previewItemId == GameItems.SunLamp)
+                {
+                    SunLampPlacer.GroundLampTransform(ghostRoot, cell, previewYaw);
+                }
+                else
+                {
+                    ghostRoot.transform.position = cell;
+                    ghostRoot.transform.rotation = Quaternion.Euler(0f, previewYaw, 0f);
+                }
                 ApplyGhostTint(previewValid);
             }
             if (lampPreviewRing != null && lampPlacer != null)
@@ -457,9 +470,10 @@ public class TreeEditController : MonoBehaviour
 
         if (action == EditAction.PlacingNew && ghostRoot != null)
         {
-            ghostRoot.transform.rotation = previewItemId == GameItems.SunLamp
-                ? SunLampPlacer.LampRotation(previewYaw)
-                : Quaternion.Euler(0f, previewYaw, 0f);
+            if (previewItemId == GameItems.SunLamp)
+                SunLampPlacer.GroundLampTransform(ghostRoot, previewCell, previewYaw);
+            else
+                ghostRoot.transform.rotation = Quaternion.Euler(0f, previewYaw, 0f);
         }
         else if ((action == EditAction.SelectedTree || action == EditAction.MovingTree) && selectedTree != null)
         {
@@ -530,7 +544,11 @@ public class TreeEditController : MonoBehaviour
         {
             lampPlacer.MoveLamp(selectedLampIndex, previewCell, previewYaw);
             int movedIndex = selectedLampIndex;
-            if (grid != null) grid.RefreshValidity(true);
+            if (grid != null)
+            {
+                grid.ignoredLampIndex = -1;
+                grid.RefreshValidity(true);
+            }
             ShowHint("Sun Lamp moved.", 1.8f);
             SelectLamp(movedIndex);
         }
@@ -572,6 +590,7 @@ public class TreeEditController : MonoBehaviour
         if (grid != null)
         {
             grid.ignoredTree = null;
+            grid.ignoredLampIndex = -1;
             grid.RefreshValidity(true);
         }
     }
@@ -585,6 +604,7 @@ public class TreeEditController : MonoBehaviour
 
         DestroyGhost();
         HideCellHighlight();
+        if (lampPlacer != null) lampPlacer.ClearHighlightedLamp();
         UpdateActionBar();
     }
 
@@ -616,10 +636,21 @@ public class TreeEditController : MonoBehaviour
                 reason = "A Sun Lamp is already on this cell.";
                 return false;
             }
+            if (HasTreeOnCell(position, null))
+            {
+                reason = "This cell already has a tree.";
+                return false;
+            }
             return true;
         }
 
         if (lampPlacer == null) lampPlacer = FindFirstObjectByType<SunLampPlacer>();
+        if (lampPlacer != null && lampPlacer.HasLampAt(position))
+        {
+            reason = "This cell is occupied by a Sun Lamp.";
+            return false;
+        }
+
         if (lampPlacer != null && !lampPlacer.IsIlluminated(position))
         {
             reason = "This cell is not lit by a Sun Lamp. Place a lamp nearby first.";
@@ -708,7 +739,7 @@ public class TreeEditController : MonoBehaviour
 
         if (itemId == GameItems.SunLamp)
         {
-            float scale = lampPlacer != null ? lampPlacer.modelScale : 0.9f;
+            float scale = lampPlacer != null ? lampPlacer.modelScale : SunLampPlacer.DefaultModelScale;
             ghostRoot = ModelLibrary.Spawn(ModelLibrary.LampModel, transform, cell, 0f, scale);
             if (ghostRoot == null)
             {
@@ -1077,6 +1108,26 @@ public class TreeEditController : MonoBehaviour
             Vector3 delta = tree.transform.position - position;
             delta.y = 0f;
             if (delta.sqrMagnitude < minSqr) return true;
+        }
+
+        return false;
+    }
+
+    bool HasTreeOnCell(Vector3 position, TreeDurability exclude = null)
+    {
+        if (game == null) game = PestDefenseGame.Instance;
+        if (game == null) return false;
+
+        float halfSqr = Mathf.Pow((cellSize > 0.1f ? cellSize : 2f) * 0.45f, 2f);
+        var trees = game.AllTrees;
+        for (int i = 0; i < trees.Count; i++)
+        {
+            TreeDurability tree = trees[i];
+            if (tree == null || tree == exclude) continue;
+
+            Vector3 delta = tree.transform.position - position;
+            delta.y = 0f;
+            if (delta.sqrMagnitude <= halfSqr) return true;
         }
 
         return false;

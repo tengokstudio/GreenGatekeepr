@@ -37,6 +37,8 @@ public class GridOverlay : MonoBehaviour
     [HideInInspector] public bool lampMode;
     /// <summary>Pohon yang sedang dipindahkan di Edit Mode (tidak memblokir dirinya sendiri).</summary>
     [HideInInspector] public TreeDurability ignoredTree;
+    /// <summary>Indeks lampu yang sedang dipindahkan di Edit Mode (-1 = tidak ada).</summary>
+    [HideInInspector] public int ignoredLampIndex = -1;
 
     readonly List<Vector3> cellCenters = new List<Vector3>();
     readonly List<bool> cellValidity = new List<bool>();
@@ -127,8 +129,15 @@ public class GridOverlay : MonoBehaviour
         string building;
         if (PlacementRules.IsTooCloseToBuilding(world, cellSize, out building)) return false;
 
-        // Saat memasang/ambil lampu, selain aturan bangunan semua sel boleh diketuk.
-        if (lampMode) return true;
+        // 1 sel grid hanya boleh berisi maksimal 1 objek (tidak boleh tumpuk lampu & pohon).
+        if (lampPlacer != null && lampPlacer.HasLampAt(world, ignoredLampIndex))
+            return false;
+
+        if (lampMode)
+        {
+            if (HasTreeOnCell(world)) return false;
+            return true;
+        }
 
         if (lampPlacer == null) return true;
         if (!lampPlacer.IsIlluminated(world)) return false;
@@ -157,6 +166,23 @@ public class GridOverlay : MonoBehaviour
         }
 
         return true;
+    }
+
+    bool HasTreeOnCell(Vector3 world)
+    {
+        if (game == null) return false;
+        var trees = game.AllTrees;
+        float halfSqr = Mathf.Pow(cellSize * 0.45f, 2f);
+        for (int i = 0; i < trees.Count; i++)
+        {
+            TreeDurability tree = trees[i];
+            if (tree == null || tree == ignoredTree) continue;
+
+            Vector3 delta = tree.transform.position - world;
+            delta.y = 0f;
+            if (delta.sqrMagnitude <= halfSqr) return true;
+        }
+        return false;
     }
 
     void Build()
