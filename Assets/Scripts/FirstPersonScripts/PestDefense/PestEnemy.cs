@@ -428,33 +428,14 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (marker != null) return;
 
         markerBasePosition = transform.position + Vector3.up * 1.15f;
-        marker = new GameObject("PickupMarker");
-        marker.transform.position = markerBasePosition;
-
-        TextMesh text = marker.AddComponent<TextMesh>();
+        var text = WorldTextView.Spawn("PickupMarker", null, markerBasePosition);
+        if (text == null) return;
+        marker = text.gameObject;
         text.text = "AMBIL";
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 72;
-        text.characterSize = 0.05f;
-        text.anchor = TextAnchor.MiddleCenter;
-        text.alignment = TextAlignment.Center;
-        text.fontStyle = FontStyle.Bold;
         text.color = new Color(1f, 0.92f, 0.35f);
-
-        GameObject diamond = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        diamond.name = "Diamond";
-        diamond.transform.SetParent(marker.transform, false);
-        diamond.transform.localPosition = new Vector3(0f, 0.55f, 0f);
-        diamond.transform.localScale = Vector3.one * 0.16f;
-        diamond.transform.localRotation = Quaternion.Euler(45f, 45f, 0f);
-
-        Collider diamondCollider = diamond.GetComponent<Collider>();
-        if (diamondCollider != null) Destroy(diamondCollider);
-
+        var diamond = marker.transform.Find("Diamond").gameObject;
         Renderer diamondRenderer = diamond.GetComponent<Renderer>();
         if (diamondRenderer != null) diamondRenderer.sharedMaterial = MarkerMaterial;
-
-        marker.AddComponent<HealthBarBillboard>();
         marker.SetActive(false);
     }
 

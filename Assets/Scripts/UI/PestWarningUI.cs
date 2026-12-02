@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,22 +9,22 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class PestWarningUI : MonoBehaviour
 {
-    Canvas canvas;
-    Image background;
-    Image accent;
-    Text title;
-    Text detail;
+    [SerializeField] Canvas canvas;
+    [SerializeField] Image background;
+    [SerializeField] Image accent;
+    [SerializeField] TextMeshProUGUI title;
+    [SerializeField] TextMeshProUGUI detail;
 
     PestSpawner[] spawners;
     float nextRefresh;
 
     void Awake()
     {
-        Build();
         Hide();
     }
 
-    void Build()
+#if UNITY_EDITOR
+    void BuildForEditor()
     {
         canvas = RuntimeUI.CreateCanvas(transform, "PestWarningCanvas", 45);
 
@@ -41,9 +42,10 @@ public class PestWarningUI : MonoBehaviour
 
         title = RuntimeUI.CreateText(root, "Title", "", 23,
             new Color(1f, 0.86f, 0.58f), TextAnchor.MiddleCenter);
+        title.font = UIFonts.Headline;
+        title.fontStyle = FontStyles.Normal;
         RuntimeUI.SetRect(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 1f),
             new Vector2(0.5f, 0.5f), new Vector2(-40f, 0f), Vector2.zero);
-        title.fontStyle = FontStyle.Bold;
 
         detail = RuntimeUI.CreateText(root, "Detail", "", 20,
             new Color(1f, 0.95f, 0.84f), TextAnchor.MiddleCenter);
@@ -52,6 +54,8 @@ public class PestWarningUI : MonoBehaviour
 
         canvas.gameObject.SetActive(false);
     }
+
+#endif
 
     void Update()
     {

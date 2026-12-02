@@ -36,10 +36,10 @@ public static class MenuForestBreezeSetup
         var trees = new List<Transform>();
         Transform character = null;
         Camera camera = null;
-        MainMenuUI menu = null;
+        MainMenuController menu = null;
         foreach (var root in scene.GetRootGameObjects())
         {
-            if (root.TryGetComponent<MainMenuUI>(out var ui)) menu = ui;
+            if (root.TryGetComponent<MainMenuController>(out var ui)) menu = ui;
             if (root.TryGetComponent<Camera>(out var cam) && root.CompareTag("MainCamera")) camera = cam;
             if (root.GetComponent<MenuCharacterIdle>() != null || root.name.StartsWith("Meshy_AI_chibi_"))
                 character = root.transform;

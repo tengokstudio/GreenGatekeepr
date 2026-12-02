@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -141,9 +142,10 @@ public static class TreeEditSetup
         colors.pressedColor = new Color(0.7f, 0.9f, 0.75f);
         editButton.colors = colors;
 
-        Text buttonLabel = CreateText("Label", buttonRect, "EDIT", 30, TextAnchor.MiddleCenter);
+        TextMeshProUGUI buttonLabel = CreateText("Label", buttonRect, "EDIT", 30, TextAnchor.MiddleCenter);
         Stretch(buttonLabel.rectTransform);
-        buttonLabel.fontStyle = FontStyle.Bold;
+        buttonLabel.font = UIFonts.Bold;
+        buttonLabel.fontStyle = FontStyles.Normal;
         buttonLabel.color = new Color(0.75f, 1f, 0.82f);
 
         // Hint / toast di bawah layar.
@@ -158,9 +160,10 @@ public static class TreeEditSetup
         hintBackground.color = new Color(0.05f, 0.08f, 0.06f, 0.78f);
         hintBackground.raycastTarget = false;
 
-        Text hintText = CreateText("Text", hintRect,
+        TextMeshProUGUI hintText = CreateText("Text", hintRect,
             "Pilih bibit di inventory, lalu tap tengah sel grid untuk menanam. Tap pohon dewasa untuk menghapus.",
             26, TextAnchor.MiddleCenter);
+        hintText.enableWordWrapping = true;
         RectTransform hintTextRect = hintText.rectTransform;
         hintTextRect.anchorMin = Vector2.zero;
         hintTextRect.anchorMax = Vector2.one;
@@ -237,21 +240,22 @@ public static class TreeEditSetup
         return rect;
     }
 
-    static Text CreateText(string name, Transform parent, string content, int fontSize, TextAnchor anchor)
+    static TextMeshProUGUI CreateText(string name, Transform parent, string content, int fontSize, TextAnchor anchor)
     {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
         go.layer = LayerMask.NameToLayer("UI");
 
         RectTransform rect = (RectTransform)go.transform;
         rect.SetParent(parent, false);
 
-        Text text = go.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
+        text.font = UIFonts.Body;
         text.text = content;
         text.fontSize = fontSize;
-        text.alignment = anchor;
+        text.alignment = RuntimeUI.ToAlignment(anchor);
         text.color = Color.white;
         text.raycastTarget = false;
+        text.enableWordWrapping = false;
         return text;
     }
 

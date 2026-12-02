@@ -1,3 +1,4 @@
+using TMPro;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,7 +22,7 @@ public class MobileCameraRig : MonoBehaviour
     public CameraSwitcher switcher;
 
     [Tooltip("Label kecil di tombol mode (opsional).")]
-    public Text modeLabel;
+    public TextMeshProUGUI modeLabel;
 
     [Header("Isometric")]
     public float isoYaw = 45f;

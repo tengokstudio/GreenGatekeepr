@@ -9,6 +9,12 @@ public class MenuButtonPress : MonoBehaviour, IPointerDownHandler, IPointerUpHan
     float target = 1f;
     float scale = 1f;
     int? pointer;
+    Vector3 authoredScale;
+
+    void Awake()
+    {
+        if (artwork != null) authoredScale = artwork.localScale;
+    }
 
     public void OnPointerDown(PointerEventData e)
     {
@@ -33,13 +39,13 @@ public class MenuButtonPress : MonoBehaviour, IPointerDownHandler, IPointerUpHan
         pointer = null;
         scale = 0.95f;
         target = 1f;
-        artwork.localScale = Vector3.one * scale;
+        if (artwork != null) artwork.localScale = authoredScale * scale;
     }
 
     void Update()
     {
         if (scale == target) return;
         scale = Mathf.MoveTowards(scale, target, Time.unscaledDeltaTime * 0.65f);
-        artwork.localScale = Vector3.one * scale;
+        if (artwork != null) artwork.localScale = authoredScale * scale;
     }
 }

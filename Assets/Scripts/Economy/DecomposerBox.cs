@@ -27,7 +27,7 @@ public class DecomposerBox : MonoBehaviour
     public Color processingColor = new Color(0.75f, 0.48f, 0.12f);
     public Color readyColor = new Color(0.24f, 0.68f, 0.30f);
 
-    TextMesh label;
+    TMPro.TextMeshPro label;
     GameObject labelObject;
     MaterialPropertyBlock block;
 
@@ -198,18 +198,11 @@ public class DecomposerBox : MonoBehaviour
 
     void CreateLabel()
     {
-        labelObject = new GameObject("DecomposerLabel");
-        labelObject.transform.SetParent(transform, true);
-        labelObject.transform.position = transform.position + Vector3.up * labelHeight;
-
-        label = labelObject.AddComponent<TextMesh>();
+        label = WorldTextView.Spawn("DecomposerLabel", transform,
+            transform.position + Vector3.up * labelHeight);
+        if (label == null) return;
+        labelObject = label.gameObject;
         label.text = "Kosong";
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = 64;
-        label.characterSize = 0.05f;
-        label.anchor = TextAnchor.MiddleCenter;
-        label.alignment = TextAlignment.Center;
-        label.fontStyle = FontStyle.Bold;
         label.color = new Color(0.92f, 0.86f, 0.74f);
 
         MeshRenderer renderer = labelObject.GetComponent<MeshRenderer>();
@@ -220,7 +213,6 @@ public class DecomposerBox : MonoBehaviour
             renderer.sortingOrder = 6;
         }
 
-        labelObject.AddComponent<HealthBarBillboard>();
     }
 
     void OnDestroy()

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -197,7 +198,7 @@ public class Localization : MonoBehaviour
         bool english = GameSettings.English;
         if (!english && originals.Count == 0) return;
 
-        foreach (Text text in FindObjectsByType<Text>(FindObjectsSortMode.None))
+        foreach (TMP_Text text in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
         {
             string next = Resolve(text, text.text, english);
             if (next != text.text) text.text = next;
