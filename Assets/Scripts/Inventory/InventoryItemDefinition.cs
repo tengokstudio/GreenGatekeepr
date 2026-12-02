@@ -10,6 +10,7 @@ public class InventoryItemDefinition
     public string id = "item";
     public string displayName = "Item";
     public Color color = Color.white;
+    public Sprite icon;
     public int maxStack = 20;
 
     public string ShortLabel

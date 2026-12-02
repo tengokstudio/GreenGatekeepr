@@ -206,7 +206,10 @@ public class InventoryUI : MonoBehaviour
         for (int i = 0; i < slotViews.Count; i++)
         {
             if (slotViews[i].background == null) continue;
-            slotViews[i].background.color = i == selectedIndex ? SelectedSlotColor : SlotColor;
+            var background = slotViews[i].background;
+            background.color = background.sprite != null
+                ? (i == selectedIndex ? new Color(0.70f, 1f, 0.55f, 1f) : Color.white)
+                : (i == selectedIndex ? SelectedSlotColor : SlotColor);
         }
     }
 
@@ -369,8 +372,9 @@ public class InventoryUI : MonoBehaviour
             InventoryItemDefinition definition = inventory.GetDefinition(slot.itemId);
 
             view.icon.enabled = true;
-            view.icon.color = definition != null ? definition.color : Color.gray;
-            view.iconLabel.text = definition != null ? definition.ShortLabel : "?";
+            view.icon.sprite = definition != null ? definition.icon : null;
+            view.icon.color = view.icon.sprite != null ? Color.white : (definition != null ? definition.color : Color.gray);
+            view.iconLabel.text = view.icon.sprite != null ? "" : (definition != null ? definition.ShortLabel : "?");
             view.itemName.text = definition != null ? definition.displayName : slot.itemId;
             view.count.text = slot.amount > 1 ? "x" + slot.amount : "";
         }
