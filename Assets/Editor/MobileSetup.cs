@@ -1,3 +1,4 @@
+using TMPro;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.Build;
@@ -178,12 +179,12 @@ public static class MobileSetup
 
         RectTransform labelRect = CreateRect("Label", buttonRect);
         Stretch(labelRect);
-        Text label = labelRect.gameObject.AddComponent<Text>();
-        label.font = UiFont;
+        TextMeshProUGUI label = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
+        label.font = UIFonts.Bold;
         label.text = "ISO";
         label.fontSize = 34;
-        label.fontStyle = FontStyle.Bold;
-        label.alignment = TextAnchor.MiddleCenter;
+        label.fontStyle = FontStyles.Normal;
+        label.alignment = TextAlignmentOptions.Center;
         label.color = Color.white;
         label.raycastTarget = false;
 
@@ -211,12 +212,12 @@ public static class MobileSetup
 
         RectTransform attackLabelRect = CreateRect("Label", attackRect);
         Stretch(attackLabelRect);
-        Text attackLabel = attackLabelRect.gameObject.AddComponent<Text>();
-        attackLabel.font = UiFont;
+        TextMeshProUGUI attackLabel = attackLabelRect.gameObject.AddComponent<TextMeshProUGUI>();
+        attackLabel.font = UIFonts.Bold;
         attackLabel.text = "ATK";
         attackLabel.fontSize = 40;
-        attackLabel.fontStyle = FontStyle.Bold;
-        attackLabel.alignment = TextAnchor.MiddleCenter;
+        attackLabel.fontStyle = FontStyles.Normal;
+        attackLabel.alignment = TextAlignmentOptions.Center;
         attackLabel.color = Color.white;
         attackLabel.raycastTarget = false;
 
@@ -241,7 +242,6 @@ public static class MobileSetup
         rig.fpCam = fpCamera;
         rig.switcher = switcher;
         rig.modeLabel = label;
-        rig.fpEyeOffset = new Vector3(0f, 1.6f, 0.15f);
 
         MobilePlayerInput playerInput = player.GetComponent<MobilePlayerInput>();
         if (playerInput == null) playerInput = player.AddComponent<MobilePlayerInput>();
@@ -409,6 +409,4 @@ public static class MobileSetup
     static Sprite CircleSprite => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
 
     static Sprite RoundedSprite => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-
-    static Font UiFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 }

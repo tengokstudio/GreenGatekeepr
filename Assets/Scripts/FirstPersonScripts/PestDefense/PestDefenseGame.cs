@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +20,7 @@ public class PestDefenseGame : MonoBehaviour
     public PestSpawner[] spawners;
     public Transform pestParent;
     public GameObject pestPrefab;
-    public Text hudText;
+    public TextMeshProUGUI hudText;
 
     [Header("Round")]
     [Tooltip("Durasi total spawner aktif (detik).")]
@@ -49,7 +50,7 @@ public class PestDefenseGame : MonoBehaviour
             for (int i = 0; i < allTrees.Count; i++)
             {
                 TreeDurability tree = allTrees[i];
-                if (tree != null && tree.plantedByPlayer && tree.IsAlive) count++;
+                if (tree != null && tree.plantedByPlayer && tree.IsAlive && !tree.rotten) count++;
             }
 
             return count;
@@ -203,7 +204,7 @@ public class PestDefenseGame : MonoBehaviour
         for (int i = 0; i < allTrees.Count; i++)
         {
             TreeDurability tree = allTrees[i];
-            if (tree == null || !tree.IsAlive) continue;
+            if (tree == null || !tree.IsAlive || tree.IsImmune || tree.rotten) continue;
 
             float distance = (tree.transform.position - from).sqrMagnitude;
             if (distance >= bestDistance) continue;

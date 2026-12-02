@@ -1,26 +1,27 @@
 using System.Text;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
 /// [UI] Panel akhir run (Congratulations / Game Over) beserta statistik.
-/// UI dibangun saat runtime supaya tidak perlu wiring manual di scene.
+/// Layout dan referensi UI tersimpan di scene, bukan dibangun saat Play.
 /// Tombol memakai unscaled time karena permainan dijeda dengan Time.timeScale = 0.
 /// </summary>
 [DisallowMultipleComponent]
 public class EndGamePanelUI : MonoBehaviour
 {
-    Canvas canvas;
-    Image panelImage;
-    Image accentImage;
-    Text titleText;
-    Text subtitleText;
-    Text statsText;
-    Text footerText;
-    Button primaryButton;
-    Text primaryLabel;
-    Button secondaryButton;
-    Text secondaryLabel;
+    [SerializeField] Canvas canvas;
+    [SerializeField] Image panelImage;
+    [SerializeField] Image accentImage;
+    [SerializeField] TextMeshProUGUI titleText;
+    [SerializeField] TextMeshProUGUI subtitleText;
+    [SerializeField] TextMeshProUGUI statsText;
+    [SerializeField] TextMeshProUGUI footerText;
+    [SerializeField] Button primaryButton;
+    [SerializeField] TextMeshProUGUI primaryLabel;
+    [SerializeField] Button secondaryButton;
+    [SerializeField] TextMeshProUGUI secondaryLabel;
 
     bool built;
     bool currentWin;
@@ -35,8 +36,17 @@ public class EndGamePanelUI : MonoBehaviour
     {
         if (built) return;
         built = true;
+        if (primaryButton != null) primaryButton.onClick.AddListener(HandlePrimary);
+        if (secondaryButton != null) secondaryButton.onClick.AddListener(HandleSecondary);
+    }
 
-        canvas = RuntimeUI.CreateCanvas(transform, "EndGameCanvas", 60);
+#if UNITY_EDITOR
+    void BuildForEditor()
+    {
+        if (built) return;
+        built = true;
+
+        canvas = RuntimeUI.CreateCanvas(transform, "EndGameCanvas", 210);
 
         Image dim = RuntimeUI.CreateImage(canvas.transform, "Dim", new Color(0f, 0f, 0f, 0.78f));
         RuntimeUI.Stretch(dim.rectTransform);
@@ -44,7 +54,7 @@ public class EndGamePanelUI : MonoBehaviour
 
         RectTransform panel = RuntimeUI.CreateRect("Panel", canvas.transform);
         RuntimeUI.SetRect(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(880f, 660f), Vector2.zero);
+            new Vector2(0.5f, 0.5f), new Vector2(880f, 820f), Vector2.zero);
 
         panelImage = panel.gameObject.AddComponent<Image>();
         panelImage.color = new Color(0.055f, 0.075f, 0.070f, 0.985f);
@@ -56,9 +66,10 @@ public class EndGamePanelUI : MonoBehaviour
 
         titleText = RuntimeUI.CreateText(panel, "Title", "SELAMAT!", 52,
             new Color(0.72f, 1f, 0.78f), TextAnchor.MiddleCenter);
+        titleText.font = UIFonts.Headline;
+        titleText.fontStyle = FontStyles.Normal;
         RuntimeUI.SetRect(titleText.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
             new Vector2(0.5f, 1f), new Vector2(-80f, 70f), new Vector2(0f, -34f));
-        titleText.fontStyle = FontStyle.Bold;
 
         subtitleText = RuntimeUI.CreateText(panel, "Subtitle", "", 24,
             new Color(0.82f, 0.9f, 0.86f), TextAnchor.UpperCenter);
@@ -67,22 +78,22 @@ public class EndGamePanelUI : MonoBehaviour
 
         RectTransform statsBox = RuntimeUI.CreateRect("StatsBox", panel);
         RuntimeUI.SetRect(statsBox, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), new Vector2(760f, 334f), new Vector2(0f, -4f));
+            new Vector2(0.5f, 0.5f), new Vector2(760f, 420f), new Vector2(0f, 10f));
         Image statsBackground = statsBox.gameObject.AddComponent<Image>();
         statsBackground.color = new Color(0.03f, 0.045f, 0.042f, 0.92f);
         statsBackground.raycastTarget = false;
 
-        statsText = RuntimeUI.CreateText(statsBox, "Stats", "", 26,
+        statsText = RuntimeUI.CreateText(statsBox, "Stats", "", 24,
             new Color(0.90f, 0.95f, 0.91f), TextAnchor.UpperLeft);
-        RuntimeUI.Stretch(statsText.rectTransform, 32f);
-        statsText.lineSpacing = 1.18f;
+        RuntimeUI.Stretch(statsText.rectTransform, 24f);
+        statsText.lineSpacing = 10f;
 
         primaryButton = RuntimeUI.CreateButton(panel, "Primary", "LANJUTKAN", 28,
             new Color(0.18f, 0.56f, 0.32f, 1f), Color.white);
         RuntimeUI.SetRect(primaryButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f),
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(330f, 72f),
             new Vector2(-180f, 104f));
-        primaryLabel = primaryButton.GetComponentInChildren<Text>();
+        primaryLabel = primaryButton.GetComponentInChildren<TextMeshProUGUI>();
         primaryButton.onClick.AddListener(HandlePrimary);
 
         secondaryButton = RuntimeUI.CreateButton(panel, "Secondary", "MENU UTAMA", 26,
@@ -90,7 +101,7 @@ public class EndGamePanelUI : MonoBehaviour
         RuntimeUI.SetRect(secondaryButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f),
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(330f, 72f),
             new Vector2(180f, 104f));
-        secondaryLabel = secondaryButton.GetComponentInChildren<Text>();
+        secondaryLabel = secondaryButton.GetComponentInChildren<TextMeshProUGUI>();
         secondaryButton.onClick.AddListener(HandleSecondary);
 
         footerText = RuntimeUI.CreateText(panel, "Footer", "", 19,
@@ -100,6 +111,8 @@ public class EndGamePanelUI : MonoBehaviour
 
         canvas.gameObject.SetActive(false);
     }
+
+#endif
 
     public void Show(bool win, RunStats stats, DayCycleManager day, int target, int alive)
     {

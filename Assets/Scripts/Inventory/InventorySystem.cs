@@ -81,6 +81,36 @@ public class InventorySystem : MonoBehaviour
     {
         Instance = this;
         EnsureSlots();
+        AddBuiltinDefinitions();
+    }
+
+    // Item yang tidak ada di data scene didaftarkan di sini.
+    void AddBuiltinDefinitions()
+    {
+        List<InventoryItemDefinition> list = new List<InventoryItemDefinition>(
+            itemDefinitions ?? new InventoryItemDefinition[0]);
+
+        AddIfMissing(list, GameItems.Twig, "Ranting", new Color(0.55f, 0.4f, 0.22f), 40);
+        AddIfMissing(list, GameItems.RottenWood, "Kayu Busuk", new Color(0.35f, 0.27f, 0.16f), 30);
+        AddIfMissing(list, GameItems.SpecialSpray, "Pestisida Khusus",
+            new Color(0.3f, 0.85f, 0.9f), 99);
+
+        itemDefinitions = list.ToArray();
+    }
+
+    static void AddIfMissing(List<InventoryItemDefinition> list, string id, string name,
+        Color color, int maxStack)
+    {
+        for (int i = 0; i < list.Count; i++)
+            if (list[i] != null && list[i].id == id) return;
+
+        list.Add(new InventoryItemDefinition
+        {
+            id = id,
+            displayName = name,
+            color = color,
+            maxStack = maxStack
+        });
     }
 
     void Start()

@@ -32,6 +32,8 @@ public class CloudCeilingController : MonoBehaviour
     public float pollutedAlpha = 0.97f;
     public float clearAlpha = 0f;
 
+    [SerializeField] bool showInMenu;
+
     GameObject puffsRoot;
     Material material;
     PollutionFogController pollution;
@@ -41,6 +43,7 @@ public class CloudCeilingController : MonoBehaviour
     {
         if (switcher == null) switcher = FindFirstObjectByType<CameraSwitcher>();
         Build();
+        if (showInMenu) enabled = false;
     }
 
     void Build()
@@ -100,7 +103,7 @@ public class CloudCeilingController : MonoBehaviour
             }
         }
 
-        puffsRoot.SetActive(false);
+        puffsRoot.SetActive(showInMenu);
     }
 
     void Update()

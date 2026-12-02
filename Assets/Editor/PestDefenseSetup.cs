@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -109,7 +110,7 @@ public static class PestDefenseSetup
         game.pestPrefab = pestPrefab;
         game.roundDuration = 60f;
 
-        Text hudText = CreateHud(out GameObject hudRoot);
+        TextMeshProUGUI hudText = CreateHud(out GameObject hudRoot);
         game.hudText = hudText;
 
         foreach (PestSpawner spawner in spawners)
@@ -223,7 +224,7 @@ public static class PestDefenseSetup
         return prefab;
     }
 
-    static Text CreateHud(out GameObject hudRoot)
+    static TextMeshProUGUI CreateHud(out GameObject hudRoot)
     {
         hudRoot = new GameObject(HudName, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         hudRoot.layer = LayerMask.NameToLayer("UI");
@@ -262,13 +263,14 @@ public static class PestDefenseSetup
         textRect.offsetMin = new Vector2(22f, 0f);
         textRect.offsetMax = new Vector2(-22f, 0f);
 
-        Text text = textRect.gameObject.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        TextMeshProUGUI text = textRect.gameObject.AddComponent<TextMeshProUGUI>();
+        text.font = UIFonts.Bold;
         text.fontSize = 34;
+        text.fontStyle = FontStyles.Normal;
         text.color = Color.white;
-        text.alignment = TextAnchor.MiddleLeft;
-        text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.alignment = TextAlignmentOptions.Left;
+        text.enableWordWrapping = false;
+        text.overflowMode = TextOverflowModes.Overflow;
         text.raycastTarget = false;
         text.text = "POHON 4/4   |   HAMA 0   |   KILL 0   |   00:00 / 01:00";
 

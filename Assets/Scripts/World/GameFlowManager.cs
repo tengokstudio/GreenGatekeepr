@@ -22,7 +22,13 @@ public class GameFlowManager : MonoBehaviour
     public bool ended;
     public bool won;
 
+    [Header("Autosave")]
+    [Tooltip("Jeda autosave dalam detik nyata.")]
+    public float autosaveInterval = 15f;
+
     bool loadedCompleted;
+    bool autosaveReady;
+    float autosaveTimer;
     int startedFrame;
 
     void Awake()
@@ -45,10 +51,62 @@ public class GameFlowManager : MonoBehaviour
         Time.timeScale = 1f;
 
         if (endPanel != null) endPanel.Hide();
+
+        if (GetComponent<PauseMenuUI>() == null)
+            Debug.LogError("PauseMenuUI harus terpasang di scene beserta PauseCanvas.", this);
+
+        if (GetComponent<WeatherSystem>() == null) gameObject.AddComponent<WeatherSystem>();
+
+        GameLevel.Apply(day);
+        GameSettings.Apply();
+    }
+
+    /// <summary>
+    /// Dipanggil SaveLoader setelah save selesai dipulihkan. Sebelum itu autosave
+    /// dilarang supaya state awal scene tidak menimpa save pemain.
+    /// </summary>
+    public void EnableAutosave()
+    {
+        autosaveReady = true;
+    }
+
+    public void Autosave()
+    {
+        if (!autosaveReady || (ended && !won)) return;
+        SaveSystem.SaveRun(won);
+    }
+
+    void OnApplicationPause(bool paused)
+    {
+        if (paused) Autosave();
+    }
+
+    void OnApplicationFocus(bool focused)
+    {
+        if (!focused) Autosave();
+    }
+
+    void OnApplicationQuit()
+    {
+        Autosave();
+    }
+
+    /// <summary>Tombol Simpan &amp; Menu Utama di menu jeda.</summary>
+    public void SaveAndExitToMenu()
+    {
+        Autosave();
+        LoadMenu();
     }
 
     void Update()
     {
+        autosaveTimer += Time.deltaTime;
+        if (autosaveTimer >= Mathf.Max(1f, autosaveInterval))
+        {
+            autosaveTimer = 0f;
+            Autosave();
+        }
+
         if (ended || loadedCompleted) return;
         if (Time.frameCount < startedFrame + 2) return;
 
@@ -107,6 +165,7 @@ public class GameFlowManager : MonoBehaviour
         Time.timeScale = 0f;
 
         Debug.Log("[GameFlow] Waktu habis. Target pohon belum tercapai.");
+        SaveSystem.DeleteSave();
 
         if (endPanel != null)
             endPanel.Show(false, stats, day, day.targetTrees,
@@ -140,6 +199,13 @@ public class GameFlowManager : MonoBehaviour
             SaveSystem.DeleteSave();
 
         if (endPanel != null) endPanel.Hide();
+
+        LoadMenu();
+    }
+
+    void LoadMenu()
+    {
+        Time.timeScale = 1f;
 
         if (Application.CanStreamedLevelBeLoaded(SaveSystem.MenuSceneName))
             SceneManager.LoadScene(SaveSystem.MenuSceneName);

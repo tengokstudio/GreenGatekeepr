@@ -21,9 +21,10 @@ public struct TreeCareResult
 }
 
 /// <summary>
-/// [General] Pertumbuhan pohon tanam: Bibit -> Tunas -> Pohon Muda -> Pohon Dewasa.
+/// [General] Pertumbuhan pohon tanam sesuai GDD:
+/// Tunas (siram, 30 detik) -> Peninggian (siram, 15 detik) -> Penebalan (dewasa).
 /// Satu-satunya syarat tumbuh adalah disiram memakai Penyiram (alat permanen).
-/// Setelah disiram, tahap berjalan <see cref="stageDuration"/> detik.
+/// Lama tiap tahap diatur di <see cref="stageDurations"/>.
 /// Pupuk opsional: mempercepat 30% dan menambah HP maksimum 25%, hanya untuk
 /// pohon yang belum dewasa. Lampu matahari bukan lagi perawatan — ia dipasang
 /// di grid saat edit mode dan menentukan sel mana yang boleh ditanami.
@@ -34,11 +35,22 @@ public struct TreeCareResult
 [DisallowMultipleComponent]
 public class TreeGrowth : MonoBehaviour
 {
-    public const int MatureStage = 3;
+    public const int MatureStage = 2;
 
-    // Pupuk: 8 detik -> 5.6 detik, HP maks +25%.
+    // Pupuk: durasi tahap x0.7 (30 -> 21 detik, 15 -> 10.5 detik), HP maks +25%.
     public const float FertilizerSpeedFactor = 0.70f;
     public const float FertilizerHealthFactor = 1.25f;
+    public const float ImmunityDuration = 90f;
+    /// <summary>Detik tanpa air / cahaya sebelum pohon yang tumbuh membusuk.</summary>
+    public const float NeglectLimit = 150f;
+    public const float ContagionInterval = 30f;
+    public const float ContagionRadius = 3f;
+
+    [Header("Busuk")]
+    public float neglectTimer;
+    float contagionTimer;
+
+    public bool IsRotten => tree != null && tree.rotten;
 
     [Header("Data")]
     public TreeDurability tree;
@@ -46,7 +58,8 @@ public class TreeGrowth : MonoBehaviour
 
     [Header("Progress")]
     public int stageIndex;
-    public float stageDuration = 8f;
+    [Tooltip("Lama tumbuh (detik) setelah disiram: Tunas, Peninggian.")]
+    public float[] stageDurations = { 30f, 15f };
     public float stageTimer;
 
     [Header("Perawatan tahap ini")]
@@ -67,13 +80,13 @@ public class TreeGrowth : MonoBehaviour
     public float popupHeight = 7.4f;
 
     [Header("Visual")]
-    public float[] stageScales = { 0.38f, 0.55f, 0.78f, 1f };
-    public float[] stageHealthRatio = { 0.35f, 0.55f, 0.78f, 1f };
+    public float[] stageScales = { 0.45f, 0.72f, 1f };
+    public float[] stageHealthRatio = { 0.35f, 0.65f, 1f };
     public float labelHeight = 6.4f;
 
-    public string[] stageNames = { "Bibit", "Tunas", "Pohon Muda", "Pohon Dewasa" };
+    public string[] stageNames = { "Tunas", "Peninggian", "Penebalan" };
 
-    TextMesh label;
+    TMPro.TextMeshPro label;
     GameObject labelObject;
     float nextLabelRefresh;
     float matureAt = -1f;
@@ -84,7 +97,8 @@ public class TreeGrowth : MonoBehaviour
     public bool CareComplete => waterApplied;
 
     /// <summary>Durasi tahap setelah memperhitungkan pupuk.</summary>
-    public float EffectiveStageDuration => stageDuration *
+    public float EffectiveStageDuration =>
+        stageDurations[Mathf.Clamp(stageIndex, 0, stageDurations.Length - 1)] *
         (fertilizerApplied ? FertilizerSpeedFactor : 1f);
 
     public string StageName
@@ -110,9 +124,37 @@ public class TreeGrowth : MonoBehaviour
             return;
         }
 
+        // Edit mode menghentikan waktu: tumbuh dan panen ikut berhenti.
+        if (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) return;
+
+        if (tree.rotten)
+        {
+            SpreadRot();
+            if (Time.unscaledTime >= nextLabelRefresh) RefreshLabel();
+            return;
+        }
+
+        // Diabaikan (tidak disiram saat tumbuh) -> lama-lama busuk.
+        if (!IsMature && !waterApplied)
+        {
+            neglectTimer += Time.deltaTime;
+            if (neglectTimer >= NeglectLimit)
+            {
+                Rot();
+                return;
+            }
+        }
+        else neglectTimer = 0f;
+
         if (IsMature)
         {
-            if (labelObject != null && matureAt > 0f && Time.time - matureAt > 4f)
+            // Label pohon dewasa hanya bertahan selama imun, atau sesaat setelah dewasa.
+            if (tree.IsImmune)
+            {
+                CreateLabel();
+                RefreshLabel();
+            }
+            else if (labelObject != null && Time.time - matureAt > 4f)
                 DestroyLabel();
 
             TickCommodity();
@@ -201,25 +243,40 @@ public class TreeGrowth : MonoBehaviour
         if (tree == null || !tree.IsAlive)
             return new TreeCareResult(false, "Pohon sudah tidak ada.");
 
-        if (IsMature)
-            return new TreeCareResult(false, "Pohon sudah dewasa. Pupuk tidak bisa dipakai lagi.");
+        if (tree.rotten)
+            return new TreeCareResult(false, "Pohon busuk. Tebang supaya tidak menular.");
+
+        if (IsMature && type != TreeCareType.Fertilizer)
+            return new TreeCareResult(false, "Pohon sudah dewasa. Tidak perlu disiram.");
 
         InventorySystem inventory = InventorySystem.Instance;
 
         switch (type)
         {
             case TreeCareType.Fertilizer:
-                if (fertilizerApplied)
-                    return new TreeCareResult(false, "Pupuk untuk tahap ini sudah dipakai.");
+                if (tree.IsImmune)
+                    return new TreeCareResult(false, "Pohon masih kebal hama " +
+                        Mathf.CeilToInt(tree.immuneTimer) + " detik.");
                 if (inventory == null || inventory.CountItem(GameItems.Fertilizer) <= 0)
                     return new TreeCareResult(false, "Pupuk habis. Buat pupuk di dekomposer.");
                 if (!inventory.RemoveItem(GameItems.Fertilizer, 1))
                     return new TreeCareResult(false, "Pupuk gagal dipakai.");
 
+                tree.immuneTimer = ImmunityDuration;
+                string immune = "Pupuk dipakai: kebal hama " +
+                    Mathf.RoundToInt(ImmunityDuration) + " detik.";
+
+                if (IsMature)
+                {
+                    CreateLabel();
+                    RefreshLabel();
+                    return new TreeCareResult(true, immune);
+                }
+
                 fertilizerApplied = true;
                 tree.SetMaxHealth(baseMaxHealth * FertilizerHealthFactor, true);
                 RefreshLabel();
-                return new TreeCareResult(true, "Pupuk dipakai: tumbuh 30% lebih cepat, " +
+                return new TreeCareResult(true, immune + " Tumbuh 30% lebih cepat, " +
                     "HP maks +25%." + (waterApplied
                         ? " Sisa " + Mathf.CeilToInt(RemainingTime) + " detik."
                         : " Siram dengan Penyiram untuk mulai tumbuh."));
@@ -242,6 +299,7 @@ public class TreeGrowth : MonoBehaviour
 
                 if (!waterApplied) stageTimer = 0f;
                 waterApplied = true;
+                neglectTimer = 0f;
                 RefreshLabel();
                 return new TreeCareResult(true, StageName + " disiram! Tumbuh dalam " +
                     Mathf.RoundToInt(EffectiveStageDuration) + " detik. Air tersisa " +
@@ -254,6 +312,90 @@ public class TreeGrowth : MonoBehaviour
 
         RefreshLabel();
         return new TreeCareResult(true, CareSummary());
+    }
+
+    // ------------------------------------------------------------------
+    // Busuk
+    // ------------------------------------------------------------------
+    /// <summary>Pohon menjadi busuk: berhenti tumbuh, menular, harus ditebang.</summary>
+    public void Rot()
+    {
+        if (tree == null || !tree.IsAlive) return;
+
+        tree.rotten = true;
+        waterApplied = false;
+        contagionTimer = 0f;
+
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+        foreach (Renderer part in GetComponentsInChildren<Renderer>(true))
+        {
+            if (tree.healthBarRoot != null && part.transform.IsChildOf(tree.healthBarRoot.transform))
+                continue;
+
+            part.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", new Color(0.42f, 0.28f, 0.16f));
+            part.SetPropertyBlock(block);
+        }
+
+        CreateLabel();
+        RefreshLabel();
+
+        if (TreeEditController.Instance != null)
+            TreeEditController.Instance.ShowHint("Ada pohon busuk! Tap untuk menebang.", 3f);
+    }
+
+    // Menulari pohon sehat terdekat. Pohon yang sedang imun (pupuk) tahan.
+    void SpreadRot()
+    {
+        contagionTimer += Time.deltaTime;
+        if (contagionTimer < ContagionInterval) return;
+        contagionTimer = 0f;
+
+        TreeGrowth victim = null;
+        float best = ContagionRadius * ContagionRadius;
+        foreach (TreeGrowth other in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
+        {
+            if (other == this || other.tree == null || !other.tree.IsAlive) continue;
+            if (other.tree.rotten || other.tree.IsImmune) continue;
+
+            float distance = (other.transform.position - transform.position).sqrMagnitude;
+            if (distance > best) continue;
+
+            best = distance;
+            victim = other;
+        }
+
+        if (victim != null) victim.Rot();
+    }
+
+    /// <summary>Tebang pohon busuk: dapat Kayu Busuk dan Ranting untuk dekomposer.</summary>
+    public string Cut()
+    {
+        if (!IsRotten) return "Hanya pohon busuk yang perlu ditebang.";
+
+        InventorySystem inventory = InventorySystem.Instance;
+        if (inventory == null || !inventory.AddItem(GameItems.RottenWood, 1))
+            return "Inventory penuh. Pohon belum ditebang.";
+
+        bool twig = inventory.AddItem(GameItems.Twig, 1);
+
+        if (PestDefenseGame.Instance != null) PestDefenseGame.Instance.UnregisterTree(tree);
+        tree.rotten = true;
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+
+        return "Pohon busuk ditebang: +1 Kayu Busuk" + (twig ? ", +1 Ranting." : ".");
+    }
+
+    /// <summary>Hujan menyiram pohon yang sedang menunggu air.</summary>
+    public void WaterByRain()
+    {
+        if (tree == null || !tree.IsAlive || tree.rotten || IsMature || waterApplied) return;
+
+        stageTimer = 0f;
+        waterApplied = true;
+        neglectTimer = 0f;
+        RefreshLabel();
     }
 
     string CareSummary()
@@ -319,6 +461,16 @@ public class TreeGrowth : MonoBehaviour
                 tree.healthBarRoot.transform.localPosition = new Vector3(0f, height + 0.7f, 0f);
 
             labelHeight = height + 1.1f;
+
+            // Collider mengikuti tinggi tahap, supaya bibit tidak menghalangi tap
+            // dan peluru setinggi pohon dewasa. Rumus radius sama dengan TreeFactory.
+            CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+            if (capsule != null)
+            {
+                capsule.radius = Mathf.Max(0.35f, height * 0.18f);
+                capsule.height = Mathf.Max(1f, height);
+                capsule.center = new Vector3(0f, capsule.height * 0.5f, 0f);
+            }
         }
         else
         {
@@ -372,18 +524,11 @@ public class TreeGrowth : MonoBehaviour
     {
         if (tree == null) return;
 
-        GameObject popup = new GameObject("GainPopup");
-        popup.transform.SetParent(tree.transform.parent, true);
-        popup.transform.position = tree.transform.position + Vector3.up * popupHeight;
-
-        TextMesh text = popup.AddComponent<TextMesh>();
+        var text = WorldTextView.Spawn("GainPopup", tree.transform.parent,
+            tree.transform.position + Vector3.up * popupHeight);
+        if (text == null) return;
+        GameObject popup = text.gameObject;
         text.text = message;
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 64;
-        text.characterSize = 0.05f;
-        text.anchor = TextAnchor.MiddleCenter;
-        text.alignment = TextAlignment.Center;
-        text.fontStyle = FontStyle.Bold;
         text.color = color;
 
         MeshRenderer renderer = popup.GetComponent<MeshRenderer>();
@@ -394,11 +539,10 @@ public class TreeGrowth : MonoBehaviour
             renderer.sortingOrder = 7;
         }
 
-        popup.AddComponent<HealthBarBillboard>();
         StartCoroutine(AnimatePopup(popup, text));
     }
 
-    IEnumerator AnimatePopup(GameObject popup, TextMesh text)
+    IEnumerator AnimatePopup(GameObject popup, TMPro.TMP_Text text)
     {
         const float duration = 1.6f;
         float time = 0f;
@@ -427,18 +571,11 @@ public class TreeGrowth : MonoBehaviour
     {
         if (labelObject != null) return;
 
-        labelObject = new GameObject("GrowthLabel");
-        labelObject.transform.SetParent(tree.transform.parent, true);
-        labelObject.transform.position = tree.transform.position + Vector3.up * labelHeight;
-
-        label = labelObject.AddComponent<TextMesh>();
+        label = WorldTextView.Spawn("GrowthLabel", tree.transform.parent,
+            tree.transform.position + Vector3.up * labelHeight);
+        if (label == null) return;
+        labelObject = label.gameObject;
         label.text = StageName;
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = 64;
-        label.characterSize = 0.06f;
-        label.anchor = TextAnchor.MiddleCenter;
-        label.alignment = TextAlignment.Center;
-        label.fontStyle = FontStyle.Bold;
         label.color = new Color(0.78f, 1f, 0.82f);
 
         MeshRenderer renderer = labelObject.GetComponent<MeshRenderer>();
@@ -449,12 +586,18 @@ public class TreeGrowth : MonoBehaviour
             renderer.sortingOrder = 6;
         }
 
-        labelObject.AddComponent<HealthBarBillboard>();
     }
 
     void RefreshLabel()
     {
         if (label == null) return;
+
+        if (IsRotten)
+        {
+            label.text = "BUSUK  -  tap untuk tebang";
+            label.color = new Color(1f, 0.55f, 0.25f);
+            return;
+        }
 
         if (IsMature)
         {
@@ -468,8 +611,13 @@ public class TreeGrowth : MonoBehaviour
         }
         else
         {
-            label.text = CareSummary();
+            label.text = StageName + "  -  siram" + (fertilizerApplied ? " (pupuk OK)" : "");
             label.color = new Color(0.78f, 1f, 0.82f);
+        }
+
+        if (tree != null && tree.IsImmune)
+        {
+            label.text += "  [IMUN " + Mathf.CeilToInt(tree.immuneTimer) + "s]";
         }
     }
 

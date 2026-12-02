@@ -163,6 +163,18 @@ public static class TreeFactory
 
     static GameObject BuildHealthBar(Transform parent, float height, out Transform fill)
     {
+        var prefab = Resources.Load<GameObject>("UI/HealthBar");
+        var bar = Object.Instantiate(prefab, parent, false);
+        bar.name = "HealthBar";
+        // Height follows the actual tree model; all visual layout is authored in prefab.
+        bar.transform.localPosition = Vector3.up * height;
+        fill = bar.transform.Find("Fill");
+        return bar;
+    }
+
+#if UNITY_EDITOR
+    static GameObject BuildHealthBarForEditor(Transform parent, float height, out Transform fill)
+    {
         GameObject barRoot = new GameObject("HealthBar");
         barRoot.transform.SetParent(parent, false);
         barRoot.transform.localPosition = new Vector3(0f, height, 0f);
@@ -185,6 +197,8 @@ public static class TreeFactory
         barRoot.SetActive(false);
         return barRoot;
     }
+
+#endif
 
     static GameObject CreateCube(string name, Transform parent, Material material, Vector3 scale, Vector3 position)    {
         GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);

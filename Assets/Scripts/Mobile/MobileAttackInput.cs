@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -52,6 +53,32 @@ public class MobileAttackInput : MonoBehaviour
     [Tooltip("Lama reload dalam detik.")]
     public float reloadDuration = 1.5f;
 
+    [Header("Upgrade Pestisida")]
+    [Tooltip("Level semprotan saat ini (mulai 1).")]
+    public int weaponLevel = 1;
+    public float[] levelDamage = { 20f, 30f, 45f };
+    public int[] levelMagazine = { 12, 16, 20 };
+    [Tooltip("Harga naik ke level 2, level 3, dst.")]
+    public int[] upgradePrices = { 60, 120 };
+
+    public int MaxLevel => Mathf.Min(levelDamage.Length,
+        Mathf.Min(levelMagazine.Length, upgradePrices.Length + 1));
+    public int Level => Mathf.Clamp(weaponLevel, 1, MaxLevel);
+    public bool CanUpgrade => Level < MaxLevel;
+    public int NextUpgradePrice => CanUpgrade ? upgradePrices[Level - 1] : 0;
+    public float Damage => levelDamage[Level - 1];
+
+    /// <summary>Dipakai toko (upgrade) dan SaveLoader. Magasin langsung terisi penuh.</summary>
+    public void SetLevel(int level)
+    {
+        weaponLevel = Mathf.Clamp(level, 1, MaxLevel);
+        magazineSize = levelMagazine[Level - 1];
+        AmmoRemaining = magazineSize;
+        IsReloading = false;
+        reloadTimer = 0f;
+        shownAmmo = int.MinValue;
+    }
+
     public int AmmoRemaining { get; private set; }
     public bool IsReloading { get; private set; }
     public float ReloadProgress => IsReloading
@@ -62,6 +89,8 @@ public class MobileAttackInput : MonoBehaviour
     float reloadTimer;
     bool? buttonVisible;
     bool firing;
+    [SerializeField] TextMeshProUGUI ammoText;
+    int shownAmmo = int.MinValue;
 
     void Awake()
     {
@@ -95,6 +124,24 @@ public class MobileAttackInput : MonoBehaviour
     void LateUpdate()
     {
         RefreshButton();
+        RefreshAmmo();
+    }
+
+    /// <summary>
+    /// Teks peluru di atas tombol ATK. Menjadi child tombol, jadi otomatis ikut
+    /// tampil hanya di mode FPS dan berada di dalam safe area.
+    /// </summary>
+    void RefreshAmmo()
+    {
+        if (buttonRoot == null) return;
+
+        if (ammoText == null) return;
+
+        int value = IsReloading ? -1 : AmmoRemaining;
+        if (value == shownAmmo) return;
+
+        shownAmmo = value;
+        ammoText.text = value < 0 ? "ISI ULANG" : "AMMO " + value + "/" + Mathf.Max(1, magazineSize);
     }
 
     /// <summary>Dipanggil HoldAttackButton saat tombol ATK ditekan.</summary>
@@ -164,7 +211,7 @@ public class MobileAttackInput : MonoBehaviour
     {
         if (firePoint == null) return;
 
-        Vector3 direction = firePoint.forward;
+        Vector3 direction = AimDirection();
         GameObject bullet = bulletPrefab != null
             ? Instantiate(bulletPrefab, firePoint.position, Quaternion.LookRotation(direction))
             : CreateFallbackBullet();
@@ -173,7 +220,36 @@ public class MobileAttackInput : MonoBehaviour
 
         MobileBullet projectile = bullet.GetComponent<MobileBullet>();
         if (projectile != null)
-            projectile.Launch(direction, transform.root, bulletSpeed, bulletLifetime, hitMask);
+        {
+            projectile.damage = Damage;
+            // Damage sampai bersamaan dengan air, dan tidak lebih jauh dari semburan.
+            projectile.Launch(direction, transform.root, WaterSpray.StreamSpeed,
+                WaterSpray.MaxFlightTime, hitMask);
+        }
+    }
+
+    /// <summary>
+    /// FirePoint berada di samping kamera, jadi peluru diarahkan ke titik yang
+    /// ditunjuk crosshair (tengah layar), bukan sejajar dengan pandangan.
+    /// </summary>
+    Vector3 AimDirection()
+    {
+        Camera view = Camera.main;
+        if (view == null) return firePoint.forward;
+
+        Ray ray = new Ray(view.transform.position, view.transform.forward);
+        float distance = 50f;
+        RaycastHit[] hits = Physics.RaycastAll(ray, distance, hitMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i].collider.transform.IsChildOf(transform.root)) continue;
+            distance = Mathf.Min(distance, hits[i].distance);
+        }
+
+        Vector3 toTarget = ray.GetPoint(distance) - firePoint.position;
+
+        // Target menempel atau di belakang FirePoint: tembak lurus saja.
+        return Vector3.Dot(toTarget, ray.direction) > 0.5f ? toTarget.normalized : firePoint.forward;
     }
 
     GameObject CreateFallbackBullet()

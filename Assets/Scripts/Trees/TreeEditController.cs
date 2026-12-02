@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -33,9 +34,9 @@ public class TreeEditController : MonoBehaviour
 
     [Header("UI")]
     public Button editButton;
-    public Text buttonLabel;
+    public TextMeshProUGUI buttonLabel;
     public GameObject hintRoot;
-    public Text hintText;
+    public TextMeshProUGUI hintText;
 
     [Header("Placement")]
     [Tooltip("Ukuran area tanam (mengikuti grid 48x48).")]
@@ -198,7 +199,9 @@ public class TreeEditController : MonoBehaviour
     // ------------------------------------------------------------------
     /// <summary>
     /// Dipanggil oleh WorldTapRouter saat grid di-tap di mode isometrik.
-    /// Prioritas: tap pohon yang ditanam -> hapus ke inventory. Kalau tidak kena pohon, tanam.
+    /// Sel grid yang di-tap menentukan aksi: berisi pohon tanam -> hapus ke inventory,
+    /// kosong -> tanam. Tap pada kanopi hanya menghapus kalau tidak ada bibit terpilih,
+    /// supaya niat menanam tidak pernah berujung pohon terhapus.
     /// </summary>
     public bool TryHandleTapFromScreen(Vector2 screenPosition)
     {
@@ -210,8 +213,47 @@ public class TreeEditController : MonoBehaviour
         // bukan untuk menghapus pohon.
         if (IsLampSelected()) return TryPlaceFromScreen(screenPosition);
 
-        if (TryRemovePlantedTree(screenPosition)) return true;
+        if (TryGetCell(screenPosition, out Vector3 cell))
+        {
+            TreeDurability occupant = FindPlantedTreeAtCell(cell);
+            if (occupant != null) return TapPlantedTree(occupant);
+        }
+
+        string selected = inventoryUI != null ? inventoryUI.SelectedItemId : null;
+        if (!GameItems.IsSeed(selected) && TryRemovePlantedTree(screenPosition)) return true;
+
         return TryPlaceFromScreen(screenPosition);
+    }
+
+    bool TryGetCell(Vector2 screenPosition, out Vector3 cell)
+    {
+        cell = Vector3.zero;
+
+        Camera camera = Camera.main;
+        if (camera == null) return false;
+
+        Plane ground = new Plane(Vector3.up, Vector3.zero);
+        Ray ray = camera.ScreenPointToRay(screenPosition);
+        if (!ground.Raycast(ray, out float distance)) return false;
+
+        cell = SnapToGrid(ray.GetPoint(distance));
+        return true;
+    }
+
+    TreeDurability FindPlantedTreeAtCell(Vector3 cell)
+    {
+        if (game == null) game = PestDefenseGame.Instance;
+        if (game == null) return null;
+
+        var trees = game.AllTrees;
+        for (int i = 0; i < trees.Count; i++)
+        {
+            TreeDurability tree = trees[i];
+            if (tree == null || !tree.plantedByPlayer || !tree.IsAlive) continue;
+            if (HorizontalDistance(tree.transform.position, cell) < cellSize * 0.5f) return tree;
+        }
+
+        return null;
     }
 
     bool IsLampSelected()
@@ -238,9 +280,22 @@ public class TreeEditController : MonoBehaviour
 
         if (tree == null || !tree.plantedByPlayer || !tree.IsAlive) return false;
 
+        return TapPlantedTree(tree);
+    }
+
+    bool TapPlantedTree(TreeDurability tree)
+    {
         // Pohon yang masih tumbuh belum bisa dihapus; panel rawat sengaja
         // tidak dibuka selama edit mode.
         TreeGrowth growth = tree.GetComponent<TreeGrowth>();
+
+        // Pohon busuk ditebang, bibitnya tidak kembali.
+        if (growth != null && growth.IsRotten)
+        {
+            ShowHint(growth.Cut(), 3f);
+            return true;
+        }
+
         if (growth != null && !growth.IsMature)
         {
             ShowHint("Pohon masih " + growth.StageName +
@@ -363,15 +418,7 @@ public class TreeEditController : MonoBehaviour
             return false;
         }
 
-        Camera camera = Camera.main;
-        if (camera == null) return false;
-
-        Plane ground = new Plane(Vector3.up, Vector3.zero);
-        Ray ray = camera.ScreenPointToRay(screenPosition);
-        if (!ground.Raycast(ray, out float distance)) return false;
-
-        Vector3 point = ray.GetPoint(distance);
-        Vector3 position = SnapToGrid(point);
+        if (!TryGetCell(screenPosition, out Vector3 position)) return false;
 
         if (!InsideArea(position))
         {
@@ -554,7 +601,7 @@ public class TreeEditController : MonoBehaviour
         }
 
         int count = inventory != null ? inventory.CountItem(itemId) : 0;
-        ShowHint("Tap sel yang tersinari lampu untuk menanam Bibit " + TreeLabel(variant) +
+        ShowHint("Tap sel untuk menanam Bibit " + TreeLabel(variant) +
                  " (stok " + count + ").", 3f);
 
         // Inventory menutupi layar (dim), jadi tutup otomatis setelah memilih pohon.

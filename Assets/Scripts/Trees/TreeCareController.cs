@@ -90,13 +90,15 @@ public class TreeCareController : MonoBehaviour
             return false;
         }
 
-        if (growth.IsMature)
+        if (growth.IsRotten)
         {
-            ShowHint("Pohon dewasa. Hasil panen masuk otomatis tiap " +
-                     Mathf.RoundToInt(growth.commodityInterval) + " detik.", 3f);
+            string result = growth.Cut();
+            if (TreeEditController.Instance != null)
+                TreeEditController.Instance.ShowHint(result, 3f);
             return true;
         }
 
+        // Pohon dewasa juga membuka panel: pupuk memberi kekebalan hama.
         OpenFor(growth);
         return true;
     }
@@ -140,13 +142,5 @@ public class TreeCareController : MonoBehaviour
         }
 
         return best;
-    }
-
-    static void ShowHint(string message, float duration)
-    {
-        if (TreeEditController.Instance != null)
-            TreeEditController.Instance.ShowHint(message, duration);
-        else
-            Debug.Log("[TreeCare] " + message);
     }
 }

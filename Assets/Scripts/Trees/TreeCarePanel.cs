@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,10 +20,10 @@ public class TreeCarePanel : MonoBehaviour
     public GameObject blocker;
 
     [Header("Text")]
-    public Text titleText;
-    public Text stageText;
-    public Text toolsText;
-    public Text messageText;
+    public TextMeshProUGUI titleText;
+    public TextMeshProUGUI stageText;
+    public TextMeshProUGUI toolsText;
+    public TextMeshProUGUI messageText;
 
     [Header("Buttons")]
     public Button fertilizerButton;
@@ -32,9 +33,9 @@ public class TreeCarePanel : MonoBehaviour
     public Button blockerButton;
 
     [Header("Button Labels")]
-    public Text fertilizerLabel;
-    public Text waterLabel;
-    public Text lampLabel;
+    public TextMeshProUGUI fertilizerLabel;
+    public TextMeshProUGUI waterLabel;
+    public TextMeshProUGUI lampLabel;
 
     public TreeGrowth CurrentTree { get; private set; }
     public bool IsOpen => root != null && root.activeSelf;
@@ -77,7 +78,10 @@ public class TreeCarePanel : MonoBehaviour
 
         CurrentTree = growth;
         SetVisible(true);
-        ShowMessage("Siram untuk mulai tumbuh. Pupuk opsional (+30% cepat, +25% HP).", new Color(0.82f, 0.9f, 1f));
+        ShowMessage(growth.IsMature
+            ? "Pupuk membuat pohon kebal hama " + Mathf.RoundToInt(TreeGrowth.ImmunityDuration) + " detik."
+            : "Siram untuk mulai tumbuh. Pupuk: kebal hama, +30% cepat, +25% HP.",
+            new Color(0.82f, 0.9f, 1f));
         Refresh();
     }
 
@@ -98,12 +102,6 @@ public class TreeCarePanel : MonoBehaviour
         if (!IsOpen) return;
 
         if (CurrentTree == null || CurrentTree.tree == null || !CurrentTree.tree.IsAlive)
-        {
-            Close();
-            return;
-        }
-
-        if (CurrentTree.IsMature)
         {
             Close();
             return;
@@ -157,7 +155,14 @@ public class TreeCarePanel : MonoBehaviour
 
         if (stageText != null)
         {
-            if (growth.IsGrowing)
+            if (growth.IsMature)
+            {
+                stageText.text = growth.tree.IsImmune
+                    ? "Pohon dewasa  -  kebal hama " + Mathf.CeilToInt(growth.tree.immuneTimer) + " detik"
+                    : "Pohon dewasa  -  panen otomatis tiap " +
+                      Mathf.RoundToInt(growth.commodityInterval) + " detik";
+            }
+            else if (growth.IsGrowing)
             {
                 stageText.text = growth.StageName + "  -  tumbuh " +
                                  Mathf.CeilToInt(growth.RemainingTime) + " detik lagi";
@@ -165,7 +170,8 @@ public class TreeCarePanel : MonoBehaviour
             else
             {
                 stageText.text = growth.StageName + "  (tahap " +
-                                 (growth.stageIndex + 1) + "/3)  -  wajib disiram, pupuk opsional";
+                                 (growth.stageIndex + 1) + "/" + TreeGrowth.MatureStage +
+                                 ")  -  wajib disiram, pupuk opsional";
             }
         }
 
@@ -188,15 +194,15 @@ public class TreeCarePanel : MonoBehaviour
         bool hasWater = waterSupply != null && waterSupply.HasWater;
 
         // Siram hanya bisa sebelum timer berjalan. Pupuk boleh dipakai kapan saja
-        // selama pohon belum dewasa (termasuk saat sedang tumbuh).
+        // selama pohon tidak sedang kebal.
         SetButton(waterButton, waterLabel, hasWater ? "SIRAM" : "ISI AIR",
             growth.waterApplied, growth.IsGrowing || growth.IsMature || !hasWater);
-        SetButton(fertilizerButton, fertilizerLabel, "PUPUK", growth.fertilizerApplied,
-            growth.IsMature);
+        SetButton(fertilizerButton, fertilizerLabel, "PUPUK",
+            growth.tree != null && growth.tree.IsImmune, false);
         SetButton(lampButton, lampLabel, "LAMPU", true, true);
     }
 
-    static void SetButton(Button button, Text label, string baseLabel, bool applied, bool locked)
+    static void SetButton(Button button, TMP_Text label, string baseLabel, bool applied, bool locked)
     {
         if (label != null) label.text = applied ? baseLabel + " (OK)" : baseLabel;
         if (button != null) button.interactable = !applied && !locked;

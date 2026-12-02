@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,24 +18,25 @@ public class ShopPanel : MonoBehaviour
     public GameObject blocker;
 
     [Header("Header")]
-    public Text titleText;
-    public Text coinsText;
-    public Text hintText;
+    public TextMeshProUGUI titleText;
+    public TextMeshProUGUI coinsText;
+    public TextMeshProUGUI hintText;
 
     [Header("Tabs")]
     public Button buyTabButton;
     public Button sellTabButton;
-    public Text buyTabLabel;
-    public Text sellTabLabel;
+    public TextMeshProUGUI buyTabLabel;
+    public TextMeshProUGUI sellTabLabel;
     public GameObject buyPage;
     public GameObject sellPage;
 
     [Header("Lists")]
     public RectTransform buyContent;
     public RectTransform sellContent;
+    [SerializeField] GameObject rowPrefab;
 
     [Header("Footer")]
-    public Text messageText;
+    public TextMeshProUGUI messageText;
 
     [Header("Buttons")]
     public Button closeButton;
@@ -54,14 +56,59 @@ public class ShopPanel : MonoBehaviour
         public string itemId;
         public int price;
         public bool buy;
-        public Text name;
-        public Text detail;
-        public Text buttonLabel;
+        public TextMeshProUGUI name;
+        public TextMeshProUGUI detail;
+        public TextMeshProUGUI buttonLabel;
         public Button button;
         public Image accent;
     }
 
-    static readonly Color RowColor = new Color(0.10f, 0.13f, 0.16f, 0.96f);
+    // Baris khusus (bukan item inventory): upgrade semprotan pestisida.
+    const string UpgradeId = "upgrade_pestisida";
+    const int SpecialPack = 5;
+
+    MobileAttackInput weapon;
+
+    MobileAttackInput Weapon => weapon != null
+        ? weapon
+        : weapon = FindFirstObjectByType<MobileAttackInput>(FindObjectsInactive.Include);
+
+    void BuyUpgrade()
+    {
+        if (Weapon == null || !Weapon.CanUpgrade) return;
+
+        int price = Weapon.NextUpgradePrice;
+        if (!currency.TrySpend(price))
+        {
+            ShowMessage("Koin tidak cukup.", new Color(1f, 0.7f, 0.6f));
+            return;
+        }
+
+        Weapon.SetLevel(Weapon.Level + 1);
+        ShowMessage("Pestisida naik ke Lv " + Weapon.Level + " (-" + price + " koin).",
+            new Color(0.72f, 1f, 0.76f));
+        Refresh();
+    }
+
+    void RefreshUpgradeRow(Row row)
+    {
+        if (Weapon == null) return;
+
+        bool can = Weapon.CanUpgrade;
+        if (row.name != null) row.name.text = "Upgrade Pestisida  (Lv " + Weapon.Level + ")";
+        if (row.detail != null)
+            row.detail.text = can
+                ? "Damage " + Weapon.Damage + " -> " + Weapon.levelDamage[Weapon.Level] +
+                  ", peluru " + Weapon.magazineSize + " -> " + Weapon.levelMagazine[Weapon.Level]
+                : "Level maksimum. Damage " + Weapon.Damage + ", peluru " + Weapon.magazineSize;
+        if (row.buttonLabel != null)
+            row.buttonLabel.text = can ? "BELI " + Weapon.NextUpgradePrice : "MAKS";
+        if (row.button != null)
+            row.button.interactable = can && currency != null &&
+                                      currency.CanAfford(Weapon.NextUpgradePrice);
+    }
+
+    static readonly Color RowColor =new Color(0.10f, 0.13f, 0.16f, 0.96f);
     static readonly Color RowColorAlt = new Color(0.13f, 0.17f, 0.20f, 0.96f);
     static readonly Color BuyColor = new Color(0.16f, 0.45f, 0.26f, 1f);
     static readonly Color SellColor = new Color(0.52f, 0.37f, 0.12f, 1f);
@@ -201,7 +248,17 @@ public class ShopPanel : MonoBehaviour
         // Pupuk dibeli lebih mahal daripada harga jualnya (beli 12, jual 6).
         Row fertilizer = AddRow(buyContent, GameItems.Fertilizer, 12, true, index++);
         if (fertilizer != null && fertilizer.name != null)
-            fertilizer.name.text = "Pupuk (percepat tumbuh)";
+            fertilizer.name.text = "Pupuk (kebal hama)";
+
+        Row lamp = AddRow(buyContent, GameItems.SunLamp, 30, true, index++);
+        if (lamp != null && lamp.name != null)
+            lamp.name.text = "Lampu Matahari";
+
+        Row special = AddRow(buyContent, GameItems.SpecialSpray, 20, true, index++);
+        if (special != null && special.name != null)
+            special.name.text = "Pestisida Khusus x" + SpecialPack;
+
+        AddRow(buyContent, UpgradeId, 0, true, index++);
 
         index = 0;
 
@@ -245,6 +302,29 @@ public class ShopPanel : MonoBehaviour
     Row AddRow(RectTransform parent, string itemId, int price, bool buy, int index)
     {
         if (string.IsNullOrEmpty(itemId)) return null;
+        var prefab = rowPrefab != null ? rowPrefab : Resources.Load<GameObject>("UI/ShopRow");
+        var go = Instantiate(prefab, parent, false);
+        go.name = "Row_" + itemId;
+        go.GetComponent<Image>().color = index % 2 == 0 ? RowColor : RowColorAlt;
+        var row = new Row { itemId = itemId, price = price, buy = buy,
+            name = go.transform.Find("Name").GetComponent<TextMeshProUGUI>(),
+            detail = go.transform.Find("Detail").GetComponent<TextMeshProUGUI>(),
+            button = go.transform.Find("Action").GetComponent<Button>(),
+            buttonLabel = go.transform.Find("Action/Label").GetComponent<TextMeshProUGUI>(),
+            accent = go.transform.Find("Accent").GetComponent<Image>() };
+        row.accent.color = ItemColor(itemId);
+        go.transform.Find("Icon").GetComponent<Image>().color = ItemColor(itemId);
+        row.button.image.color = buy ? BuyColor : SellColor;
+        row.buttonLabel.text = (buy ? "BELI " : "JUAL ") + price;
+        row.button.onClick.AddListener(() => HandleRow(row));
+        rows.Add(row);
+        return row;
+    }
+
+#if UNITY_EDITOR
+    Row BuildRowForEditor(RectTransform parent, string itemId, int price, bool buy, int index)
+    {
+        if (string.IsNullOrEmpty(itemId)) return null;
 
         Row row = new Row { itemId = itemId, price = price, buy = buy };
 
@@ -252,10 +332,11 @@ public class ShopPanel : MonoBehaviour
         rowObject.transform.SetParent(parent, false);
 
         RectTransform rowRect = (RectTransform)rowObject.transform;
-        rowRect.sizeDelta = new Vector2(0f, 96f);
+        // 74: tujuh baris beli harus muat tanpa terpotong.
+        rowRect.sizeDelta = new Vector2(0f, 74f);
 
         LayoutElement layout = rowObject.GetComponent<LayoutElement>();
-        layout.preferredHeight = 96f;
+        layout.preferredHeight = 74f;
 
         Image background = rowObject.AddComponent<Image>();
         background.color = index % 2 == 0 ? RowColor : RowColorAlt;
@@ -293,11 +374,11 @@ public class ShopPanel : MonoBehaviour
         nameRect.sizeDelta = new Vector2(430f, 34f);
         nameRect.anchoredPosition = new Vector2(96f, 16f);
 
-        row.name = nameRect.gameObject.AddComponent<Text>();
-        row.name.font = UiFont;
+        row.name = nameRect.gameObject.AddComponent<TextMeshProUGUI>();
+        row.name.font = UIFonts.Bold;
         row.name.fontSize = 26;
-        row.name.fontStyle = FontStyle.Bold;
-        row.name.alignment = TextAnchor.MiddleLeft;
+        row.name.fontStyle = FontStyles.Normal;
+        row.name.alignment = TextAlignmentOptions.Left;
         row.name.color = new Color(0.94f, 0.96f, 0.98f);
         row.name.raycastTarget = false;
 
@@ -309,10 +390,10 @@ public class ShopPanel : MonoBehaviour
         detailRect.sizeDelta = new Vector2(430f, 28f);
         detailRect.anchoredPosition = new Vector2(96f, -18f);
 
-        row.detail = detailRect.gameObject.AddComponent<Text>();
-        row.detail.font = UiFont;
+        row.detail = detailRect.gameObject.AddComponent<TextMeshProUGUI>();
+        row.detail.font = UIFonts.Body;
         row.detail.fontSize = 20;
-        row.detail.alignment = TextAnchor.MiddleLeft;
+        row.detail.alignment = TextAlignmentOptions.Left;
         row.detail.color = new Color(0.68f, 0.76f, 0.82f);
         row.detail.raycastTarget = false;
 
@@ -344,12 +425,12 @@ public class ShopPanel : MonoBehaviour
         RectTransform labelRect = MakeRect("Label", buttonObject.transform);
         Stretch(labelRect);
 
-        row.buttonLabel = labelRect.gameObject.AddComponent<Text>();
-        row.buttonLabel.font = UiFont;
+        row.buttonLabel = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
+        row.buttonLabel.font = UIFonts.Bold;
         row.buttonLabel.text = (buy ? "BELI " : "JUAL ") + price;
         row.buttonLabel.fontSize = 23;
-        row.buttonLabel.fontStyle = FontStyle.Bold;
-        row.buttonLabel.alignment = TextAnchor.MiddleCenter;
+        row.buttonLabel.fontStyle = FontStyles.Normal;
+        row.buttonLabel.alignment = TextAlignmentOptions.Center;
         row.buttonLabel.color = Color.white;
         row.buttonLabel.raycastTarget = false;
 
@@ -363,6 +444,8 @@ public class ShopPanel : MonoBehaviour
     // ------------------------------------------------------------------
     // Aksi
     // ------------------------------------------------------------------
+#endif
+
     void HandleRow(Row row)
     {
         if (row == null) return;
@@ -370,6 +453,12 @@ public class ShopPanel : MonoBehaviour
         if (inventory == null) inventory = InventorySystem.Instance;
         if (currency == null) currency = CurrencySystem.Instance;
         if (inventory == null || currency == null) return;
+
+        if (row.itemId == UpgradeId)
+        {
+            BuyUpgrade();
+            return;
+        }
 
         if (row.buy)
         {
@@ -379,14 +468,15 @@ public class ShopPanel : MonoBehaviour
                 return;
             }
 
-            if (!inventory.AddItem(row.itemId, 1))
+            int amount = row.itemId == GameItems.SpecialSpray ? SpecialPack : 1;
+            if (!inventory.AddItem(row.itemId, amount))
             {
                 currency.Add(row.price);
                 ShowMessage("Inventory penuh.", new Color(1f, 0.7f, 0.6f));
                 return;
             }
 
-            ShowMessage("Membeli 1 " + ItemName(row.itemId) + " (-" + row.price + " koin).",
+            ShowMessage("Membeli " + amount + " " + ItemName(row.itemId) + " (-" + row.price + " koin).",
                 new Color(0.72f, 1f, 0.76f));
         }
         else
@@ -444,6 +534,12 @@ public class ShopPanel : MonoBehaviour
         for (int i = 0; i < rows.Count; i++)
         {
             Row row = rows[i];
+            if (row.itemId == UpgradeId)
+            {
+                RefreshUpgradeRow(row);
+                continue;
+            }
+
             int owned = inventory != null ? inventory.CountItem(row.itemId) : 0;
 
             if (row.detail != null)
@@ -493,14 +589,5 @@ public class ShopPanel : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-    }
-
-    static Font UiFont
-    {
-        get
-        {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return font != null ? font : Resources.GetBuiltinResource<Font>("Arial.ttf");
-        }
     }
 }

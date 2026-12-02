@@ -54,7 +54,7 @@ public class NestBeacon : MonoBehaviour
         {
             Renderer renderer = found[i];
             if (renderer == null) continue;
-            if (renderer.GetComponent<TextMesh>() != null) continue;
+            if (renderer.GetComponent<TextMesh>() != null || renderer.GetComponent<TMPro.TMP_Text>() != null) continue;
 
             Material material = renderer.material;
             if (material == null) continue;

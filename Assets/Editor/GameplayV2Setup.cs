@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -361,8 +362,6 @@ public static class GameplayV2Setup
         if (weapon == null) weapon = cameraObject.AddComponent<SprayWeapon>();
         weapon.viewModel = viewRoot;
         weapon.muzzle = firePoint;
-        weapon.restPosition = new Vector3(0.28f, -0.34f, 0.55f);
-        weapon.restEuler = new Vector3(-12f, 72f, 4f);
         weapon.sprayEffect = EnsureSprayEffect(firePoint);
         Transform hudSafeArea = FindHUDSafeArea(weapon);
         weapon.crosshair = EnsureCrosshair(hudSafeArea);
@@ -647,10 +646,12 @@ public static class GameplayV2Setup
         {
             if (game.hudText != null)
             {
-                game.hudText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                game.hudText.font = UIFonts.Bold;
                 game.hudText.fontSize = 32;
-                game.hudText.alignment = TextAnchor.MiddleCenter;
-                game.hudText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                game.hudText.fontStyle = FontStyles.Normal;
+                game.hudText.alignment = TextAlignmentOptions.Center;
+                game.hudText.enableWordWrapping = false;
+                game.hudText.overflowMode = TextOverflowModes.Overflow;
                 EditorUtility.SetDirty(game.hudText);
             }
 
@@ -833,7 +834,7 @@ public static class GameplayV2Setup
     // ------------------------------------------------------------------
     static void SetupBuildScenes()
     {
-        const string menuPath = "Assets/Scenes/MainMenu.unity";
+        const string menuPath = "Assets/Scenes/MAIN MENU.unity";
         const string gamePath = "Assets/Scenes/BaseMechanic.unity";
 
         List<EditorBuildSettingsScene> result = new List<EditorBuildSettingsScene>();

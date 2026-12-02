@@ -27,7 +27,7 @@ public class DecomposerBox : MonoBehaviour
     public Color processingColor = new Color(0.75f, 0.48f, 0.12f);
     public Color readyColor = new Color(0.24f, 0.68f, 0.30f);
 
-    TextMesh label;
+    TMPro.TextMeshPro label;
     GameObject labelObject;
     MaterialPropertyBlock block;
 
@@ -54,7 +54,7 @@ public class DecomposerBox : MonoBehaviour
         {
             if (processing) return "Memproses " + Mathf.CeilToInt(RemainingTime) + "s";
             if (readyFertilizer > 0) return "Pupuk siap: " + readyFertilizer;
-            return "Hama " + storedPests + "/" + Mathf.Max(1, pestRequirement);
+            return "Bahan " + storedPests + "/" + Mathf.Max(1, pestRequirement);
         }
     }
 
@@ -68,6 +68,7 @@ public class DecomposerBox : MonoBehaviour
     void Update()
     {
         if (!processing) return;
+        if (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) return;
 
         processTimer += Time.deltaTime;
         if (processTimer >= processDuration)
@@ -81,10 +82,23 @@ public class DecomposerBox : MonoBehaviour
         RefreshVisuals();
     }
 
+    /// <summary>Dipanggil SaveLoader.</summary>
+    public void Restore(int stored, float timer, bool isProcessing, int ready)
+    {
+        storedPests = Mathf.Clamp(stored, 0, PestRequirement);
+        processTimer = Mathf.Max(0f, timer);
+        processing = isProcessing;
+        readyFertilizer = Mathf.Clamp(ready, 0, Mathf.Max(1, maxReadyFertilizer));
+        RefreshVisuals();
+    }
+
     void LateUpdate()
     {
         if (labelObject == null) return;
-        labelObject.transform.position = transform.position + Vector3.up * labelHeight;
+
+        // Kotak berdempetan: tinggi label diselang-seling per kotak supaya tidak bertumpuk.
+        labelObject.transform.position = transform.position +
+            Vector3.up * (labelHeight + transform.GetSiblingIndex() * 0.4f);
     }
 
     // ------------------------------------------------------------------
@@ -116,11 +130,11 @@ public class DecomposerBox : MonoBehaviour
             storedPests = 0;
             processing = true;
             processTimer = 0f;
-            message = "2 hama masuk. Memproses " + Mathf.RoundToInt(processDuration) + " detik.";
+            message = "2 bahan masuk. Memproses " + Mathf.RoundToInt(processDuration) + " detik.";
         }
         else
         {
-            message = "Hama masuk (" + storedPests + "/" + Mathf.Max(1, pestRequirement) + ").";
+            message = "Bahan masuk (" + storedPests + "/" + Mathf.Max(1, pestRequirement) + ").";
         }
 
         RefreshVisuals();
@@ -155,7 +169,12 @@ public class DecomposerBox : MonoBehaviour
     {
         if (label != null)
         {
-            label.text = StatusText;
+            // Teks dunia dibuat pendek (panel tetap memakai StatusText).
+            label.text = processing
+                ? Mathf.CeilToInt(RemainingTime) + "s"
+                : readyFertilizer > 0 ? "SIAP" : storedPests + "/" + PestRequirement;
+            // Kotak kosong tidak perlu label.
+            labelObject.SetActive(processing || readyFertilizer > 0 || storedPests > 0);
             label.color = processing
                 ? new Color(1f, 0.82f, 0.45f)
                 : readyFertilizer > 0
@@ -179,18 +198,11 @@ public class DecomposerBox : MonoBehaviour
 
     void CreateLabel()
     {
-        labelObject = new GameObject("DecomposerLabel");
-        labelObject.transform.SetParent(transform, true);
-        labelObject.transform.position = transform.position + Vector3.up * labelHeight;
-
-        label = labelObject.AddComponent<TextMesh>();
+        label = WorldTextView.Spawn("DecomposerLabel", transform,
+            transform.position + Vector3.up * labelHeight);
+        if (label == null) return;
+        labelObject = label.gameObject;
         label.text = "Kosong";
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = 64;
-        label.characterSize = 0.055f;
-        label.anchor = TextAnchor.MiddleCenter;
-        label.alignment = TextAlignment.Center;
-        label.fontStyle = FontStyle.Bold;
         label.color = new Color(0.92f, 0.86f, 0.74f);
 
         MeshRenderer renderer = labelObject.GetComponent<MeshRenderer>();
@@ -201,7 +213,6 @@ public class DecomposerBox : MonoBehaviour
             renderer.sortingOrder = 6;
         }
 
-        labelObject.AddComponent<HealthBarBillboard>();
     }
 
     void OnDestroy()

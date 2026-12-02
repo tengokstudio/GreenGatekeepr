@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,8 +20,9 @@ public class InventoryUI : MonoBehaviour
     public RectTransform panel;
     public Image dimImage;
     public RectTransform content;
-    public Text capacityText;
-    public Text tabLabel;
+    public TextMeshProUGUI capacityText;
+    public TextMeshProUGUI tabLabel;
+    [SerializeField] GameObject slotPrefab;
 
     [Header("Buttons")]
     public Button tabButton;
@@ -44,6 +46,8 @@ public class InventoryUI : MonoBehaviour
 
     float openProgress;
     float closedX;
+    Vector2 closedPosition;
+    Vector2 openPosition;
     int selectedIndex = -1;
     bool subscribed;
 
@@ -51,17 +55,18 @@ public class InventoryUI : MonoBehaviour
     {
         public Image background;
         public Image icon;
-        public Text iconLabel;
-        public Text itemName;
-        public Text count;
+        public TextMeshProUGUI iconLabel;
+        public TextMeshProUGUI itemName;
+        public TextMeshProUGUI count;
     }
 
     void Awake()
     {
         if (inventory == null) inventory = InventorySystem.Instance;
 
-        closedX = panel != null ? panel.sizeDelta.x : 760f;
-        if (panel != null) panel.anchoredPosition = new Vector2(closedX, 0f);
+        closedPosition = panel != null ? panel.anchoredPosition : Vector2.zero;
+        closedX = panel != null ? panel.rect.width : 760f;
+        openPosition = closedPosition - Vector2.right * closedX;
 
         if (dimImage != null)
         {
@@ -130,7 +135,7 @@ public class InventoryUI : MonoBehaviour
         float eased = openProgress * openProgress * (3f - 2f * openProgress);
 
         if (panel != null)
-            panel.anchoredPosition = new Vector2(Mathf.Lerp(closedX, 0f, eased), 0f);
+            panel.anchoredPosition = Vector2.Lerp(closedPosition, openPosition, eased);
 
         if (dimImage != null)
         {
@@ -223,6 +228,23 @@ public class InventoryUI : MonoBehaviour
 
     SlotView CreateSlot(int index)
     {
+        var prefab = slotPrefab != null ? slotPrefab : Resources.Load<GameObject>("UI/InventorySlot");
+        var root = Instantiate(prefab, content, false);
+        root.name = "Slot_" + index;
+        root.GetComponent<Button>().onClick.AddListener(() => SelectSlot(index));
+        return new SlotView
+        {
+            background = root.GetComponent<Image>(),
+            icon = root.transform.Find("Icon").GetComponent<Image>(),
+            iconLabel = root.transform.Find("Icon/IconLabel").GetComponent<TextMeshProUGUI>(),
+            itemName = root.transform.Find("Name").GetComponent<TextMeshProUGUI>(),
+            count = root.transform.Find("Count").GetComponent<TextMeshProUGUI>()
+        };
+    }
+
+#if UNITY_EDITOR
+    SlotView BuildSlotForEditor(int index)
+    {
         SlotView view = new SlotView();
 
         GameObject root = new GameObject("Slot_" + index, typeof(RectTransform), typeof(Image));
@@ -254,23 +276,23 @@ public class InventoryUI : MonoBehaviour
         view.icon = iconObject.GetComponent<Image>();
         view.icon.raycastTarget = false;
 
-        GameObject iconLabelObject = new GameObject("IconLabel", typeof(RectTransform), typeof(Text));
+        GameObject iconLabelObject = new GameObject("IconLabel", typeof(RectTransform), typeof(TextMeshProUGUI));
         iconLabelObject.transform.SetParent(iconObject.transform, false);
 
         RectTransform iconLabelRect = (RectTransform)iconLabelObject.transform;
         Stretch(iconLabelRect);
 
-        view.iconLabel = iconLabelObject.GetComponent<Text>();
-        view.iconLabel.font = UiFont;
+        view.iconLabel = iconLabelObject.GetComponent<TextMeshProUGUI>();
+        view.iconLabel.font = UIFonts.Bold;
         view.iconLabel.fontSize = 34;
-        view.iconLabel.fontStyle = FontStyle.Bold;
+        view.iconLabel.fontStyle = FontStyles.Normal;
         view.iconLabel.color = Color.white;
-        view.iconLabel.alignment = TextAnchor.MiddleCenter;
+        view.iconLabel.alignment = TextAlignmentOptions.Center;
         view.iconLabel.raycastTarget = false;
         view.iconLabel.text = "";
 
         // Nama item.
-        GameObject nameObject = new GameObject("Name", typeof(RectTransform), typeof(Text));
+        GameObject nameObject = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI));
         nameObject.transform.SetParent(root.transform, false);
 
         RectTransform nameRect = (RectTransform)nameObject.transform;
@@ -280,18 +302,18 @@ public class InventoryUI : MonoBehaviour
         nameRect.sizeDelta = new Vector2(-8f, 24f);
         nameRect.anchoredPosition = new Vector2(0f, 6f);
 
-        view.itemName = nameObject.GetComponent<Text>();
-        view.itemName.font = UiFont;
+        view.itemName = nameObject.GetComponent<TextMeshProUGUI>();
+        view.itemName.font = UIFonts.Body;
         view.itemName.fontSize = 16;
         view.itemName.color = new Color(0.92f, 0.94f, 0.96f);
-        view.itemName.alignment = TextAnchor.MiddleCenter;
-        view.itemName.horizontalOverflow = HorizontalWrapMode.Wrap;
-        view.itemName.verticalOverflow = VerticalWrapMode.Truncate;
+        view.itemName.alignment = TextAlignmentOptions.Center;
+        view.itemName.enableWordWrapping = true;
+        view.itemName.overflowMode = TextOverflowModes.Truncate;
         view.itemName.raycastTarget = false;
         view.itemName.text = "";
 
         // Jumlah stack.
-        GameObject countObject = new GameObject("Count", typeof(RectTransform), typeof(Text));
+        GameObject countObject = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI));
         countObject.transform.SetParent(root.transform, false);
 
         RectTransform countRect = (RectTransform)countObject.transform;
@@ -301,17 +323,19 @@ public class InventoryUI : MonoBehaviour
         countRect.sizeDelta = new Vector2(72f, 26f);
         countRect.anchoredPosition = new Vector2(-6f, -6f);
 
-        view.count = countObject.GetComponent<Text>();
-        view.count.font = UiFont;
+        view.count = countObject.GetComponent<TextMeshProUGUI>();
+        view.count.font = UIFonts.Bold;
         view.count.fontSize = 18;
-        view.count.fontStyle = FontStyle.Bold;
+        view.count.fontStyle = FontStyles.Normal;
         view.count.color = new Color(1f, 0.86f, 0.35f);
-        view.count.alignment = TextAnchor.MiddleRight;
+        view.count.alignment = TextAlignmentOptions.Right;
         view.count.raycastTarget = false;
         view.count.text = "";
 
         return view;
     }
+
+#endif
 
     void Refresh()
     {
@@ -357,15 +381,6 @@ public class InventoryUI : MonoBehaviour
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
-    static Font UiFont
-    {
-        get
-        {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return font != null ? font : Resources.GetBuiltinResource<Font>("Arial.ttf");
-        }
-    }
-
     static void Stretch(RectTransform rect)
     {
         rect.anchorMin = Vector2.zero;

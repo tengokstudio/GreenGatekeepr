@@ -43,6 +43,9 @@ public class MobileBullet : MonoBehaviour
         if (direction.sqrMagnitude > 0.0001f)
             transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
 
+        // Peluru hanya pembawa damage; yang terlihat adalah air dari WaterSpray.
+        foreach (Renderer part in GetComponentsInChildren<Renderer>()) part.enabled = false;
+
         ignoreRoot = shooter;
         speed = bulletSpeed;
         lifetime = bulletLifetime;
@@ -88,6 +91,7 @@ public class MobileBullet : MonoBehaviour
         if (damageable != null && !(damageable is TreeDurability))
             damageable.ApplyDamage(damage, hit.point);
 
+        SprayWeapon.SplashAt(hit.point, hit.normal);
         onHit?.Invoke(hit);
         Destroy(gameObject);
     }
