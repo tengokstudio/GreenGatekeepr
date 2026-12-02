@@ -361,8 +361,6 @@ public static class GameplayV2Setup
         if (weapon == null) weapon = cameraObject.AddComponent<SprayWeapon>();
         weapon.viewModel = viewRoot;
         weapon.muzzle = firePoint;
-        weapon.restPosition = new Vector3(0.28f, -0.34f, 0.55f);
-        weapon.restEuler = new Vector3(-12f, 72f, 4f);
         weapon.sprayEffect = EnsureSprayEffect(firePoint);
         Transform hudSafeArea = FindHUDSafeArea(weapon);
         weapon.crosshair = EnsureCrosshair(hudSafeArea);

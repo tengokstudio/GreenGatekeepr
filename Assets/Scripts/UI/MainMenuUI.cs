@@ -6,18 +6,19 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 /// <summary>
-/// [UI] Main menu sederhana: Mulai Baru, Lanjutkan (jika ada save), Keluar.
+/// [UI] Main menu: Mulai Baru, Lanjutkan (jika ada save), Level, Pengaturan, Keluar.
 /// Scene ini dibuat oleh Tools > Gameplay > Create Main Menu Scene.
 /// </summary>
 [DisallowMultipleComponent]
 public class MainMenuUI : MonoBehaviour
 {
-    [Header("Judul dan keterangan")]
+    [Header("Title & Description")]
     [SerializeField] Sprite titleLogo;
-    [Tooltip("Isi untuk memakai judul tulisan sebagai pengganti logo.")]
+    [Tooltip("Fill in to display text title instead of logo.")]
     [SerializeField, TextArea(1, 2)] string titleOverride;
-    [SerializeField, TextArea(2, 4)] string description = "Tanam 100 pohon dalam 5 hari.\nBersihkan polusi, lawan hama.";
-    [SerializeField] string emptySaveText = "Belum ada progres tersimpan.";
+    [Tooltip("100 is replaced with the active level's tree target.")]
+    [SerializeField, TextArea(2, 4)] string description = "Plant 100 trees in 5 days.\nClear the smog, fight the pests.";
+    [SerializeField] string emptySaveText = "No saved progress yet.";
 
     [System.Serializable]
     class ButtonStyle
@@ -27,17 +28,19 @@ public class MainMenuUI : MonoBehaviour
         public ButtonStyle(string text) { label = text; }
     }
 
-    [Header("Tombol")]
-    [SerializeField] ButtonStyle mulaiBaru = new ButtonStyle("MULAI BARU");
-    [SerializeField] ButtonStyle lanjutkan = new ButtonStyle("LANJUTKAN");
-    [SerializeField] ButtonStyle keluar = new ButtonStyle("KELUAR");
+    [Header("Buttons")]
+    [SerializeField] ButtonStyle mulaiBaru = new ButtonStyle("PLAY");
+    [SerializeField] ButtonStyle lanjutkan = new ButtonStyle("CONTINUE");
+    [Tooltip("Empty artwork inherits Continue button artwork.")]
+    [SerializeField] ButtonStyle pengaturan = new ButtonStyle("SETTINGS");
+    [SerializeField] ButtonStyle keluar = new ButtonStyle("QUIT");
     [SerializeField] Sprite panelShade;
 
-    [Header("Suara tombol")]
+    [Header("Button Audio")]
     [SerializeField] AudioClip tapSound;
     [SerializeField, Range(0f, 1f)] float tapVolume = 0.5f;
 
-    [Header("Suasana hutan")]
+    [Header("Forest Ambience")]
     [SerializeField] AudioClip forestMusic;
     [SerializeField, Range(0f, 1f)] float musicVolume = 0.6f;
     [SerializeField] AudioClip forestAmbience;
@@ -53,6 +56,8 @@ public class MainMenuUI : MonoBehaviour
 
     static readonly Color Cream = new Color32(255, 242, 211, 255);
     static readonly Color Ink = new Color32(24, 49, 31, 255);
+    const float ButtonHeight = 56f;
+
     void Awake()
     {
         Time.timeScale = 1f;
@@ -132,7 +137,7 @@ public class MainMenuUI : MonoBehaviour
         RectTransform panel = RuntimeUI.CreateRect("Menu", safe);
         Vector2 leftCenter = new Vector2(0f, 0.5f);
         RuntimeUI.SetRect(panel, leftCenter, leftCenter, leftCenter,
-            new Vector2(405f, 510f), new Vector2(34f, 0f));
+            new Vector2(405f, 560f), new Vector2(34f, 0f));
 
         if (titleLogo != null && string.IsNullOrWhiteSpace(titleOverride))
         {
@@ -148,13 +153,22 @@ public class MainMenuUI : MonoBehaviour
             title.fontStyle = FontStyle.Bold;
         }
 
-        Label(panel, "Description", description, 21, Cream, 147, 63);
-        AddButton(panel, mulaiBaru, 235, true, true, StartNewGame);
+        Label(panel, "Description", Goal(), 21, Cream, 147, 63);
+
         bool hasSave = SaveSystem.HasSave;
-        AddButton(panel, lanjutkan, 315, false, hasSave, ContinueGame);
-        AddButton(panel, keluar, 395, false, true, QuitGame);
+        AddButton(panel, mulaiBaru, 220, true, true, StartNewGame);
+        AddButton(panel, lanjutkan, 286, false, hasSave, ContinueGame);
+        AddButton(panel, pengaturan, 352, false, true, OpenSettings);
+        AddButton(panel, keluar, 418, false, true, QuitGame);
         Label(panel, "Save Info", hasSave ? SaveSystem.DescribeSave() : emptySaveText,
-            16, new Color32(225, 210, 169, 255), 468, 40);
+            16, new Color32(225, 210, 169, 255), 490, 40);
+    }
+
+    string Goal() => description.Replace("100", GameLevel.Active.targetTrees.ToString());
+
+    void OpenSettings()
+    {
+        SettingsPanelUI.Open(transform);
     }
 
     static void Place(RectTransform rect, float down, float width, float height)
@@ -175,20 +189,21 @@ public class MainMenuUI : MonoBehaviour
         return text;
     }
 
-    void AddButton(Transform parent, ButtonStyle style, float down, bool primary,
+    Button AddButton(Transform parent, ButtonStyle style, float down, bool primary,
         bool enabled, UnityEngine.Events.UnityAction action)
     {
-        Color fill = style.artwork != null ? Color.white :
+        Sprite artwork = style.artwork != null || primary ? style.artwork : lanjutkan.artwork;
+        Color fill = artwork != null ? Color.white :
             (primary ? new Color32(200, 225, 125, 255) : new Color32(43, 70, 49, 255));
-        Button button = RuntimeUI.CreateButton(parent, action.Method.Name, style.label, 27,
+        Button button = RuntimeUI.CreateButton(parent, action.Method.Name, style.label, 24,
             fill, enabled ? (primary ? Ink : Cream) : new Color32(155, 166, 151, 255));
-        Place((RectTransform)button.transform, down, 350, 62);
+        Place((RectTransform)button.transform, down, 350, ButtonHeight);
         Image hitTarget = button.image;
         hitTarget.color = Color.clear;
         Image face = RuntimeUI.CreateImage(button.transform, "Artwork", fill);
         RuntimeUI.Stretch(face.rectTransform);
         face.transform.SetAsFirstSibling();
-        face.sprite = style.artwork;
+        face.sprite = artwork;
         button.targetGraphic = face;
         var press = button.gameObject.AddComponent<MenuButtonPress>();
         press.artwork = face.rectTransform;
@@ -200,7 +215,7 @@ public class MainMenuUI : MonoBehaviour
         RuntimeUI.Stretch(label.rectTransform, 6f);
         label.resizeTextForBestFit = true;
         label.resizeTextMinSize = 12;
-        label.resizeTextMaxSize = 27;
+        label.resizeTextMaxSize = 24;
         button.interactable = enabled;
         button.onClick.AddListener(() =>
         {
@@ -210,7 +225,9 @@ public class MainMenuUI : MonoBehaviour
             if (tapSound != null) buttonAudio.PlayOneShot(tapSound, tapVolume);
             StartCoroutine(CompletePress(action));
         });
+        return button;
     }
+
     IEnumerator CompletePress(UnityEngine.Events.UnityAction action)
     {
         yield return new WaitForSecondsRealtime(0.12f);

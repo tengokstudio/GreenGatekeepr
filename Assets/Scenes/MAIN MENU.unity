@@ -1424,18 +1424,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
   titleLogo: {fileID: 21300000, guid: 5e7da51c3a082bc42a9eade53527aae2, type: 3}
   titleOverride: 
-  description: 'Tanam 100 pohon dalam 5 hari.
+  description: 'Plant 100 trees in 5 days.
 
-    Bersihkan polusi, lawan hama.'
-  emptySaveText: Belum ada progres tersimpan.
+    Clear the smog, fight the pests.'
+  emptySaveText: No saved progress yet.
   mulaiBaru:
-    label: MULAI BARU
+    label: PLAY
     artwork: {fileID: 21300000, guid: 6e9401b83dae4021b4548e862b8d663d, type: 3}
   lanjutkan:
-    label: LANJUTKAN
+    label: CONTINUE
     artwork: {fileID: 21300000, guid: b260440a3dd24e1b914f465eea55458f, type: 3}
   keluar:
-    label: KELUAR
+    label: QUIT
     artwork: {fileID: 21300000, guid: b260440a3dd24e1b914f465eea55458f, type: 3}
   panelShade: {fileID: 21300000, guid: 95529118faba41fb9ecc0dc66c26ec69, type: 3}
   tapSound: {fileID: 8300000, guid: 3311ce83029946f1a1dd327abe20fdc3, type: 3}

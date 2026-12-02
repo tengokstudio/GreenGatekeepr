@@ -42,13 +42,13 @@ public class PestWarningUI : MonoBehaviour
         title = RuntimeUI.CreateText(root, "Title", "", 23,
             new Color(1f, 0.86f, 0.58f), TextAnchor.MiddleCenter);
         RuntimeUI.SetRect(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 1f),
-            new Vector2(0.5f, 1f), new Vector2(-40f, 40f), new Vector2(0f, -2f));
+            new Vector2(0.5f, 0.5f), new Vector2(-40f, 0f), Vector2.zero);
         title.fontStyle = FontStyle.Bold;
 
         detail = RuntimeUI.CreateText(root, "Detail", "", 20,
             new Color(1f, 0.95f, 0.84f), TextAnchor.MiddleCenter);
-        RuntimeUI.SetRect(detail.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0.55f),
-            new Vector2(0.5f, 0f), new Vector2(-40f, 34f), new Vector2(0f, 2f));
+        RuntimeUI.SetRect(detail.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0.5f),
+            new Vector2(0.5f, 0.5f), new Vector2(-40f, 0f), Vector2.zero);
 
         canvas.gameObject.SetActive(false);
     }

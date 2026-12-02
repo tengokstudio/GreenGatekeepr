@@ -44,7 +44,15 @@ public class PestEnemy : MonoBehaviour, IDamageable
     public UnityEvent onDeath;
 
     static Material markerMaterial;
+    static readonly int AttackingId = Animator.StringToHash("Attacking");
 
+    Animator animator;
+    float animationRate = 1f;
+    int lootAmount = 1;
+    bool armored;
+
+    /// <summary>Bagian damage yang tembus kulit berlapis tanpa Pestisida Khusus.</summary>
+    const float ArmorLeak = 0.2f;
     PestDefenseGame game;
     TreeDurability target;
     Collider ownCollider;
@@ -72,8 +80,32 @@ public class PestEnemy : MonoBehaviour, IDamageable
     {
         currentHealth = maxHealth;
         ownCollider = GetComponent<Collider>();
+        animator = GetComponentInChildren<Animator>();
         if (game == null) game = PestDefenseGame.Instance;
         switcher = FindFirstObjectByType<CameraSwitcher>();
+    }
+
+    /// <summary>Dipanggil PestSpawner tepat setelah Instantiate.</summary>
+    public void ApplyVariant(PestVariant variant)
+    {
+        // Animasi jalan ikut kecepatan relatif terhadap hama biasa (nilai prefab).
+        if (moveSpeed > 0f) animationRate = variant.speed / moveSpeed;
+
+        maxHealth = variant.health;
+        currentHealth = variant.health;
+        moveSpeed = variant.speed;
+        damagePerBite = variant.damage;
+        lootAmount = Mathf.Max(1, variant.loot);
+        armored = variant.armored;
+        transform.localScale *= variant.scale;
+
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+        foreach (Renderer part in GetComponentsInChildren<Renderer>())
+        {
+            part.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", variant.tint);
+            part.SetPropertyBlock(block);
+        }
     }
 
     public void Initialize(PestDefenseGame owner)
@@ -120,7 +152,9 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (despawning) return;
 
         // [Isometric] Edit mode mem-pause seluruh AI hama.
-        if (game != null && game.EditMode) return;
+        bool paused = game != null && game.EditMode;
+        if (animator != null) animator.speed = paused ? 0f : animationRate;
+        if (paused) return;
 
         // [FPS] Hama hidup punya batas umur.
         aliveTime += Time.deltaTime;
@@ -138,12 +172,17 @@ public class PestEnemy : MonoBehaviour, IDamageable
             return;
         }
 
-        if (target == null || !target.IsAlive) PickTarget();
+        if (target == null || !target.IsAlive || target.IsImmune) PickTarget();
+        if (animator != null)
+            animator.SetBool(AttackingId, target != null && InAttackRange());
         if (target == null) return;
 
         MoveToTree();
         TryAttack();
     }
+
+    bool InAttackRange() =>
+        Vector3.Distance(transform.position, target.transform.position) <= attackRange + 0.35f;
 
     void PickTarget()
     {
@@ -179,8 +218,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
     {
         if (target == null || !target.IsAlive) return;
 
-        float distanceToTree = Vector3.Distance(transform.position, target.transform.position);
-        if (distanceToTree > attackRange + 0.35f) return;
+        if (!InAttackRange()) return;
         if (Time.time < nextAttackTime) return;
 
         nextAttackTime = Time.time + Mathf.Max(0.1f, attackInterval);
@@ -198,7 +236,8 @@ public class PestEnemy : MonoBehaviour, IDamageable
             }
         }
 
-        StartCoroutine(BiteRoutine());
+        // Squash hanya untuk model tanpa animasi gigit.
+        if (animator == null) StartCoroutine(BiteRoutine());
     }
 
     IEnumerator BiteRoutine()
@@ -213,6 +252,16 @@ public class PestEnemy : MonoBehaviour, IDamageable
     {
         if (dead || despawning || amount <= 0f) return;
 
+        // Tiap tembakan kena hama berlapis memakai 1 Pestisida Khusus kalau ada.
+        if (armored && (InventorySystem.Instance == null ||
+                        !InventorySystem.Instance.RemoveItem(GameItems.SpecialSpray, 1)))
+        {
+            amount *= ArmorLeak;
+            if (TreeEditController.Instance != null)
+                TreeEditController.Instance.ShowHint(
+                    "Hama berlapis! Beli Pestisida Khusus di toko.", 2f);
+        }
+
         currentHealth -= amount;
         if (currentHealth > 0f) return;
 
@@ -226,6 +275,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         corpseStartScale = transform.localScale;
         corpseStartRotation = transform.rotation;
 
+        if (animator != null) animator.speed = 0f;
         if (game != null) game.OnPestKilled(this);
         onDeath?.Invoke();
 
@@ -295,7 +345,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (player == null) return false;
         if (HorizontalDistance(player.position, transform.position) > pickupRange) return false;
         if (InventorySystem.Instance == null) return false;
-        if (!InventorySystem.Instance.AddItem(lootItemId, 1)) return false;
+        if (!InventorySystem.Instance.AddItem(lootItemId, lootAmount)) return false;
 
         pickedUp = true;
         if (marker != null) marker.SetActive(false);

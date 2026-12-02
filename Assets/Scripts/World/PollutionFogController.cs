@@ -73,18 +73,24 @@ public class PollutionFogController : MonoBehaviour
         int count = 0;
         var trees = game.AllTrees;
         for (int i = 0; i < trees.Count; i++)
-            if (trees[i] != null && trees[i].plantedByPlayer && trees[i].IsAlive) count++;
+            if (trees[i] != null && trees[i].plantedByPlayer && trees[i].IsAlive &&
+                !trees[i].rotten) count++;
 
         return count;
     }
 
+    /// <summary>1 = siang cerah, mendekati 0 = gelap. Diatur WeatherSystem.</summary>
+    [HideInInspector] public float daylight = 1f;
+
     void Apply(float t)
     {
+        float light = Mathf.Lerp(0.3f, 1f, daylight);
+
         RenderSettings.fogDensity = Mathf.Lerp(pollutedDensity, clearDensity, t);
-        RenderSettings.fogColor = Color.Lerp(pollutedColor, clearColor, t);
-        RenderSettings.ambientIntensity = Mathf.Lerp(pollutedAmbient, clearAmbient, t);
+        RenderSettings.fogColor = Color.Lerp(pollutedColor, clearColor, t) * light;
+        RenderSettings.ambientIntensity = Mathf.Lerp(pollutedAmbient, clearAmbient, t) * light;
 
         if (sunLight != null)
-            sunLight.intensity = Mathf.Lerp(pollutedSunIntensity, clearSunIntensity, t);
+            sunLight.intensity = Mathf.Lerp(pollutedSunIntensity, clearSunIntensity, t) * light;
     }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// [General] Menukar mesh pohon sesuai tahap tumbuh memakai 3 model ukuran
 /// (kecil / sedang / besar) dari <see cref="ModelLibrary"/>.
-/// Tahap 0 = model 1, tahap 1 = model 2, tahap 2 &amp; 3 = model 3.
+/// Satu model per tahap TreeGrowth: Tunas, Peninggian, Penebalan.
 /// Komponen ini hanya dipasang kalau prefab model tersedia; kalau tidak,
 /// TreeFactory memakai pohon prosedural lama.
 /// </summary>
@@ -51,7 +51,7 @@ public class TreeModelStages : MonoBehaviour
         return stages;
     }
 
-    /// <summary>Tahap TreeGrowth (0..3) dipetakan ke 3 ukuran model.</summary>
+    /// <summary>Tahap TreeGrowth (0..2) dipetakan ke 3 ukuran model.</summary>
     public void SetStage(int stageIndex)
     {
         if (!IsReady) return;

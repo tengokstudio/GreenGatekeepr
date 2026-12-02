@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// [Isometric] Aturan jarak penempatan.
 /// Semua item yang bisa di-place (bibit &amp; Lampu Matahari) harus berjarak
-/// minimal 1 sel (default 2 m) dari bangunan: toko, komposer, dan kolam.
+/// minimal 1 sel (default 2 m) dari bangunan: toko, komposer, kolam, dan sarang hama.
 /// Radius bangunan dihitung dari bounds renderer supaya jaraknya terasa
 /// dari tepi bangunan, bukan dari titik pusatnya saja.
 /// </summary>
@@ -36,6 +36,7 @@ public static class PlacementRules
         AddBuildings(Object.FindObjectsByType<ShopStation>(FindObjectsSortMode.None), "toko");
         AddBuildings(Object.FindObjectsByType<DecomposerStation>(FindObjectsSortMode.None), "komposer");
         AddBuildings(Object.FindObjectsByType<PondRefillStation>(FindObjectsSortMode.None), "kolam");
+        AddBuildings(Object.FindObjectsByType<PestSpawner>(FindObjectsSortMode.None), "sarang");
 
         cached = true;
     }
@@ -56,7 +57,8 @@ public static class PlacementRules
 
     static float FootprintRadius(GameObject root)
     {
-        Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+        // Renderer nonaktif (glow NestBeacon) bounds-nya tidak valid dan bisa melebarkan radius.
+        Renderer[] renderers = root.GetComponentsInChildren<Renderer>();
         if (renderers == null || renderers.Length == 0) return 0f;
 
         Bounds bounds = renderers[0].bounds;

@@ -290,7 +290,8 @@ public class GridOverlay : MonoBehaviour
         triangles.Add(index + 3);
     }
 
-    Material CreateMaterial(Color color)
+    /// <summary>Material unlit transparan untuk grid.</summary>
+    public static Material CreateMaterial(Color color)
     {
         Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
         if (shader == null) shader = Shader.Find("Sprites/Default");
