@@ -15,6 +15,17 @@ public class MenuForestBreeze : MonoBehaviour
     // The mist samples world XZ with a (-0.09, 0.04) time offset.
     static readonly Vector3 Wind = new Vector3(0.09f, 0f, -0.04f).normalized;
 
+    public Vector3 WindAt(Vector3 worldPosition)
+    {
+        return isActiveAndEnabled ? Wind * Strength(Vector3.Dot(worldPosition, Wind) * -0.43f) : Vector3.zero;
+    }
+
+    float Strength(float phase)
+    {
+        return crownSway * (0.30f + 0.50f * Mathf.Sin(clock * 1.35f + phase)
+            + 0.20f * Mathf.Sin(clock * 2.2f + phase * 1.7f));
+    }
+
     class Crown
     {
         public MeshFilter filter;
@@ -97,9 +108,7 @@ public class MenuForestBreeze : MonoBehaviour
             nextSway = clock + 1f / 30f;
             foreach (var c in crowns)
             {
-                float wave = 0.30f + 0.50f * Mathf.Sin(clock * 1.35f + c.phase)
-                    + 0.20f * Mathf.Sin(clock * 2.2f + c.phase * 1.7f);
-                Vector3 offset = c.localWind * (wave * crownSway);
+                Vector3 offset = c.localWind * Strength(c.phase);
                 for (int i = 0; i < c.rest.Length; i++)
                     c.posed[i] = c.rest[i] + offset * c.weights[i];
                 c.mesh.SetVertices(c.posed, 0, c.posed.Length, MeshUpdateFlags.DontRecalculateBounds);

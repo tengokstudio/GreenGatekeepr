@@ -8,6 +8,7 @@ public class MenuCharacterIdle : MonoBehaviour
     [SerializeField, Range(0f, 6f)] float headTurn = 3f;
 
     Transform chest, head;
+    public Transform Head => head;
     Vector3 chestRest;
     float height, elapsed, nextBlink = 2.8f;
     bool blinking;
