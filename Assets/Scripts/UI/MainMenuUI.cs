@@ -36,8 +36,20 @@ public class MainMenuUI : MonoBehaviour
     [Header("Suara tombol")]
     [SerializeField] AudioClip tapSound;
     [SerializeField, Range(0f, 1f)] float tapVolume = 0.5f;
-    AudioSource buttonAudio;
+
+    [Header("Suasana hutan")]
+    [SerializeField] AudioClip forestMusic;
+    [SerializeField, Range(0f, 1f)] float musicVolume = 0.6f;
+    [SerializeField] AudioClip forestAmbience;
+    [SerializeField, Range(0f, 1f)] float ambienceVolume = 0.46f;
+    [SerializeField] AudioClip fogSound;
+    [SerializeField, Range(0f, 1f)] float fogVolume = 0.58f;
+
+    AudioSource buttonAudio, musicAudio, ambienceAudio;
+    float backgroundGain;
+    float uncoveredGain = 1f;
     bool actionPending;
+    bool quitting;
 
     static readonly Color Cream = new Color32(255, 242, 211, 255);
     static readonly Color Ink = new Color32(24, 49, 31, 255);
@@ -55,6 +67,49 @@ public class MainMenuUI : MonoBehaviour
         EnsureEventSystem();
         EnsureCamera();
         Build();
+    }
+
+    void Start()
+    {
+        musicAudio = PlayLoop(forestMusic);
+        ambienceAudio = PlayLoop(forestAmbience);
+    }
+
+    AudioSource PlayLoop(AudioClip clip)
+    {
+        if (clip == null) return null;
+
+        var source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.loop = true;
+        source.clip = clip;
+        source.volume = 0f;
+        source.Play();
+        return source;
+    }
+
+    void Update()
+    {
+        float target = quitting ? 0f : 1f;
+        if (backgroundGain == target) return;
+
+        backgroundGain = Mathf.MoveTowards(backgroundGain, target,
+            Time.unscaledDeltaTime * (quitting ? 4f : 1.6f));
+        ApplyBackgroundGain();
+    }
+
+    void ApplyBackgroundGain()
+    {
+        float gain = backgroundGain * uncoveredGain;
+        if (musicAudio != null) musicAudio.volume = musicVolume * gain;
+        if (ambienceAudio != null) ambienceAudio.volume = ambienceVolume * gain;
+    }
+
+    void SetFogAmount(float amount)
+    {
+        uncoveredGain = 1f - amount;
+        ApplyBackgroundGain();
     }
 
     void Build()
@@ -149,7 +204,7 @@ public class MainMenuUI : MonoBehaviour
         button.interactable = enabled;
         button.onClick.AddListener(() =>
         {
-            if (actionPending || MenuFogTransition.IsRunning || !button.IsInteractable()) return;
+            if (actionPending || quitting || MenuFogTransition.IsRunning || !button.IsInteractable()) return;
             actionPending = true;
             press.Confirm();
             if (tapSound != null) buttonAudio.PlayOneShot(tapSound, tapVolume);
@@ -166,7 +221,7 @@ public class MainMenuUI : MonoBehaviour
     void StartNewGame()
     {
         Time.timeScale = 1f;
-        MenuFogTransition.EnterGame(false);
+        MenuFogTransition.EnterGame(false, fogSound, fogVolume, SetFogAmount);
     }
 
     void ContinueGame()
@@ -174,11 +229,18 @@ public class MainMenuUI : MonoBehaviour
         if (!SaveSystem.HasSave) return;
 
         Time.timeScale = 1f;
-        MenuFogTransition.EnterGame(true);
+        MenuFogTransition.EnterGame(true, fogSound, fogVolume, SetFogAmount);
     }
 
     void QuitGame()
     {
+        quitting = true;
+        StartCoroutine(QuitAfterFade());
+    }
+
+    IEnumerator QuitAfterFade()
+    {
+        yield return new WaitUntil(() => backgroundGain == 0f);
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else

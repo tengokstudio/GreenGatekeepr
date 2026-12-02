@@ -1424,6 +1424,14 @@ MonoBehaviour:
     label: KELUAR
     artwork: {fileID: 21300000, guid: b260440a3dd24e1b914f465eea55458f, type: 3}
   panelShade: {fileID: 21300000, guid: 95529118faba41fb9ecc0dc66c26ec69, type: 3}
+  forestMusic: {fileID: 8300000, guid: 1ae2990414df4a3a8890afbdd2eec9a8, type: 3}
+  musicVolume: 0.6
+  forestAmbience: {fileID: 8300000, guid: 22dd24d81325451bb66126cb98f45290, type: 3}
+  ambienceVolume: 0.46
+  tapSound: {fileID: 8300000, guid: 3311ce83029946f1a1dd327abe20fdc3, type: 3}
+  tapVolume: 0.5
+  fogSound: {fileID: 8300000, guid: 4a11e856671b4f86b01f157df1f437b9, type: 3}
+  fogVolume: 0.58
 --- !u!4 &1401018448
 Transform:
   m_ObjectHideFlags: 0
