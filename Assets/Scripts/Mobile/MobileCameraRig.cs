@@ -170,6 +170,7 @@ public class MobileCameraRig : MonoBehaviour
     SkinnedMeshRenderer shadowSkin;
     Mesh fullMesh;
     Mesh headlessMesh;
+    Renderer[] headAttachments;
 
     bool IsIsometric => switcher == null || switcher.CurrentMode == CameraSwitcher.Mode.Isometric;
 
@@ -419,6 +420,7 @@ public class MobileCameraRig : MonoBehaviour
         shadowSkin.localBounds = skin.localBounds;
         shadowSkin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
         shadowSkin.enabled = false;
+        headAttachments = head.GetComponentsInChildren<Renderer>(true);
     }
 
     void ShowHead(bool visible)
@@ -430,6 +432,13 @@ public class MobileCameraRig : MonoBehaviour
             ? UnityEngine.Rendering.ShadowCastingMode.On
             : UnityEngine.Rendering.ShadowCastingMode.Off;
         shadowSkin.enabled = !visible;
+
+        var attachmentMode = visible
+            ? UnityEngine.Rendering.ShadowCastingMode.On
+            : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+        if (headAttachments != null)
+            foreach (Renderer r in headAttachments)
+                if (r != null) r.shadowCastingMode = attachmentMode;
     }
 
     // ------------------------------------------------------------------

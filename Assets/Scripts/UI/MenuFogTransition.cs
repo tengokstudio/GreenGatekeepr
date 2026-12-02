@@ -12,7 +12,8 @@ public class MenuFogTransition : MonoBehaviour
     float density, drift;
     public static bool IsRunning => active != null;
 
-    public static void EnterGame(bool resume)
+    public static void EnterGame(bool resume, AudioClip fogSound, float fogVolume,
+        System.Action<float> setMenuFogAmount)
     {
         if (IsRunning || (resume && !SaveSystem.HasSave)) return;
         if (!Application.CanStreamedLevelBeLoaded(SaveSystem.SceneName))
@@ -24,10 +25,17 @@ public class MenuFogTransition : MonoBehaviour
         Canvas canvas = RuntimeUI.CreateCanvas(null, "Transisi Kabut", 32767);
         DontDestroyOnLoad(canvas.gameObject);
         active = canvas.gameObject.AddComponent<MenuFogTransition>();
-        active.StartCoroutine(active.Cross(resume));
+        if (fogSound != null)
+        {
+            var source = canvas.gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.PlayOneShot(fogSound, fogVolume);
+        }
+        active.StartCoroutine(active.Cross(resume, setMenuFogAmount));
     }
 
-    IEnumerator Cross(bool resume)
+    IEnumerator Cross(bool resume, System.Action<float> setMenuFogAmount)
     {
         cover = RuntimeUI.CreateImage(transform, "Fog Cover", Color.clear);
         RuntimeUI.Stretch(cover.rectTransform);
@@ -39,7 +47,7 @@ public class MenuFogTransition : MonoBehaviour
         SetDensity(0f);
 
         // Cover the menu before loading work can stall the rendering thread.
-        yield return Fade(0f, 1f, 0.85f);
+        yield return Fade(0f, 1f, 0.85f, setMenuFogAmount);
         yield return null;
         AsyncOperation load = SceneManager.LoadSceneAsync(SaveSystem.SceneName);
         if (load != null)
@@ -52,18 +60,21 @@ public class MenuFogTransition : MonoBehaviour
             yield return load;
             yield return null;
         }
-        yield return Fade(1f, 0f, 0.95f);
+        yield return Fade(1f, 0f, 0.95f, load == null ? setMenuFogAmount : null);
         Destroy(gameObject);
     }
 
-    IEnumerator Fade(float from, float to, float duration)
+    IEnumerator Fade(float from, float to, float duration, System.Action<float> setMenuFogAmount)
     {
         for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
         {
-            SetDensity(Mathf.SmoothStep(from, to, t / duration));
+            float amount = Mathf.SmoothStep(from, to, t / duration);
+            SetDensity(amount);
+            setMenuFogAmount?.Invoke(amount);
             yield return null;
         }
         SetDensity(to);
+        setMenuFogAmount?.Invoke(to);
     }
 
     RawImage CreateMist(string name)
