@@ -19,7 +19,7 @@ public static class GameSettings
 
     public static bool English
     {
-        get => PlayerPrefs.GetInt("GG.English", 0) == 1;
+        get => PlayerPrefs.GetInt("GG.English", 1) == 1;
         set => Save("GG.English", value ? 1 : 0);
     }
 

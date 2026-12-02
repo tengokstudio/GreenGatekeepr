@@ -12,13 +12,13 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class MainMenuUI : MonoBehaviour
 {
-    [Header("Judul dan keterangan")]
+    [Header("Title & Description")]
     [SerializeField] Sprite titleLogo;
-    [Tooltip("Isi untuk memakai judul tulisan sebagai pengganti logo.")]
+    [Tooltip("Fill in to display text title instead of logo.")]
     [SerializeField, TextArea(1, 2)] string titleOverride;
-    [Tooltip("Angka 100 diganti target pohon level terpilih.")]
-    [SerializeField, TextArea(2, 4)] string description = "Tanam 100 pohon dalam 5 hari.\nBersihkan polusi, lawan hama.";
-    [SerializeField] string emptySaveText = "Belum ada progres tersimpan.";
+    [Tooltip("100 is replaced with the active level's tree target.")]
+    [SerializeField, TextArea(2, 4)] string description = "Plant 100 trees in 5 days.\nClear the smog, fight the pests.";
+    [SerializeField] string emptySaveText = "No saved progress yet.";
 
     [System.Serializable]
     class ButtonStyle
@@ -28,21 +28,19 @@ public class MainMenuUI : MonoBehaviour
         public ButtonStyle(string text) { label = text; }
     }
 
-    [Header("Tombol")]
-    [SerializeField] ButtonStyle mulaiBaru = new ButtonStyle("MULAI BARU");
-    [SerializeField] ButtonStyle lanjutkan = new ButtonStyle("LANJUTKAN");
-    [Tooltip("Label diisi otomatis. Artwork kosong = ikut tombol Lanjutkan.")]
-    [SerializeField] ButtonStyle pilihLevel = new ButtonStyle("LEVEL");
-    [Tooltip("Artwork kosong = ikut tombol Lanjutkan.")]
-    [SerializeField] ButtonStyle pengaturan = new ButtonStyle("PENGATURAN");
-    [SerializeField] ButtonStyle keluar = new ButtonStyle("KELUAR");
+    [Header("Buttons")]
+    [SerializeField] ButtonStyle mulaiBaru = new ButtonStyle("PLAY");
+    [SerializeField] ButtonStyle lanjutkan = new ButtonStyle("CONTINUE");
+    [Tooltip("Empty artwork inherits Continue button artwork.")]
+    [SerializeField] ButtonStyle pengaturan = new ButtonStyle("SETTINGS");
+    [SerializeField] ButtonStyle keluar = new ButtonStyle("QUIT");
     [SerializeField] Sprite panelShade;
 
-    [Header("Suara tombol")]
+    [Header("Button Audio")]
     [SerializeField] AudioClip tapSound;
     [SerializeField, Range(0f, 1f)] float tapVolume = 0.5f;
 
-    [Header("Suasana hutan")]
+    [Header("Forest Ambience")]
     [SerializeField] AudioClip forestMusic;
     [SerializeField, Range(0f, 1f)] float musicVolume = 0.6f;
     [SerializeField] AudioClip forestAmbience;
@@ -58,10 +56,7 @@ public class MainMenuUI : MonoBehaviour
 
     static readonly Color Cream = new Color32(255, 242, 211, 255);
     static readonly Color Ink = new Color32(24, 49, 31, 255);
-    const float ButtonHeight = 52f;
-
-    Text descriptionText;
-    Text levelText;
+    const float ButtonHeight = 56f;
 
     void Awake()
     {
@@ -158,33 +153,18 @@ public class MainMenuUI : MonoBehaviour
             title.fontStyle = FontStyle.Bold;
         }
 
-        descriptionText = Label(panel, "Description", Goal(), 21, Cream, 147, 63);
+        Label(panel, "Description", Goal(), 21, Cream, 147, 63);
 
         bool hasSave = SaveSystem.HasSave;
         AddButton(panel, mulaiBaru, 220, true, true, StartNewGame);
-        AddButton(panel, lanjutkan, 278, false, hasSave, ContinueGame);
-
-        Button level = AddButton(panel, pilihLevel, 336, false, true, CycleLevel);
-        levelText = level.GetComponentInChildren<Text>();
-        levelText.text = LevelLabel();
-
-        AddButton(panel, pengaturan, 394, false, true, OpenSettings);
-        AddButton(panel, keluar, 452, false, true, QuitGame);
+        AddButton(panel, lanjutkan, 286, false, hasSave, ContinueGame);
+        AddButton(panel, pengaturan, 352, false, true, OpenSettings);
+        AddButton(panel, keluar, 418, false, true, QuitGame);
         Label(panel, "Save Info", hasSave ? SaveSystem.DescribeSave() : emptySaveText,
-            16, new Color32(225, 210, 169, 255), 515, 40);
+            16, new Color32(225, 210, 169, 255), 490, 40);
     }
 
     string Goal() => description.Replace("100", GameLevel.Active.targetTrees.ToString());
-
-    static string LevelLabel() => "LEVEL " + (GameLevel.Current + 1) + ": " +
-        GameLevel.Active.name.ToUpperInvariant();
-
-    void CycleLevel()
-    {
-        GameLevel.Current = (GameLevel.Current + 1) % GameLevel.All.Length;
-        levelText.text = LevelLabel();
-        descriptionText.text = Goal();
-    }
 
     void OpenSettings()
     {

@@ -21,7 +21,7 @@ public class Localization : MonoBehaviour
         "Bersihkan polusi, lawan hama.", "Clear the smog, fight the pests.",
         "Belum ada progres tersimpan.", "No saved progress yet.",
         "pohon dalam 5 hari. Bersihkan polusi, lawan hama.", "trees in 5 days. Clear the smog, fight the pests.",
-        "MULAI BARU", "NEW GAME", "LANJUTKAN", "CONTINUE", "KELUAR", "QUIT", "PENGATURAN", "SETTINGS",
+        "MULAI BARU", "PLAY", "LANJUTKAN", "CONTINUE", "KELUAR", "QUIT", "PENGATURAN", "SETTINGS",
         "TUTUP", "CLOSE", "Bahasa", "Language", "Sensitivitas kamera", "Camera sensitivity",
         "Skin semprotan", "Sprayer skin", "Rendah", "Low", "Tinggi", "High", "Asli", "Default",
         "Hijau", "Green", "Emas", "Gold", "Biru", "Blue",
@@ -38,7 +38,12 @@ public class Localization : MonoBehaviour
         "Pohon hidup", "Trees alive", "Total ditanam", "Total planted",
         "Hama dibasmi", "Pests killed", "Pohon dimakan hama", "Trees eaten by pests",
 
-        // HUD
+        // HUD & 3D Signs
+        "TOKO KEBUN", "GARDEN SHOP", "AIR", "WATER", "POHON", "TREES",
+        "Penyiram: ada", "Watering Can: ready",
+        "Efek pupuk: +30% cepat, +25% HP", "Fertilizer bonus: +30% speed, +25% HP",
+        "Pilih bibit di inventory, lalu tap tengah sel grid untuk menanam.", "Pick a seed in your inventory, then tap a grid cell to plant.",
+        "Tiap kotak butuh 2 hama, memproses 10 detik, lalu menghasilkan 1 pupuk.", "Each box needs 2 pests, takes 10 seconds, and makes 1 fertilizer.",
         "HARI", "DAY", "TANAM", "PLANTED", "HAMA MENYERANG", "PESTS ATTACKING",
         "PERINGATAN HAMA", "PEST WARNING", "HAMA", "PESTS", "KILL", "KILLS",
         "EDIT MODE (waktu berhenti)", "EDIT MODE (time stopped)", "TARGET TERCAPAI", "TARGET REACHED",
