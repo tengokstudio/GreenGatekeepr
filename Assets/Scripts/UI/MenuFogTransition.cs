@@ -6,9 +6,9 @@ using UnityEngine.UI;
 public class MenuFogTransition : MonoBehaviour
 {
     static MenuFogTransition active;
-    Image cover;
-    RawImage farMist, nearMist;
-    Texture2D fogTexture;
+    [SerializeField] Image cover;
+    [SerializeField] RawImage farMist, nearMist;
+    [SerializeField] Texture2D fogTexture;
     float density, drift;
     public static bool IsRunning => active != null;
 
@@ -22,12 +22,13 @@ public class MenuFogTransition : MonoBehaviour
             return;
         }
 
-        Canvas canvas = RuntimeUI.CreateCanvas(null, "Transisi Kabut", 32767);
-        DontDestroyOnLoad(canvas.gameObject);
-        active = canvas.gameObject.AddComponent<MenuFogTransition>();
+        var prefab = Resources.Load<MenuFogTransition>("UI/MenuFogTransition");
+        if (prefab == null) { Debug.LogError("Missing MenuFogTransition prefab."); return; }
+        active = Instantiate(prefab);
+        DontDestroyOnLoad(active.gameObject);
         if (fogSound != null)
         {
-            var source = canvas.gameObject.AddComponent<AudioSource>();
+            var source = active.GetComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
             source.PlayOneShot(fogSound, fogVolume);
@@ -37,13 +38,6 @@ public class MenuFogTransition : MonoBehaviour
 
     IEnumerator Cross(bool resume, System.Action<float> setMenuFogAmount)
     {
-        cover = RuntimeUI.CreateImage(transform, "Fog Cover", Color.clear);
-        RuntimeUI.Stretch(cover.rectTransform);
-        cover.raycastTarget = true;
-
-        fogTexture = Resources.Load<Texture2D>("MenuForestFog");
-        farMist = CreateMist("Far Mist");
-        nearMist = CreateMist("Near Mist");
         SetDensity(0f);
 
         // Cover the menu before loading work can stall the rendering thread.
@@ -75,17 +69,6 @@ public class MenuFogTransition : MonoBehaviour
         }
         SetDensity(to);
         setMenuFogAmount?.Invoke(to);
-    }
-
-    RawImage CreateMist(string name)
-    {
-        var rect = RuntimeUI.CreateRect(name, transform);
-        var image = rect.gameObject.AddComponent<RawImage>();
-        image.texture = fogTexture;
-        image.enabled = fogTexture != null;
-        image.raycastTarget = false;
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-        return image;
     }
 
     void SetDensity(float amount)

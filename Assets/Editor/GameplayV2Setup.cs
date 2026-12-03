@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -645,10 +646,12 @@ public static class GameplayV2Setup
         {
             if (game.hudText != null)
             {
-                game.hudText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                game.hudText.font = UIFonts.Bold;
                 game.hudText.fontSize = 32;
-                game.hudText.alignment = TextAnchor.MiddleCenter;
-                game.hudText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                game.hudText.fontStyle = FontStyles.Normal;
+                game.hudText.alignment = TextAlignmentOptions.Center;
+                game.hudText.enableWordWrapping = false;
+                game.hudText.overflowMode = TextOverflowModes.Overflow;
                 EditorUtility.SetDirty(game.hudText);
             }
 

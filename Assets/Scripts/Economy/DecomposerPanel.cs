@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,14 +19,15 @@ public class DecomposerPanel : MonoBehaviour
     public GameObject blocker;
 
     [Header("Text")]
-    public Text titleText;
-    public Text hintText;
-    public Text pestCountText;
-    public Text fertilizerCountText;
-    public Text messageText;
+    public TextMeshProUGUI titleText;
+    public TextMeshProUGUI hintText;
+    public TextMeshProUGUI pestCountText;
+    public TextMeshProUGUI fertilizerCountText;
+    public TextMeshProUGUI messageText;
 
     [Header("Cards")]
     public RectTransform boxRow;
+    [SerializeField] GameObject cardPrefab;
 
     [Header("Buttons")]
     public Button closeButton;
@@ -42,12 +44,12 @@ public class DecomposerPanel : MonoBehaviour
     {
         public DecomposerBox box;
         public Image background;
-        public Text badge;
-        public Text status;
+        public TextMeshProUGUI badge;
+        public TextMeshProUGUI status;
         public Image[] slots;
         public Image fill;
         public Button button;
-        public Text buttonLabel;
+        public TextMeshProUGUI buttonLabel;
     }
 
     readonly List<Card> cards = new List<Card>();
@@ -171,6 +173,31 @@ public class DecomposerPanel : MonoBehaviour
 
     Card CreateCard(int index, DecomposerBox box)
     {
+        var prefab = cardPrefab != null ? cardPrefab : Resources.Load<GameObject>("UI/DecomposerCard");
+        var go = Instantiate(prefab, boxRow, false);
+        go.name = "BoxCard_" + index;
+        go.transform.Find("Title").GetComponent<TextMeshProUGUI>().text = "KOTAK " + (index + 1);
+        var slotsRoot = go.transform.Find("Slots");
+        // Requirement is data-driven; duplicate the authored slot rather than constructing UI.
+        while (slotsRoot.childCount < Mathf.Max(1, box.pestRequirement))
+            Instantiate(slotsRoot.GetChild(0).gameObject, slotsRoot, false);
+        var slots = slotsRoot.GetComponentsInChildren<Image>(true);
+        for (int i = 0; i < slots.Length; i++) slots[i].gameObject.SetActive(i < Mathf.Max(1, box.pestRequirement));
+        var card = new Card { box = box,
+            background = go.GetComponent<Image>(),
+            badge = go.transform.Find("Badge").GetComponent<TextMeshProUGUI>(),
+            status = go.transform.Find("Status").GetComponent<TextMeshProUGUI>(),
+            slots = System.Array.FindAll(slots, s => s.gameObject.activeSelf),
+            fill = go.transform.Find("Progress/Fill").GetComponent<Image>(),
+            button = go.transform.Find("Action").GetComponent<Button>(),
+            buttonLabel = go.transform.Find("Action/Label").GetComponent<TextMeshProUGUI>() };
+        card.button.onClick.AddListener(() => HandleCardClick(box));
+        return card;
+    }
+
+#if UNITY_EDITOR
+    Card BuildCardForEditor(int index, DecomposerBox box)
+    {
         Card card = new Card { box = box };
 
         GameObject cardObject = new GameObject("BoxCard_" + index,
@@ -198,12 +225,12 @@ public class DecomposerPanel : MonoBehaviour
         titleRect.offsetMin = new Vector2(16f, -58f);
         titleRect.offsetMax = new Vector2(-16f, -14f);
 
-        Text title = titleRect.gameObject.AddComponent<Text>();
-        title.font = UiFont;
+        TextMeshProUGUI title = titleRect.gameObject.AddComponent<TextMeshProUGUI>();
+        title.font = UIFonts.Bold;
         title.text = "KOTAK " + (index + 1);
         title.fontSize = 26;
-        title.fontStyle = FontStyle.Bold;
-        title.alignment = TextAnchor.MiddleCenter;
+        title.fontStyle = FontStyles.Normal;
+        title.alignment = TextAlignmentOptions.Center;
         title.color = new Color(0.70f, 0.96f, 0.76f);
         title.raycastTarget = false;
 
@@ -215,12 +242,12 @@ public class DecomposerPanel : MonoBehaviour
         badgeRect.sizeDelta = new Vector2(200f, 34f);
         badgeRect.anchoredPosition = new Vector2(0f, -62f);
 
-        card.badge = badgeRect.gameObject.AddComponent<Text>();
-        card.badge.font = UiFont;
+        card.badge = badgeRect.gameObject.AddComponent<TextMeshProUGUI>();
+        card.badge.font = UIFonts.Bold;
         card.badge.text = "KOSONG";
         card.badge.fontSize = 20;
-        card.badge.fontStyle = FontStyle.Bold;
-        card.badge.alignment = TextAnchor.MiddleCenter;
+        card.badge.fontStyle = FontStyles.Normal;
+        card.badge.alignment = TextAlignmentOptions.Center;
         card.badge.color = new Color(0.66f, 0.74f, 0.8f);
         card.badge.raycastTarget = false;
 
@@ -261,12 +288,12 @@ public class DecomposerPanel : MonoBehaviour
         statusRect.offsetMin = new Vector2(16f, -230f);
         statusRect.offsetMax = new Vector2(-16f, -166f);
 
-        card.status = statusRect.gameObject.AddComponent<Text>();
-        card.status.font = UiFont;
+        card.status = statusRect.gameObject.AddComponent<TextMeshProUGUI>();
+        card.status.font = UIFonts.Bold;
         card.status.text = "Hama 0/2";
         card.status.fontSize = 24;
-        card.status.fontStyle = FontStyle.Bold;
-        card.status.alignment = TextAnchor.MiddleCenter;
+        card.status.fontStyle = FontStyles.Normal;
+        card.status.alignment = TextAlignmentOptions.Center;
         card.status.color = new Color(0.94f, 0.9f, 0.8f);
         card.status.raycastTarget = false;
 
@@ -317,12 +344,12 @@ public class DecomposerPanel : MonoBehaviour
         RectTransform labelRect = MakeRect("Label", buttonObject.transform);
         Stretch(labelRect);
 
-        card.buttonLabel = labelRect.gameObject.AddComponent<Text>();
-        card.buttonLabel.font = UiFont;
+        card.buttonLabel = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
+        card.buttonLabel.font = UIFonts.Bold;
         card.buttonLabel.text = "MASUKKAN BAHAN";
         card.buttonLabel.fontSize = 21;
-        card.buttonLabel.fontStyle = FontStyle.Bold;
-        card.buttonLabel.alignment = TextAnchor.MiddleCenter;
+        card.buttonLabel.fontStyle = FontStyles.Normal;
+        card.buttonLabel.alignment = TextAlignmentOptions.Center;
         card.buttonLabel.color = Color.white;
         card.buttonLabel.raycastTarget = false;
 
@@ -335,6 +362,8 @@ public class DecomposerPanel : MonoBehaviour
     // ------------------------------------------------------------------
     // Aksi
     // ------------------------------------------------------------------
+#endif
+
     void HandleCardClick(DecomposerBox box)
     {
         if (box == null) return;
@@ -528,14 +557,5 @@ public class DecomposerPanel : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-    }
-
-    static Font UiFont
-    {
-        get
-        {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return font != null ? font : Resources.GetBuiltinResource<Font>("Arial.ttf");
-        }
     }
 }

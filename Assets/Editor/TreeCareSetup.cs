@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -314,17 +315,18 @@ public static class TreeCareSetup
         Image panelImage = panel.gameObject.AddComponent<Image>();
         panelImage.color = new Color(0.055f, 0.07f, 0.085f, 0.98f);
 
-        Text title = CreateText("Title", panel, "TOKO", 40, TextAnchor.MiddleLeft);
+        TextMeshProUGUI title = CreateText("Title", panel, "TOKO", 40, TextAnchor.MiddleLeft);
         RectTransform titleRect = title.rectTransform;
         titleRect.anchorMin = new Vector2(0f, 1f);
         titleRect.anchorMax = new Vector2(0f, 1f);
         titleRect.pivot = new Vector2(0f, 1f);
         titleRect.sizeDelta = new Vector2(420f, 64f);
         titleRect.anchoredPosition = new Vector2(28f, -16f);
-        title.fontStyle = FontStyle.Bold;
+        title.font = UIFonts.Headline;
+        title.fontStyle = FontStyles.Normal;
         title.color = new Color(0.62f, 0.94f, 0.7f);
 
-        Text coins = CreateText("Coins", panel, "0 koin", 28, TextAnchor.MiddleRight);
+        TextMeshProUGUI coins = CreateText("Coins", panel, "0 koin", 28, TextAnchor.MiddleRight);
         RectTransform coinsRect = coins.rectTransform;
         coinsRect.anchorMin = new Vector2(1f, 1f);
         coinsRect.anchorMax = new Vector2(1f, 1f);
@@ -332,10 +334,11 @@ public static class TreeCareSetup
         coinsRect.sizeDelta = new Vector2(320f, 64f);
         coinsRect.anchoredPosition = new Vector2(-100f, -16f);
         coins.color = new Color(1f, 0.86f, 0.4f);
-        coins.fontStyle = FontStyle.Bold;
+        coins.font = UIFonts.Bold;
+        coins.fontStyle = FontStyles.Normal;
 
         Button closeButton = CreateButton(panel, "CloseButton", "X",
-            new Color(0.72f, 0.22f, 0.22f, 0.95f), out Text closeLabel);
+            new Color(0.72f, 0.22f, 0.22f, 0.95f), out TextMeshProUGUI closeLabel);
         RectTransform closeRect = (RectTransform)closeButton.transform;
         closeRect.anchorMin = new Vector2(1f, 1f);
         closeRect.anchorMax = new Vector2(1f, 1f);
@@ -352,7 +355,7 @@ public static class TreeCareSetup
         tabRow.offsetMax = new Vector2(-28f, -92f);
 
         Button buyTab = CreateButton(tabRow, "BuyTab", "BELI BIBIT",
-            new Color(0.20f, 0.55f, 0.32f, 1f), out Text buyTabLabel);
+            new Color(0.20f, 0.55f, 0.32f, 1f), out TextMeshProUGUI buyTabLabel);
         RectTransform buyTabRect = (RectTransform)buyTab.transform;
         buyTabRect.anchorMin = new Vector2(0f, 0f);
         buyTabRect.anchorMax = new Vector2(0.5f, 1f);
@@ -361,7 +364,7 @@ public static class TreeCareSetup
         buyTabLabel.fontSize = 26;
 
         Button sellTab = CreateButton(tabRow, "SellTab", "JUAL HASIL",
-            new Color(0.14f, 0.17f, 0.20f, 1f), out Text sellTabLabel);
+            new Color(0.14f, 0.17f, 0.20f, 1f), out TextMeshProUGUI sellTabLabel);
         RectTransform sellTabRect = (RectTransform)sellTab.transform;
         sellTabRect.anchorMin = new Vector2(0.5f, 0f);
         sellTabRect.anchorMax = new Vector2(1f, 1f);
@@ -369,7 +372,7 @@ public static class TreeCareSetup
         sellTabRect.offsetMax = new Vector2(0f, 0f);
         sellTabLabel.fontSize = 26;
 
-        Text hint = CreateText("Hint", panel, "", 21, TextAnchor.MiddleLeft);
+        TextMeshProUGUI hint = CreateText("Hint", panel, "", 21, TextAnchor.MiddleLeft);
         RectTransform hintRect = hint.rectTransform;
         hintRect.anchorMin = new Vector2(0f, 1f);
         hintRect.anchorMax = new Vector2(1f, 1f);
@@ -388,7 +391,7 @@ public static class TreeCareSetup
         RectTransform buyPage = CreateListPage("BuyPage", pageArea, out RectTransform buyContent);
         RectTransform sellPage = CreateListPage("SellPage", pageArea, out RectTransform sellContent);
 
-        Text message = CreateText("Message", panel, "", 22, TextAnchor.MiddleCenter);
+        TextMeshProUGUI message = CreateText("Message", panel, "", 22, TextAnchor.MiddleCenter);
         RectTransform messageRect = message.rectTransform;
         messageRect.anchorMin = new Vector2(0f, 0f);
         messageRect.anchorMax = new Vector2(1f, 0f);
@@ -493,17 +496,18 @@ public static class TreeCareSetup
         Image panelImage = panel.gameObject.AddComponent<Image>();
         panelImage.color = new Color(0.055f, 0.07f, 0.085f, 0.98f);
 
-        Text title = CreateText("Title", panel, "DEKOMPOSER HAMA", 36, TextAnchor.MiddleLeft);
+        TextMeshProUGUI title = CreateText("Title", panel, "DEKOMPOSER HAMA", 36, TextAnchor.MiddleLeft);
         RectTransform titleRect = title.rectTransform;
         titleRect.anchorMin = new Vector2(0f, 1f);
         titleRect.anchorMax = new Vector2(0f, 1f);
         titleRect.pivot = new Vector2(0f, 1f);
         titleRect.sizeDelta = new Vector2(520f, 58f);
         titleRect.anchoredPosition = new Vector2(28f, -14f);
-        title.fontStyle = FontStyle.Bold;
+        title.font = UIFonts.Headline;
+        title.fontStyle = FontStyles.Normal;
         title.color = new Color(0.62f, 0.94f, 0.7f);
 
-        Text pestCount = CreateText("PestCount", panel, "0 hama", 24, TextAnchor.MiddleLeft);
+        TextMeshProUGUI pestCount = CreateText("PestCount", panel, "0 hama", 24, TextAnchor.MiddleLeft);
         RectTransform pestRect = pestCount.rectTransform;
         pestRect.anchorMin = new Vector2(0f, 1f);
         pestRect.anchorMax = new Vector2(0f, 1f);
@@ -511,9 +515,10 @@ public static class TreeCareSetup
         pestRect.sizeDelta = new Vector2(260f, 38f);
         pestRect.anchoredPosition = new Vector2(30f, -74f);
         pestCount.color = new Color(0.86f, 0.72f, 1f);
-        pestCount.fontStyle = FontStyle.Bold;
+        pestCount.font = UIFonts.Bold;
+        pestCount.fontStyle = FontStyles.Normal;
 
-        Text fertilizerCount = CreateText("FertilizerCount", panel, "0 pupuk", 24, TextAnchor.MiddleLeft);
+        TextMeshProUGUI fertilizerCount = CreateText("FertilizerCount", panel, "0 pupuk", 24, TextAnchor.MiddleLeft);
         RectTransform fertRect = fertilizerCount.rectTransform;
         fertRect.anchorMin = new Vector2(0f, 1f);
         fertRect.anchorMax = new Vector2(0f, 1f);
@@ -521,9 +526,10 @@ public static class TreeCareSetup
         fertRect.sizeDelta = new Vector2(260f, 38f);
         fertRect.anchoredPosition = new Vector2(300f, -74f);
         fertilizerCount.color = new Color(0.72f, 1f, 0.76f);
-        fertilizerCount.fontStyle = FontStyle.Bold;
+        fertilizerCount.font = UIFonts.Bold;
+        fertilizerCount.fontStyle = FontStyles.Normal;
 
-        Text hint = CreateText("Hint", panel,
+        TextMeshProUGUI hint = CreateText("Hint", panel,
             "Tiap kotak butuh 2 hama, memproses 10 detik, lalu menghasilkan 1 pupuk.",
             21, TextAnchor.MiddleLeft);
         RectTransform hintRect = hint.rectTransform;
@@ -535,7 +541,7 @@ public static class TreeCareSetup
         hint.color = new Color(0.72f, 0.8f, 0.86f);
 
         Button closeButton = CreateButton(panel, "CloseButton", "X",
-            new Color(0.72f, 0.22f, 0.22f, 0.95f), out Text closeLabel);
+            new Color(0.72f, 0.22f, 0.22f, 0.95f), out TextMeshProUGUI closeLabel);
         RectTransform closeRect = (RectTransform)closeButton.transform;
         closeRect.anchorMin = new Vector2(1f, 1f);
         closeRect.anchorMax = new Vector2(1f, 1f);
@@ -557,7 +563,7 @@ public static class TreeCareSetup
         rowLayout.childForceExpandWidth = false;
         rowLayout.childForceExpandHeight = false;
 
-        Text message = CreateText("Message", panel, "", 22, TextAnchor.MiddleCenter);
+        TextMeshProUGUI message = CreateText("Message", panel, "", 22, TextAnchor.MiddleCenter);
         RectTransform messageRect = message.rectTransform;
         messageRect.anchorMin = new Vector2(0f, 0f);
         messageRect.anchorMax = new Vector2(1f, 0f);
@@ -604,17 +610,18 @@ public static class TreeCareSetup
         Image panelImage = panel.gameObject.AddComponent<Image>();
         panelImage.color = new Color(0.055f, 0.08f, 0.065f, 0.98f);
 
-        Text title = CreateText("Title", panel, "Pohon", 34, TextAnchor.MiddleLeft);
+        TextMeshProUGUI title = CreateText("Title", panel, "Pohon", 34, TextAnchor.MiddleLeft);
         RectTransform titleRect = title.rectTransform;
         titleRect.anchorMin = new Vector2(0f, 1f);
         titleRect.anchorMax = new Vector2(0f, 1f);
         titleRect.pivot = new Vector2(0f, 1f);
         titleRect.sizeDelta = new Vector2(600f, 54f);
         titleRect.anchoredPosition = new Vector2(28f, -14f);
-        title.fontStyle = FontStyle.Bold;
+        title.font = UIFonts.Headline;
+        title.fontStyle = FontStyles.Normal;
         title.color = new Color(0.72f, 1f, 0.78f);
 
-        Text stage = CreateText("Stage", panel, "Bibit", 24, TextAnchor.MiddleLeft);
+        TextMeshProUGUI stage = CreateText("Stage", panel, "Bibit", 24, TextAnchor.MiddleLeft);
         RectTransform stageRect = stage.rectTransform;
         stageRect.anchorMin = new Vector2(0f, 1f);
         stageRect.anchorMax = new Vector2(1f, 1f);
@@ -623,7 +630,7 @@ public static class TreeCareSetup
         stageRect.offsetMax = new Vector2(-90f, -66f);
         stage.color = new Color(0.86f, 0.92f, 1f);
 
-        Text tools = CreateText("Tools", panel,
+        TextMeshProUGUI tools = CreateText("Tools", panel,
             "Penyiram: ada   |   Pupuk: 0   |   Efek pupuk: +30% cepat, +25% HP",
             20, TextAnchor.MiddleLeft);
         RectTransform toolsRect = tools.rectTransform;
@@ -635,7 +642,7 @@ public static class TreeCareSetup
         tools.color = new Color(0.78f, 0.82f, 0.86f);
 
         Button closeButton = CreateButton(panel, "CloseButton", "X",
-            new Color(0.72f, 0.22f, 0.22f, 0.95f), out Text closeLabel);
+            new Color(0.72f, 0.22f, 0.22f, 0.95f), out TextMeshProUGUI closeLabel);
         RectTransform closeRect = (RectTransform)closeButton.transform;
         closeRect.anchorMin = new Vector2(1f, 1f);
         closeRect.anchorMax = new Vector2(1f, 1f);
@@ -659,14 +666,14 @@ public static class TreeCareSetup
         rowLayout.childForceExpandHeight = true;
 
         Button waterButton = CreateButton(buttonRow, "WaterButton", "SIRAM",
-            new Color(0.18f, 0.38f, 0.62f, 0.98f), out Text waterLabel);
+            new Color(0.18f, 0.38f, 0.62f, 0.98f), out TextMeshProUGUI waterLabel);
         Button fertilizerButton = CreateButton(buttonRow, "FertilizerButton", "PUPUK",
-            new Color(0.24f, 0.52f, 0.28f, 0.98f), out Text fertilizerLabel);
+            new Color(0.24f, 0.52f, 0.28f, 0.98f), out TextMeshProUGUI fertilizerLabel);
 
         waterLabel.fontSize = 26;
         fertilizerLabel.fontSize = 26;
 
-        Text message = CreateText("Message", panel, "", 20, TextAnchor.MiddleCenter);
+        TextMeshProUGUI message = CreateText("Message", panel, "", 20, TextAnchor.MiddleCenter);
         RectTransform messageRect = message.rectTransform;
         messageRect.anchorMin = new Vector2(0f, 0f);
         messageRect.anchorMax = new Vector2(1f, 0f);
@@ -914,7 +921,7 @@ public static class TreeCareSetup
     }
 
     static Button CreateButton(Transform parent, string name, string label, Color color,
-        out Text labelText)
+        out TextMeshProUGUI labelText)
     {
         GameObject buttonObject = new GameObject(name,
             typeof(RectTransform), typeof(Image), typeof(Button));
@@ -935,19 +942,19 @@ public static class TreeCareSetup
         colors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.55f);
         button.colors = colors;
 
-        GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
         labelObject.layer = LayerMask.NameToLayer("UI");
         labelObject.transform.SetParent(buttonObject.transform, false);
 
         RectTransform labelRect = (RectTransform)labelObject.transform;
         Stretch(labelRect);
 
-        labelText = labelObject.GetComponent<Text>();
-        labelText.font = UiFont;
+        labelText = labelObject.GetComponent<TextMeshProUGUI>();
+        labelText.font = UIFonts.Bold;
         labelText.text = label;
         labelText.fontSize = 22;
-        labelText.fontStyle = FontStyle.Bold;
-        labelText.alignment = TextAnchor.MiddleCenter;
+        labelText.fontStyle = FontStyles.Normal;
+        labelText.alignment = TextAlignmentOptions.Center;
         labelText.color = Color.white;
         labelText.raycastTarget = false;
 
@@ -963,7 +970,7 @@ public static class TreeCareSetup
 
         TextMesh text = textObject.AddComponent<TextMesh>();
         text.text = content;
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.font = UIFonts.WorldBold;
         text.fontSize = fontSize;
         text.characterSize = characterSize;
         text.anchor = TextAnchor.MiddleCenter;
@@ -1064,22 +1071,23 @@ public static class TreeCareSetup
         return rect;
     }
 
-    static Text CreateText(string name, Transform parent, string content, int fontSize,
+    static TextMeshProUGUI CreateText(string name, Transform parent, string content, int fontSize,
         TextAnchor anchor)
     {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
         go.layer = LayerMask.NameToLayer("UI");
 
         RectTransform rect = (RectTransform)go.transform;
         rect.SetParent(parent, false);
 
-        Text text = go.GetComponent<Text>();
-        text.font = UiFont;
+        TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
+        text.font = UIFonts.Body;
         text.text = content;
         text.fontSize = fontSize;
-        text.alignment = anchor;
+        text.alignment = RuntimeUI.ToAlignment(anchor);
         text.color = Color.white;
         text.raycastTarget = false;
+        text.enableWordWrapping = false;
         return text;
     }
 
@@ -1090,14 +1098,5 @@ public static class TreeCareSetup
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
         rect.pivot = new Vector2(0.5f, 0.5f);
-    }
-
-    static Font UiFont
-    {
-        get
-        {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return font != null ? font : Resources.GetBuiltinResource<Font>("Arial.ttf");
-        }
     }
 }

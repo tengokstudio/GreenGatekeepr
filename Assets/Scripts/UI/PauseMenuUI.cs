@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,16 +9,24 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class PauseMenuUI : MonoBehaviour
 {
-    GameObject overlay;
+    [SerializeField] GameObject overlay;
 
     public bool IsOpen => overlay != null && overlay.activeSelf;
 
     void Awake()
     {
-        Build();
+        // Other canvases may share this host. Bind only the authored PauseCanvas.
+        var pauseCanvas = transform.Find("PauseCanvas");
+        if (pauseCanvas == null) { Debug.LogError("PauseCanvas belum dihubungkan.", this); return; }
+        pauseCanvas.Find("PauseButton").GetComponent<Button>().onClick.AddListener(Open);
+        overlay.transform.Find("Resume").GetComponent<Button>().onClick.AddListener(Close);
+        overlay.transform.Find("SaveAndMenu").GetComponent<Button>().onClick.AddListener(SaveAndMenu);
+        overlay.transform.Find("PauseSettings").GetComponent<Button>().onClick.AddListener(() => SettingsPanelUI.Open(transform));
+        overlay.SetActive(false);
     }
 
-    void Build()
+#if UNITY_EDITOR
+    void BuildForEditor()
     {
         // Harus di atas semua canvas HUD scene (sampai 128), di bawah panel akhir (210).
         Canvas canvas = RuntimeUI.CreateCanvas(transform, "PauseCanvas", 200);
@@ -35,8 +44,10 @@ public class PauseMenuUI : MonoBehaviour
         dim.raycastTarget = true;
         overlay = dim.gameObject;
 
-        Text title = RuntimeUI.CreateText(dim.transform, "Title", "JEDA", 60,
+        TextMeshProUGUI title = RuntimeUI.CreateText(dim.transform, "Title", "JEDA", 60,
             new Color(0.78f, 1f, 0.82f), TextAnchor.MiddleCenter);
+        title.font = UIFonts.Headline;
+        title.fontStyle = FontStyles.Normal;
         Center(title.rectTransform, new Vector2(600f, 90f), 170f);
 
         Button resume = RuntimeUI.CreateButton(dim.transform, "Resume", "LANJUTKAN", 30,
@@ -56,6 +67,8 @@ public class PauseMenuUI : MonoBehaviour
 
         overlay.SetActive(false);
     }
+
+#endif
 
     public void Open()
     {
@@ -79,9 +92,11 @@ public class PauseMenuUI : MonoBehaviour
         if (GameFlowManager.Instance != null) GameFlowManager.Instance.SaveAndExitToMenu();
     }
 
+#if UNITY_EDITOR
     static void Center(RectTransform rect, Vector2 size, float y)
     {
         Vector2 middle = new Vector2(0.5f, 0.5f);
         RuntimeUI.SetRect(rect, middle, middle, middle, size, new Vector2(0f, y));
     }
+#endif
 }

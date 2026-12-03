@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -33,9 +34,9 @@ public class TreeEditController : MonoBehaviour
 
     [Header("UI")]
     public Button editButton;
-    public Text buttonLabel;
+    public TextMeshProUGUI buttonLabel;
     public GameObject hintRoot;
-    public Text hintText;
+    public TextMeshProUGUI hintText;
 
     [Header("Placement")]
     [Tooltip("Ukuran area tanam (mengikuti grid 48x48).")]

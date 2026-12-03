@@ -52,7 +52,8 @@ public class GameFlowManager : MonoBehaviour
 
         if (endPanel != null) endPanel.Hide();
 
-        if (GetComponent<PauseMenuUI>() == null) gameObject.AddComponent<PauseMenuUI>();
+        if (GetComponent<PauseMenuUI>() == null)
+            Debug.LogError("PauseMenuUI harus terpasang di scene beserta PauseCanvas.", this);
 
         if (GetComponent<WeatherSystem>() == null) gameObject.AddComponent<WeatherSystem>();
 

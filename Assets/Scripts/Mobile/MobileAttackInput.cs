@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -88,8 +89,8 @@ public class MobileAttackInput : MonoBehaviour
     float reloadTimer;
     bool? buttonVisible;
     bool firing;
-    UnityEngine.UI.Text ammoText;
-    int shownAmmo;
+    [SerializeField] TextMeshProUGUI ammoText;
+    int shownAmmo = int.MinValue;
 
     void Awake()
     {
@@ -134,15 +135,7 @@ public class MobileAttackInput : MonoBehaviour
     {
         if (buttonRoot == null) return;
 
-        if (ammoText == null)
-        {
-            ammoText = RuntimeUI.CreateText(buttonRoot.transform, "Ammo", "", 32,
-                Color.white, TextAnchor.MiddleCenter);
-            ammoText.fontStyle = FontStyle.Bold;
-            RuntimeUI.SetRect(ammoText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 0f), new Vector2(260f, 48f), new Vector2(0f, 10f));
-            shownAmmo = int.MinValue;
-        }
+        if (ammoText == null) return;
 
         int value = IsReloading ? -1 : AmmoRemaining;
         if (value == shownAmmo) return;

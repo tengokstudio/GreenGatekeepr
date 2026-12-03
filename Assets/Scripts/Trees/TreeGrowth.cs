@@ -86,7 +86,7 @@ public class TreeGrowth : MonoBehaviour
 
     public string[] stageNames = { "Tunas", "Peninggian", "Penebalan" };
 
-    TextMesh label;
+    TMPro.TextMeshPro label;
     GameObject labelObject;
     float nextLabelRefresh;
     float matureAt = -1f;
@@ -524,18 +524,11 @@ public class TreeGrowth : MonoBehaviour
     {
         if (tree == null) return;
 
-        GameObject popup = new GameObject("GainPopup");
-        popup.transform.SetParent(tree.transform.parent, true);
-        popup.transform.position = tree.transform.position + Vector3.up * popupHeight;
-
-        TextMesh text = popup.AddComponent<TextMesh>();
+        var text = WorldTextView.Spawn("GainPopup", tree.transform.parent,
+            tree.transform.position + Vector3.up * popupHeight);
+        if (text == null) return;
+        GameObject popup = text.gameObject;
         text.text = message;
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 64;
-        text.characterSize = 0.05f;
-        text.anchor = TextAnchor.MiddleCenter;
-        text.alignment = TextAlignment.Center;
-        text.fontStyle = FontStyle.Bold;
         text.color = color;
 
         MeshRenderer renderer = popup.GetComponent<MeshRenderer>();
@@ -546,11 +539,10 @@ public class TreeGrowth : MonoBehaviour
             renderer.sortingOrder = 7;
         }
 
-        popup.AddComponent<HealthBarBillboard>();
         StartCoroutine(AnimatePopup(popup, text));
     }
 
-    IEnumerator AnimatePopup(GameObject popup, TextMesh text)
+    IEnumerator AnimatePopup(GameObject popup, TMPro.TMP_Text text)
     {
         const float duration = 1.6f;
         float time = 0f;
@@ -579,18 +571,11 @@ public class TreeGrowth : MonoBehaviour
     {
         if (labelObject != null) return;
 
-        labelObject = new GameObject("GrowthLabel");
-        labelObject.transform.SetParent(tree.transform.parent, true);
-        labelObject.transform.position = tree.transform.position + Vector3.up * labelHeight;
-
-        label = labelObject.AddComponent<TextMesh>();
+        label = WorldTextView.Spawn("GrowthLabel", tree.transform.parent,
+            tree.transform.position + Vector3.up * labelHeight);
+        if (label == null) return;
+        labelObject = label.gameObject;
         label.text = StageName;
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = 64;
-        label.characterSize = 0.038f;
-        label.anchor = TextAnchor.MiddleCenter;
-        label.alignment = TextAlignment.Center;
-        label.fontStyle = FontStyle.Bold;
         label.color = new Color(0.78f, 1f, 0.82f);
 
         MeshRenderer renderer = labelObject.GetComponent<MeshRenderer>();
@@ -601,7 +586,6 @@ public class TreeGrowth : MonoBehaviour
             renderer.sortingOrder = 6;
         }
 
-        labelObject.AddComponent<HealthBarBillboard>();
     }
 
     void RefreshLabel()

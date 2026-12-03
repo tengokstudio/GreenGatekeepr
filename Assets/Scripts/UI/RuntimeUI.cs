@@ -1,21 +1,16 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// [UI] Helper kecil untuk membangun UI runtime (main menu, panel akhir, warning).
-/// Semua elemen memakai font bawaan Unity supaya tidak butuh aset tambahan.
+/// [UI] Helpers for editor authoring only. Runtime views use scene/prefab references.
+/// Semua teks memakai TextMeshPro dengan font Nunito / Lilita One.
 /// </summary>
 public static class RuntimeUI
 {
-    public static Font Font
-    {
-        get
-        {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null) font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            return font;
-        }
-    }
+#if UNITY_EDITOR
+    public static TMP_FontAsset Font => UIFonts.Body;
+    public static TMP_FontAsset HeadlineFont => UIFonts.Headline;
 
     public static Canvas CreateCanvas(Transform parent, string name, int sortingOrder)
     {
@@ -56,19 +51,28 @@ public static class RuntimeUI
         return image;
     }
 
-    public static Text CreateText(Transform parent, string name, string content, int fontSize,
-        Color color, TextAnchor anchor)
+    public static TextMeshProUGUI CreateText(Transform parent, string name, string content,
+        float fontSize, Color color, TextAnchor anchor)
+    {
+        return CreateText(parent, name, content, fontSize, color, ToAlignment(anchor),
+            UIFonts.Body, FontStyles.Normal);
+    }
+
+    public static TextMeshProUGUI CreateText(Transform parent, string name, string content,
+        float fontSize, Color color, TextAlignmentOptions alignment, TMP_FontAsset font,
+        FontStyles style)
     {
         RectTransform rect = CreateRect(name, parent);
-        Text text = rect.gameObject.AddComponent<Text>();
-        text.font = Font;
+        TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+        text.font = font != null ? font : UIFonts.Body;
         text.text = content;
         text.fontSize = fontSize;
-        text.alignment = anchor;
+        text.alignment = alignment;
         text.color = color;
+        text.fontStyle = style;
         text.raycastTarget = false;
-        text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.enableWordWrapping = false;
+        text.overflowMode = TextOverflowModes.Overflow;
         return text;
     }
 
@@ -91,11 +95,29 @@ public static class RuntimeUI
         colors.disabledColor = new Color(0.45f, 0.45f, 0.45f, 0.6f);
         button.colors = colors;
 
-        Text text = CreateText(rect, "Label", label, fontSize, textColor, TextAnchor.MiddleCenter);
-        text.fontStyle = FontStyle.Bold;
+        TextMeshProUGUI text = CreateText(rect, "Label", label, fontSize, textColor,
+            TextAnchor.MiddleCenter);
+        text.font = UIFonts.Bold;
+        text.fontStyle = FontStyles.Normal;
         Stretch(text.rectTransform);
 
         return button;
+    }
+
+    public static TextAlignmentOptions ToAlignment(TextAnchor anchor)
+    {
+        switch (anchor)
+        {
+            case TextAnchor.UpperLeft: return TextAlignmentOptions.TopLeft;
+            case TextAnchor.UpperCenter: return TextAlignmentOptions.Top;
+            case TextAnchor.UpperRight: return TextAlignmentOptions.TopRight;
+            case TextAnchor.MiddleLeft: return TextAlignmentOptions.Left;
+            case TextAnchor.MiddleRight: return TextAlignmentOptions.Right;
+            case TextAnchor.LowerLeft: return TextAlignmentOptions.BottomLeft;
+            case TextAnchor.LowerCenter: return TextAlignmentOptions.Bottom;
+            case TextAnchor.LowerRight: return TextAlignmentOptions.BottomRight;
+            default: return TextAlignmentOptions.Center;
+        }
     }
 
     public static void SetRect(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax,
@@ -120,4 +142,5 @@ public static class RuntimeUI
     {
         if (canvas != null) canvas.gameObject.SetActive(active);
     }
+#endif
 }

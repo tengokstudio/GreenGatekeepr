@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,24 +18,25 @@ public class ShopPanel : MonoBehaviour
     public GameObject blocker;
 
     [Header("Header")]
-    public Text titleText;
-    public Text coinsText;
-    public Text hintText;
+    public TextMeshProUGUI titleText;
+    public TextMeshProUGUI coinsText;
+    public TextMeshProUGUI hintText;
 
     [Header("Tabs")]
     public Button buyTabButton;
     public Button sellTabButton;
-    public Text buyTabLabel;
-    public Text sellTabLabel;
+    public TextMeshProUGUI buyTabLabel;
+    public TextMeshProUGUI sellTabLabel;
     public GameObject buyPage;
     public GameObject sellPage;
 
     [Header("Lists")]
     public RectTransform buyContent;
     public RectTransform sellContent;
+    [SerializeField] GameObject rowPrefab;
 
     [Header("Footer")]
-    public Text messageText;
+    public TextMeshProUGUI messageText;
 
     [Header("Buttons")]
     public Button closeButton;
@@ -54,9 +56,9 @@ public class ShopPanel : MonoBehaviour
         public string itemId;
         public int price;
         public bool buy;
-        public Text name;
-        public Text detail;
-        public Text buttonLabel;
+        public TextMeshProUGUI name;
+        public TextMeshProUGUI detail;
+        public TextMeshProUGUI buttonLabel;
         public Button button;
         public Image accent;
     }
@@ -300,6 +302,29 @@ public class ShopPanel : MonoBehaviour
     Row AddRow(RectTransform parent, string itemId, int price, bool buy, int index)
     {
         if (string.IsNullOrEmpty(itemId)) return null;
+        var prefab = rowPrefab != null ? rowPrefab : Resources.Load<GameObject>("UI/ShopRow");
+        var go = Instantiate(prefab, parent, false);
+        go.name = "Row_" + itemId;
+        go.GetComponent<Image>().color = index % 2 == 0 ? RowColor : RowColorAlt;
+        var row = new Row { itemId = itemId, price = price, buy = buy,
+            name = go.transform.Find("Name").GetComponent<TextMeshProUGUI>(),
+            detail = go.transform.Find("Detail").GetComponent<TextMeshProUGUI>(),
+            button = go.transform.Find("Action").GetComponent<Button>(),
+            buttonLabel = go.transform.Find("Action/Label").GetComponent<TextMeshProUGUI>(),
+            accent = go.transform.Find("Accent").GetComponent<Image>() };
+        row.accent.color = ItemColor(itemId);
+        go.transform.Find("Icon").GetComponent<Image>().color = ItemColor(itemId);
+        row.button.image.color = buy ? BuyColor : SellColor;
+        row.buttonLabel.text = (buy ? "BELI " : "JUAL ") + price;
+        row.button.onClick.AddListener(() => HandleRow(row));
+        rows.Add(row);
+        return row;
+    }
+
+#if UNITY_EDITOR
+    Row BuildRowForEditor(RectTransform parent, string itemId, int price, bool buy, int index)
+    {
+        if (string.IsNullOrEmpty(itemId)) return null;
 
         Row row = new Row { itemId = itemId, price = price, buy = buy };
 
@@ -349,11 +374,11 @@ public class ShopPanel : MonoBehaviour
         nameRect.sizeDelta = new Vector2(430f, 34f);
         nameRect.anchoredPosition = new Vector2(96f, 16f);
 
-        row.name = nameRect.gameObject.AddComponent<Text>();
-        row.name.font = UiFont;
+        row.name = nameRect.gameObject.AddComponent<TextMeshProUGUI>();
+        row.name.font = UIFonts.Bold;
         row.name.fontSize = 26;
-        row.name.fontStyle = FontStyle.Bold;
-        row.name.alignment = TextAnchor.MiddleLeft;
+        row.name.fontStyle = FontStyles.Normal;
+        row.name.alignment = TextAlignmentOptions.Left;
         row.name.color = new Color(0.94f, 0.96f, 0.98f);
         row.name.raycastTarget = false;
 
@@ -365,10 +390,10 @@ public class ShopPanel : MonoBehaviour
         detailRect.sizeDelta = new Vector2(430f, 28f);
         detailRect.anchoredPosition = new Vector2(96f, -18f);
 
-        row.detail = detailRect.gameObject.AddComponent<Text>();
-        row.detail.font = UiFont;
+        row.detail = detailRect.gameObject.AddComponent<TextMeshProUGUI>();
+        row.detail.font = UIFonts.Body;
         row.detail.fontSize = 20;
-        row.detail.alignment = TextAnchor.MiddleLeft;
+        row.detail.alignment = TextAlignmentOptions.Left;
         row.detail.color = new Color(0.68f, 0.76f, 0.82f);
         row.detail.raycastTarget = false;
 
@@ -400,12 +425,12 @@ public class ShopPanel : MonoBehaviour
         RectTransform labelRect = MakeRect("Label", buttonObject.transform);
         Stretch(labelRect);
 
-        row.buttonLabel = labelRect.gameObject.AddComponent<Text>();
-        row.buttonLabel.font = UiFont;
+        row.buttonLabel = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
+        row.buttonLabel.font = UIFonts.Bold;
         row.buttonLabel.text = (buy ? "BELI " : "JUAL ") + price;
         row.buttonLabel.fontSize = 23;
-        row.buttonLabel.fontStyle = FontStyle.Bold;
-        row.buttonLabel.alignment = TextAnchor.MiddleCenter;
+        row.buttonLabel.fontStyle = FontStyles.Normal;
+        row.buttonLabel.alignment = TextAlignmentOptions.Center;
         row.buttonLabel.color = Color.white;
         row.buttonLabel.raycastTarget = false;
 
@@ -419,6 +444,8 @@ public class ShopPanel : MonoBehaviour
     // ------------------------------------------------------------------
     // Aksi
     // ------------------------------------------------------------------
+#endif
+
     void HandleRow(Row row)
     {
         if (row == null) return;
@@ -562,14 +589,5 @@ public class ShopPanel : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-    }
-
-    static Font UiFont
-    {
-        get
-        {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return font != null ? font : Resources.GetBuiltinResource<Font>("Arial.ttf");
-        }
     }
 }

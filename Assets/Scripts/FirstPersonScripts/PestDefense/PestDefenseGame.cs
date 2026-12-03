@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +20,7 @@ public class PestDefenseGame : MonoBehaviour
     public PestSpawner[] spawners;
     public Transform pestParent;
     public GameObject pestPrefab;
-    public Text hudText;
+    public TextMeshProUGUI hudText;
 
     [Header("Round")]
     [Tooltip("Durasi total spawner aktif (detik).")]

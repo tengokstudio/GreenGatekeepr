@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -146,7 +147,9 @@ public static class InventorySetup
         header.offsetMin = new Vector2(24f, -100f);
         header.offsetMax = new Vector2(-24f, -16f);
 
-        Text title = CreateText("Title", header, "INVENTORY", 34, TextAnchor.MiddleLeft);
+        TextMeshProUGUI title = CreateText("Title", header, "INVENTORY", 34, TextAnchor.MiddleLeft);
+        title.font = UIFonts.Headline;
+        title.fontStyle = FontStyles.Normal;
         RectTransform titleRect = title.rectTransform;
         titleRect.anchorMin = new Vector2(0f, 0f);
         titleRect.anchorMax = new Vector2(0f, 1f);
@@ -154,7 +157,7 @@ public static class InventorySetup
         titleRect.sizeDelta = new Vector2(340f, 0f);
         titleRect.anchoredPosition = Vector2.zero;
 
-        Text capacity = CreateText("Capacity", header, "0/32", 22, TextAnchor.MiddleRight);
+        TextMeshProUGUI capacity = CreateText("Capacity", header, "0/32", 22, TextAnchor.MiddleRight);
         RectTransform capacityRect = capacity.rectTransform;
         capacityRect.anchorMin = new Vector2(1f, 0f);
         capacityRect.anchorMax = new Vector2(1f, 1f);
@@ -176,7 +179,8 @@ public static class InventorySetup
         Button closeButton = closeRect.gameObject.AddComponent<Button>();
         closeButton.targetGraphic = closeImage;
 
-        Text closeLabel = CreateText("X", closeRect, "X", 26, TextAnchor.MiddleCenter);
+        TextMeshProUGUI closeLabel = CreateText("X", closeRect, "X", 26, TextAnchor.MiddleCenter);
+        closeLabel.font = UIFonts.Bold;
         Stretch(closeLabel.rectTransform);
 
         // ---------------- Scroll view ----------------
@@ -238,9 +242,10 @@ public static class InventorySetup
         Button tabButton = tab.gameObject.AddComponent<Button>();
         tabButton.targetGraphic = tabImage;
 
-        Text tabLabel = CreateText("Arrow", tab, "<", 38, TextAnchor.MiddleCenter);
+        TextMeshProUGUI tabLabel = CreateText("Arrow", tab, "<", 38, TextAnchor.MiddleCenter);
         Stretch(tabLabel.rectTransform);
-        tabLabel.fontStyle = FontStyle.Bold;
+        tabLabel.font = UIFonts.Bold;
+        tabLabel.fontStyle = FontStyles.Normal;
         tabLabel.color = new Color(0.55f, 0.92f, 0.62f);
 
         // ---------------- Wiring ----------------
@@ -305,21 +310,22 @@ public static class InventorySetup
         return rect;
     }
 
-    static Text CreateText(string name, Transform parent, string content, int fontSize, TextAnchor anchor)
+    static TextMeshProUGUI CreateText(string name, Transform parent, string content, int fontSize, TextAnchor anchor)
     {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
         go.layer = LayerMask.NameToLayer("UI");
 
         RectTransform rect = (RectTransform)go.transform;
         rect.SetParent(parent, false);
 
-        Text text = go.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
+        text.font = UIFonts.Body;
         text.text = content;
         text.fontSize = fontSize;
-        text.alignment = anchor;
+        text.alignment = RuntimeUI.ToAlignment(anchor);
         text.color = Color.white;
         text.raycastTarget = false;
+        text.enableWordWrapping = false;
         return text;
     }
 

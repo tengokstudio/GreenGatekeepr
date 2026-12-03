@@ -33,12 +33,14 @@ public class SafeAreaFitter : MonoBehaviour
 
         if (Screen.width <= 0 || Screen.height <= 0) return;
 
-        // Di Editor Game view, Screen.safeArea kadang dilaporkan memakai resolusi
-        // device simulator (contoh 2204x1080) sementara Screen.width/height mengikuti
-        // ukuran Game view (contoh 902x313). Kalau dipakai apa adanya, rect SafeArea
-        // membengkak berkali-kali lipat dan UI yang di-anchor kanan/atas terdorong
-        // keluar layar (tombol attack tidak kelihatan). Kalau tidak konsisten, pakai
-        // layar penuh saja.
+#if UNITY_EDITOR
+        // Never overwrite the authored layout in Editor. On device this component
+        // belongs on a dedicated full-stretch container, not the editable panel.
+        return;
+#else
+        // Di perangkat, Screen.safeArea bisa dilaporkan dengan resolusi device
+        // simulator yang tidak cocok dengan Screen.width/height. Kalau tidak
+        // konsisten, pakai layar penuh saja.
         const float tolerance = 1f;
         bool valid = safeArea.width > 0f && safeArea.height > 0f
                      && safeArea.xMin >= -tolerance
@@ -63,5 +65,6 @@ public class SafeAreaFitter : MonoBehaviour
         rectTransform.anchorMax = anchorMax;
         rectTransform.offsetMin = Vector2.zero;
         rectTransform.offsetMax = Vector2.zero;
+#endif
     }
 }

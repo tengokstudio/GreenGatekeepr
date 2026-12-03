@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,10 +20,10 @@ public class TreeCarePanel : MonoBehaviour
     public GameObject blocker;
 
     [Header("Text")]
-    public Text titleText;
-    public Text stageText;
-    public Text toolsText;
-    public Text messageText;
+    public TextMeshProUGUI titleText;
+    public TextMeshProUGUI stageText;
+    public TextMeshProUGUI toolsText;
+    public TextMeshProUGUI messageText;
 
     [Header("Buttons")]
     public Button fertilizerButton;
@@ -32,9 +33,9 @@ public class TreeCarePanel : MonoBehaviour
     public Button blockerButton;
 
     [Header("Button Labels")]
-    public Text fertilizerLabel;
-    public Text waterLabel;
-    public Text lampLabel;
+    public TextMeshProUGUI fertilizerLabel;
+    public TextMeshProUGUI waterLabel;
+    public TextMeshProUGUI lampLabel;
 
     public TreeGrowth CurrentTree { get; private set; }
     public bool IsOpen => root != null && root.activeSelf;
@@ -201,7 +202,7 @@ public class TreeCarePanel : MonoBehaviour
         SetButton(lampButton, lampLabel, "LAMPU", true, true);
     }
 
-    static void SetButton(Button button, Text label, string baseLabel, bool applied, bool locked)
+    static void SetButton(Button button, TMP_Text label, string baseLabel, bool applied, bool locked)
     {
         if (label != null) label.text = applied ? baseLabel + " (OK)" : baseLabel;
         if (button != null) button.interactable = !applied && !locked;
