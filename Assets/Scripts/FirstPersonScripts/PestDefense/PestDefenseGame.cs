@@ -37,9 +37,10 @@ public class PestDefenseGame : MonoBehaviour
     bool ready;
 
     public int PestsAlive => pests.Count;
+    public IReadOnlyList<PestEnemy> ActivePests => pests;
     public int Kills => kills;
 
-    /// <summary>Jumlah pohon tanam player yang masih hidup (dipakai target 100 pohon).</summary>
+    /// <summary>Jumlah pohon hidup &amp; tidak busuk (termasuk starter forest, dipakai HUD &amp; target 100 pohon).</summary>
     public int PlantedAlive
     {
         get
@@ -50,7 +51,7 @@ public class PestDefenseGame : MonoBehaviour
             for (int i = 0; i < allTrees.Count; i++)
             {
                 TreeDurability tree = allTrees[i];
-                if (tree != null && tree.plantedByPlayer && tree.IsAlive && !tree.rotten) count++;
+                if (tree != null && tree.IsAlive && !tree.rotten) count++;
             }
 
             return count;

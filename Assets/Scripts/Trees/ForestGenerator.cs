@@ -24,6 +24,7 @@ public class ForestGenerator : MonoBehaviour
     [Header("Placement")]
     public int treeCount = 20;
     public float areaSize = 60f;
+    public float cellSize = 2f;
     public float minSpacing = 4f;
     public float minDistanceFromPlayer = 8f;
     public float minDistanceFromNest = 6f;
@@ -45,9 +46,9 @@ public class ForestGenerator : MonoBehaviour
     static bool newLayoutRequested;
 
     const string KeyPrefix = "GG.Forest.";
-    // Naikkan kalau jumlah jenis/jumlah pohon berubah supaya layout lama
-    // (dengan daftar pohon mati dari run sebelumnya) tidak dipakai lagi.
-    const string LayoutVersion = "v3";
+    // Naikkan kalau jumlah jenis/jumlah pohon atau aturan snap berubah supaya layout lama
+    // tidak dipakai lagi.
+    const string LayoutVersion = "v4";
 
     void Start()
     {
@@ -86,6 +87,12 @@ public class ForestGenerator : MonoBehaviour
             return;
         }
 
+        GridOverlay grid = FindFirstObjectByType<GridOverlay>();
+        float gridCell = grid != null && grid.cellSize > 0.01f ? grid.cellSize : Mathf.Max(0.5f, cellSize);
+        float spawnArea = grid != null && grid.areaSize > 0.01f ? Mathf.Min(areaSize, grid.areaSize) : areaSize;
+        Vector3 gridCenter = grid != null ? grid.transform.position : (player != null ? player.position : transform.position);
+        gridCenter.y = 0f;
+
         int seed = ResolveSeed();
         System.Random rng = new System.Random(seed);
 
@@ -104,22 +111,27 @@ public class ForestGenerator : MonoBehaviour
         List<Vector3> nests = new List<Vector3>();
         for (int i = 0; i < spawners.Length; i++) nests.Add(spawners[i].transform.position);
 
+        int halfCells = Mathf.Max(1, Mathf.FloorToInt(spawnArea * 0.5f / gridCell));
         int placed = 0;
         int created = 0;
         int attempts = 0;
-        int maxAttempts = Mathf.Max(1, treeCount) * 60;
+        int maxAttempts = Mathf.Max(1, treeCount) * 80;
 
         while (placed < treeCount && attempts < maxAttempts)
         {
             attempts++;
 
-            float x = center.x + Range(rng, -areaSize * 0.5f, areaSize * 0.5f);
-            float z = center.z + Range(rng, -areaSize * 0.5f, areaSize * 0.5f);
-            Vector3 position = new Vector3(x, 0f, z);
+            int cx = rng.Next(-halfCells, halfCells);
+            int cz = rng.Next(-halfCells, halfCells);
+            float x = Mathf.Round(gridCenter.x / gridCell) * gridCell + cx * gridCell + gridCell * 0.5f;
+            float z = Mathf.Round(gridCenter.z / gridCell) * gridCell + cz * gridCell + gridCell * 0.5f;
+            float y = GridOverlay.SampleGroundHeight(new Vector3(x, 0f, z), 0f);
+            Vector3 position = new Vector3(x, y, z);
 
             if (HorizontalDistance(position, center) < minDistanceFromPlayer) continue;
             if (TooClose(position, usedPositions, minSpacing)) continue;
             if (TooClose(position, nests, minDistanceFromNest)) continue;
+            if (PlacementRules.IsTooCloseToBuilding(position, gridCell, out _)) continue;
 
             int index = placed;
             placed++;
@@ -155,8 +167,8 @@ public class ForestGenerator : MonoBehaviour
             created++;
         }
 
-        Debug.Log("[ForestGenerator] " + created + " pohon random (" + areaSize + "x" + areaSize +
-                  " area) dibuat dalam " + attempts + " percobaan. Seed " + seed +
+        Debug.Log("[ForestGenerator] " + created + " pohon random (" + spawnArea + "x" + spawnArea +
+                  " area, grid " + gridCell + "m) dibuat dalam " + attempts + " percobaan. Seed " + seed +
                   ", tersimpan: " + deadIndices.Count + ".");
     }
 

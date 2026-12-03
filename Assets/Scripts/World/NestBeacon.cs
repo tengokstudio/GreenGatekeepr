@@ -184,22 +184,27 @@ public class NestBeacon : MonoBehaviour
             Material material = materials[i];
             if (material == null) continue;
 
+            bool isCore = i < renderers.Count && renderers[i] != null &&
+                          renderers[i].name.Contains("TunnelCore");
+            float tintWeight = isCore ? 0.85f : 0.22f;
+            float emitScale = isCore ? (warningFlash ? 2.4f : 1.6f) : (warningFlash ? 0.55f : 0.30f);
+
             Color baseColor = baseColors[i];
             if (lit)
             {
-                Color tinted = Color.Lerp(baseColor, color, 0.55f);
+                Color tinted = Color.Lerp(baseColor, color, tintWeight);
                 if (material.HasProperty(BaseColorId)) material.SetColor(BaseColorId, tinted);
                 material.color = tinted;
 
                 if (material.HasProperty(EmissionColorId))
-                    material.SetColor(EmissionColorId, color * (warningFlash ? 1.7f : 1.1f) * Mathf.Max(0.25f, strength));
+                    material.SetColor(EmissionColorId, color * emitScale * Mathf.Max(0.25f, strength));
             }
             else
             {
                 if (material.HasProperty(BaseColorId)) material.SetColor(BaseColorId, baseColor);
                 material.color = baseColor;
                 if (material.HasProperty(EmissionColorId))
-                    material.SetColor(EmissionColorId, Color.black);
+                    material.SetColor(EmissionColorId, isCore ? new Color(0.22f, 0.05f, 0.02f) : Color.black);
             }
         }
 
