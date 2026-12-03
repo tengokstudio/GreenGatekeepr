@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// [UI] Helpers for editor authoring only. Runtime views use scene/prefab references.
-/// Semua teks memakai TextMeshPro dengan font Nunito / Lilita One.
+/// [UI] Helper pembuat elemen UI. Dipakai baik oleh tool editor maupun oleh
+/// script runtime (mis. TreeEditController saat mode edit di build pemain).
+/// Semua teks memakai TextMeshPro dengan font Nunito / Lilita One dari Resources.
 /// </summary>
 public static class RuntimeUI
 {
-#if UNITY_EDITOR
     public static TMP_FontAsset Font => UIFonts.Body;
     public static TMP_FontAsset HeadlineFont => UIFonts.Headline;
 
@@ -142,5 +142,4 @@ public static class RuntimeUI
     {
         if (canvas != null) canvas.gameObject.SetActive(active);
     }
-#endif
 }
