@@ -34,6 +34,7 @@ public class ShopPanel : MonoBehaviour
     public RectTransform buyContent;
     public RectTransform sellContent;
     [SerializeField] GameObject rowPrefab;
+    [SerializeField] Sprite sellButtonSprite;
 
     [Header("Footer")]
     public TextMeshProUGUI messageText;
@@ -206,9 +207,11 @@ public class ShopPanel : MonoBehaviour
         if (sellPage != null) sellPage.SetActive(!buy);
 
         if (buyTabButton != null)
-            buyTabButton.image.color = buy ? TabActive : TabIdle;
+            buyTabButton.image.color = buyTabButton.image.sprite != null
+                ? (buy ? Color.white : new Color(.65f, .65f, .65f, 1f)) : (buy ? TabActive : TabIdle);
         if (sellTabButton != null)
-            sellTabButton.image.color = buy ? TabIdle : TabActive;
+            sellTabButton.image.color = sellTabButton.image.sprite != null
+                ? (buy ? new Color(.65f, .65f, .65f, 1f) : Color.white) : (buy ? TabIdle : TabActive);
 
         if (buyTabLabel != null) buyTabLabel.color = buy ? Color.white : new Color(0.72f, 0.78f, 0.82f);
         if (sellTabLabel != null) sellTabLabel.color = buy ? new Color(0.72f, 0.78f, 0.82f) : Color.white;
@@ -313,8 +316,12 @@ public class ShopPanel : MonoBehaviour
             buttonLabel = go.transform.Find("Action/Label").GetComponent<TextMeshProUGUI>(),
             accent = go.transform.Find("Accent").GetComponent<Image>() };
         row.accent.color = ItemColor(itemId);
-        go.transform.Find("Icon").GetComponent<Image>().color = ItemColor(itemId);
-        row.button.image.color = buy ? BuyColor : SellColor;
+        var icon = go.transform.Find("Icon").GetComponent<Image>();
+        var definition = inventory != null ? inventory.GetDefinition(itemId) : null;
+        icon.sprite = definition != null ? definition.icon : null;
+        icon.color = icon.sprite != null ? Color.white : ItemColor(itemId);
+        if (!buy && sellButtonSprite != null) row.button.image.sprite = sellButtonSprite;
+        row.button.image.color = row.button.image.sprite != null ? Color.white : (buy ? BuyColor : SellColor);
         row.buttonLabel.text = (buy ? "BELI " : "JUAL ") + price;
         row.button.onClick.AddListener(() => HandleRow(row));
         rows.Add(row);
