@@ -62,7 +62,9 @@ public class PestEnemy : MonoBehaviour, IDamageable
     Vector3 markerBasePosition;
     Vector3 corpseStartScale;
     Quaternion corpseStartRotation;
-    Vector3 approachPoint;
+    Vector3 approachDir = Vector3.forward;
+    Vector3 targetLocalTrunkOffset;
+    float targetTrunkRadius = 0.35f;
     float currentHealth;
     float nextAttackTime;
     float treesGoneAt = -1f;
@@ -75,6 +77,8 @@ public class PestEnemy : MonoBehaviour, IDamageable
 
     public bool IsAlive => !dead && !despawning && gameObject.activeInHierarchy;
     public bool IsCorpse => dead && !pickedUp;
+    public TreeDurability TargetTree => target;
+    public bool IsAttackingTree => IsAlive && target != null && target.IsAlive && InAttackRange();
 
     void Awake()
     {
@@ -181,35 +185,148 @@ public class PestEnemy : MonoBehaviour, IDamageable
         TryAttack();
     }
 
-    bool InAttackRange() =>
-        Vector3.Distance(transform.position, target.transform.position) <= attackRange + 0.35f;
+    bool InAttackRange()
+    {
+        if (target == null) return false;
+        Vector3 delta = GetTargetTrunkWorldCenter() - transform.position;
+        delta.y = 0f;
+        float maxRange = ComputeStandRadius() + 0.22f;
+        return delta.sqrMagnitude <= maxRange * maxRange;
+    }
+
+    float ComputeStandRadius()
+    {
+        // Moncong kumbang memanjang ~0.50m ke depan di skala 1.0; sedikit overlap -0.08m biar gigitan nempel batang.
+        float pestNose = 0.48f * Mathf.Max(0.4f, transform.localScale.z);
+        float raw = targetTrunkRadius + pestNose - 0.08f;
+        return Mathf.Clamp(raw, 0.45f, Mathf.Max(0.6f, attackRange));
+    }
+
+    public Vector3 GetTargetTrunkWorldCenter()
+    {
+        if (target == null) return transform.position;
+        Vector3 world = target.transform.TransformPoint(targetLocalTrunkOffset);
+        world.y = target.transform.position.y;
+        return world;
+    }
 
     void PickTarget()
     {
         target = game != null ? game.GetNearestTree(transform.position) : null;
         if (target == null) return;
 
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        float radius = Mathf.Max(0.6f, attackRange * 0.8f);
-        approachPoint = target.transform.position +
-                        new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+        CacheTargetTrunk(target);
+
+        // Dekati batang dari sisi kedatangan hama (+ sedikit sebaran sudut supaya beberapa hama melingkari batang).
+        Vector3 trunkWorld = GetTargetTrunkWorldCenter();
+        Vector3 fromTrunk = transform.position - trunkWorld;
+        fromTrunk.y = 0f;
+        float baseAngle = fromTrunk.sqrMagnitude > 0.01f
+            ? Mathf.Atan2(fromTrunk.z, fromTrunk.x)
+            : Random.Range(0f, Mathf.PI * 2f);
+        float angle = baseAngle + Random.Range(-0.7f, 0.7f);
+        approachDir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+    }
+
+    void CacheTargetTrunk(TreeDurability tree)
+    {
+        targetLocalTrunkOffset = Vector3.zero;
+        float scale = Mathf.Max(0.2f, tree.transform.lossyScale.x);
+        targetTrunkRadius = 0.35f * scale;
+
+        // Ukur pusat & radius batang sebenarnya dari vertex bagian bawah (y <= 0.65m di atas pangkal).
+        MeshFilter[] filters = tree.GetComponentsInChildren<MeshFilter>(false);
+        Matrix4x4 w2l = tree.transform.worldToLocalMatrix;
+        float baseWorldY = tree.transform.position.y;
+        float cutoffY = baseWorldY + 0.65f * scale;
+
+        Vector2 sumLocalXZ = Vector2.zero;
+        int count = 0;
+        for (int f = 0; f < filters.Length; f++)
+        {
+            MeshFilter mf = filters[f];
+            if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+            Renderer r = mf.GetComponent<Renderer>();
+            if (r == null || !r.enabled) continue;
+            if (tree.healthBarRoot != null && mf.transform.IsChildOf(tree.healthBarRoot.transform)) continue;
+
+            Matrix4x4 l2w = mf.transform.localToWorldMatrix;
+            Vector3[] verts = mf.sharedMesh.vertices;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                Vector3 wv = l2w.MultiplyPoint3x4(verts[i]);
+                if (wv.y > cutoffY) continue;
+                Vector3 lv = w2l.MultiplyPoint3x4(wv);
+                sumLocalXZ.x += lv.x;
+                sumLocalXZ.y += lv.z;
+                count++;
+            }
+        }
+
+        if (count == 0) return;
+
+        Vector2 meanLocalXZ = sumLocalXZ / count;
+        targetLocalTrunkOffset = new Vector3(meanLocalXZ.x, 0f, meanLocalXZ.y);
+
+        // Hitung rata-rata radius batang di sekitar pusat batang lokal.
+        float sumR = 0f;
+        int rCount = 0;
+        for (int f = 0; f < filters.Length; f++)
+        {
+            MeshFilter mf = filters[f];
+            if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+            Renderer r = mf.GetComponent<Renderer>();
+            if (r == null || !r.enabled) continue;
+            if (tree.healthBarRoot != null && mf.transform.IsChildOf(tree.healthBarRoot.transform)) continue;
+
+            Matrix4x4 l2w = mf.transform.localToWorldMatrix;
+            Vector3[] verts = mf.sharedMesh.vertices;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                Vector3 wv = l2w.MultiplyPoint3x4(verts[i]);
+                if (wv.y > cutoffY) continue;
+                Vector3 lv = w2l.MultiplyPoint3x4(wv);
+                float dx = lv.x - meanLocalXZ.x;
+                float dz = lv.z - meanLocalXZ.y;
+                sumR += Mathf.Sqrt(dx * dx + dz * dz);
+                rCount++;
+            }
+        }
+
+        if (rCount > 0)
+        {
+            float avgWorldRadius = (sumR / rCount) * scale;
+            targetTrunkRadius = Mathf.Clamp(avgWorldRadius, 0.22f, 0.60f);
+        }
     }
 
     void MoveToTree()
     {
-        Vector3 goal = approachPoint;
+        Vector3 trunkWorld = GetTargetTrunkWorldCenter();
+        Vector3 goal = trunkWorld + approachDir * ComputeStandRadius();
         goal.y = transform.position.y;
 
         Vector3 toGoal = goal - transform.position;
         toGoal.y = 0f;
 
         float distance = toGoal.magnitude;
-        if (distance > 0.08f)
+        if (distance > 0.06f)
         {
             float step = Mathf.Min(moveSpeed * Time.deltaTime, distance);
-            transform.position += toGoal.normalized * step;
+            Vector3 nextPos = transform.position + toGoal.normalized * step;
+            nextPos.y = GridOverlay.SampleGroundHeight(nextPos, nextPos.y);
+            transform.position = nextPos;
+        }
 
-            Quaternion look = Quaternion.LookRotation(toGoal.normalized, Vector3.up);
+        // Saat sudah dekat / menggigit, selalu menghadap langsung ke batang pohon (bukan menyamping).
+        Vector3 faceDir = (distance <= 0.30f || InAttackRange())
+            ? (trunkWorld - transform.position)
+            : toGoal;
+        faceDir.y = 0f;
+
+        if (faceDir.sqrMagnitude > 0.0004f)
+        {
+            Quaternion look = Quaternion.LookRotation(faceDir.normalized, Vector3.up);
             transform.rotation = Quaternion.Slerp(transform.rotation, look, turnSpeed * Time.deltaTime);
         }
     }
@@ -222,7 +339,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (Time.time < nextAttackTime) return;
 
         nextAttackTime = Time.time + Mathf.Max(0.1f, attackInterval);
-        target.ApplyDamage(damagePerBite, target.transform.position, false);
+        target.ApplyDamage(damagePerBite, GetTargetTrunkWorldCenter(), false);
         onAttackTree?.Invoke();
 
         // [FPS] Hitung pohon yang hancur karena gigitan hama ini.

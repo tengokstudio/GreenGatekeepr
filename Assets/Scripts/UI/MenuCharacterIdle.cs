@@ -57,10 +57,17 @@ public class MenuCharacterIdle : MonoBehaviour
             float y = (toRoot.MultiplyPoint3x4(vertices[i]).y - bounds.min.y) / height;
             float upper = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.39f, 0.57f, y));
             float skull = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.65f, 0.73f, y));
+
+            // The two transition ranges do not overlap. Store only the active
+            // bone pair, with its strongest weight first for mobile skinning.
+            int lowerBone = skull > 0f ? 1 : 0;
+            float higherWeight = skull > 0f ? skull : upper;
+            bool higherBoneFirst = higherWeight > 0.5f;
             weights[i] = new BoneWeight {
-                boneIndex0 = 0, weight0 = 1f - upper,
-                boneIndex1 = 1, weight1 = upper - skull,
-                boneIndex2 = 2, weight2 = skull
+                boneIndex0 = higherBoneFirst ? lowerBone + 1 : lowerBone,
+                weight0 = higherBoneFirst ? higherWeight : 1f - higherWeight,
+                boneIndex1 = higherBoneFirst ? lowerBone : lowerBone + 1,
+                weight1 = higherBoneFirst ? 1f - higherWeight : higherWeight
             };
         }
         animatedMesh.bindposes = bind;

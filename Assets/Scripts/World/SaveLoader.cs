@@ -109,7 +109,7 @@ public class SaveLoader : MonoBehaviour
         {
             LampSave lamp = data.lamps[i];
             if (lamp == null) continue;
-            placer.RestoreLamp(new Vector3(lamp.x, lamp.y, lamp.z));
+            placer.RestoreLamp(new Vector3(lamp.x, lamp.y, lamp.z), lamp.yaw);
         }
     }
 

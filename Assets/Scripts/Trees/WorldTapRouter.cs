@@ -81,7 +81,13 @@ public class WorldTapRouter : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
         if (TreeCareController.TryHandleTapFromScreen(position)) return;
 
-        if (switcher.CurrentMode == CameraSwitcher.Mode.FirstPerson)
+        if (switcher.CurrentMode == CameraSwitcher.Mode.Isometric)
+        {
+            if (SunLampPlacer.TryHandleTapFromScreen(position, camera)) return;
+        }
+        else if (switcher.CurrentMode == CameraSwitcher.Mode.FirstPerson)
+        {
             PestPickupController.TryPickupFromScreen(position, camera, switcher);
+        }
     }
 }
