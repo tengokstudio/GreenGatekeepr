@@ -413,19 +413,49 @@ public class DecomposerPanel : MonoBehaviour
         }
 
         ShowMessage(message, new Color(0.72f, 1f, 0.76f));
+        OnMaterialInserted?.Invoke();
         Refresh();
     }
+
+    public static event System.Action OnMaterialInserted;
+    public static event System.Action OnFertilizerCollected;
 
     void CollectFertilizer(DecomposerBox box)
     {
         if (box == null) return;
 
         bool success = box.TryCollectFertilizer(out string message);
+        if (success) OnFertilizerCollected?.Invoke();
         ShowMessage(message, success
             ? new Color(0.72f, 1f, 0.76f)
             : new Color(1f, 0.7f, 0.6f));
 
         Refresh();
+    }
+
+    public RectTransform GetFirstActionableButtonRect()
+    {
+        // 1. Prioritas utama: kotak yang pupuknya sudah siap diambil.
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].box != null && cards[i].box.readyFertilizer > 0 && cards[i].button != null)
+                return (RectTransform)cards[i].button.transform;
+
+        // 2. Kalau ada kotak sedang memproses, player cukup menunggu -> jangan sorot kotak lain!
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].box != null && cards[i].box.processing)
+                return null;
+
+        // 3. Prioritaskan kotak yang sudah terisi sebagian (mis. 1/2) biar player lanjut di kotak yang sama.
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].box != null && cards[i].box.storedPests > 0 && cards[i].button != null)
+                return (RectTransform)cards[i].button.transform;
+
+        // 4. Fallback: kotak kosong pertama.
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].box != null && cards[i].button != null)
+                return (RectTransform)cards[i].button.transform;
+
+        return null;
     }
 
     // ------------------------------------------------------------------

@@ -201,6 +201,31 @@ public class InventoryUI : MonoBehaviour
         OnSelectionChanged?.Invoke(null);
     }
 
+    public RectTransform GetSlotRect(string itemId)
+    {
+        if (inventory == null || string.IsNullOrEmpty(itemId)) return null;
+        int count = Mathf.Min(inventory.Slots.Count, slotViews.Count);
+        for (int i = 0; i < count; i++)
+        {
+            if (inventory.Slots[i].itemId == itemId && slotViews[i].background != null)
+                return slotViews[i].background.rectTransform;
+        }
+        return null;
+    }
+
+    public RectTransform GetFirstSeedSlotRect()
+    {
+        if (inventory == null) return null;
+        int count = Mathf.Min(inventory.Slots.Count, slotViews.Count);
+        for (int i = 0; i < count; i++)
+        {
+            InventorySlot slot = inventory.Slots[i];
+            if (!slot.IsEmpty && GameItems.IsSeed(slot.itemId) && slotViews[i].background != null)
+                return slotViews[i].background.rectTransform;
+        }
+        return null;
+    }
+
     void RefreshSelection()
     {
         for (int i = 0; i < slotViews.Count; i++)

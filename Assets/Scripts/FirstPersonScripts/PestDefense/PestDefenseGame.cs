@@ -226,20 +226,20 @@ public class PestDefenseGame : MonoBehaviour
         DayCycleManager day = DayCycleManager.Instance;
         int planted = PlantedAlive;
         int target = day != null ? Mathf.Max(1, day.targetTrees) : 100;
-        string dayLabel = day != null ? day.DayLabel : "HARI 1 / 5";
-        string clock = day != null ? day.ClockLabel : "--:--";
+        string dayLabel = day != null ? day.DayLabel : "DAY 1 / 5";
+        string clock = day != null ? day.ClockLabel : "6 AM";
 
         string state;
-        if (EditMode) state = "  |  EDIT MODE (waktu berhenti)";
+        if (EditMode) state = "  |  EDIT MODE (time paused)";
         else if (GameFlowManager.Instance != null && GameFlowManager.Instance.ended)
-            state = GameFlowManager.Instance.won ? "  |  TARGET TERCAPAI" : "  |  WAKTU HABIS";
-        else if (day != null && day.TimeUp) state = "  |  WAKTU HABIS";
+            state = GameFlowManager.Instance.won ? "  |  TARGET REACHED" : "  |  TIME UP";
+        else if (day != null && day.TimeUp) state = "  |  TIME UP";
         else state = "";
 
         hudText.text = dayLabel +
                        "   |   " + clock +
-                       "   |   TANAM " + planted + "/" + target +
-                       "   |   HAMA " + PestsAlive +
-                       "   |   KILL " + kills + state;
+                       "   |   TREES " + planted + "/" + target +
+                       "   |   PESTS " + PestsAlive +
+                       "   |   KILLS " + kills + state;
     }
 }

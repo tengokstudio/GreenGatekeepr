@@ -55,6 +55,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
     const float ArmorLeak = 0.2f;
     PestDefenseGame game;
     TreeDurability target;
+    TreeDurability lockedTarget;
     Collider ownCollider;
     CameraSwitcher switcher;
     Transform player;
@@ -79,6 +80,25 @@ public class PestEnemy : MonoBehaviour, IDamageable
     public bool IsCorpse => dead && !pickedUp;
     public TreeDurability TargetTree => target;
     public bool IsAttackingTree => IsAlive && target != null && target.IsAlive && InAttackRange();
+
+    /// <summary>
+    /// Khusus hama tutorial Day 1: mengunci target ke pohon baru milik player
+    /// (bukan pohon lain), tidak despawn sendiri, dan mayatnya bertahan lama.
+    /// </summary>
+    public void LockTutorialTarget(TreeDurability targetTree)
+    {
+        lockedTarget = targetTree;
+        maxHealth = 24f;
+        currentHealth = maxHealth;
+        damagePerBite = 0.6f;
+        attackInterval = 1.2f;
+        moveSpeed = 3.2f;
+        maxLifetime = 0f;
+        corpseLifetime = 120f;
+        lootAmount = 1;
+        armored = false;
+        PickTarget();
+    }
 
     void Awake()
     {
@@ -176,7 +196,8 @@ public class PestEnemy : MonoBehaviour, IDamageable
             return;
         }
 
-        if (target == null || !target.IsAlive || target.IsImmune) PickTarget();
+        bool needsTarget = target == null || !target.IsAlive || (lockedTarget == null && target.IsImmune);
+        if (needsTarget) PickTarget();
         if (animator != null)
             animator.SetBool(AttackingId, target != null && InAttackRange());
         if (target == null) return;
@@ -212,7 +233,11 @@ public class PestEnemy : MonoBehaviour, IDamageable
 
     void PickTarget()
     {
-        target = game != null ? game.GetNearestTree(transform.position) : null;
+        if (lockedTarget != null && lockedTarget.IsAlive)
+            target = lockedTarget;
+        else
+            target = game != null ? game.GetNearestTree(transform.position) : null;
+
         if (target == null) return;
 
         CacheTargetTrunk(target);

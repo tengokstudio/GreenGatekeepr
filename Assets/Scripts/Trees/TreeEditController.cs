@@ -90,6 +90,10 @@ public class TreeEditController : MonoBehaviour
     Button cancelButton;
 
     public bool IsEditing => editing;
+    public Button ConfirmButton => confirmButton;
+    public bool HasPlacementPreview => action == EditAction.PlacingNew && actionBarRoot != null && actionBarRoot.activeSelf;
+
+    public static event System.Action<TreeDurability> OnTreePlanted;
 
     void Awake()
     {
@@ -712,6 +716,7 @@ public class TreeEditController : MonoBehaviour
         if (game != null) game.RegisterTree(tree);
 
         if (RunStats.Instance != null) RunStats.Instance.RegisterPlant(variant);
+        OnTreePlanted?.Invoke(tree);
 
         int left = inventory.CountItem(itemId);
         ShowHint(left > 0

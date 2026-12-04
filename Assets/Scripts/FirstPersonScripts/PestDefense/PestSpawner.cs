@@ -271,6 +271,35 @@ public class PestSpawner : MonoBehaviour
         }
     }
 
+    /// <summary>Memunculkan 1 hama tutorial di Day 1 yang langsung mengincar pohon tutorial.</summary>
+    public PestEnemy SpawnTutorialPest(TreeDurability targetTree, Vector3 worldPosition)
+    {
+        if (pestPrefab == null) return null;
+        if (game == null) game = PestDefenseGame.Instance;
+
+        float groundY = GridOverlay.SampleGroundHeight(worldPosition, worldPosition.y);
+        Vector3 spawnPos = new Vector3(worldPosition.x, groundY, worldPosition.z);
+        Vector3 look = targetTree != null ? targetTree.transform.position - spawnPos : Vector3.forward;
+        look.y = 0f;
+        Quaternion rot = look.sqrMagnitude > 0.01f
+            ? Quaternion.LookRotation(look.normalized, Vector3.up)
+            : Quaternion.identity;
+
+        GameObject pestObject = Instantiate(pestPrefab, spawnPos, rot, pestParent);
+        pestObject.name = "TutorialPest_" + (++spawnedCount);
+
+        PestEnemy pest = pestObject.GetComponent<PestEnemy>();
+        if (pest != null)
+        {
+            alivePests.Add(pest);
+            pest.Initialize(game);
+            pest.LockTutorialTarget(targetTree);
+            onSpawned?.Invoke(pest);
+        }
+
+        return pest;
+    }
+
     public void StopSpawning(string reason)
     {
         if (phase == Phase.Done) return;

@@ -56,6 +56,7 @@ public class GameFlowManager : MonoBehaviour
             Debug.LogError("PauseMenuUI harus terpasang di scene beserta PauseCanvas.", this);
 
         if (GetComponent<WeatherSystem>() == null) gameObject.AddComponent<WeatherSystem>();
+        if (GetComponent<TutorialQuestManager>() == null) gameObject.AddComponent<TutorialQuestManager>();
 
         GameLevel.Apply(day);
         GameSettings.Apply();

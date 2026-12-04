@@ -52,6 +52,21 @@ public class ShopPanel : MonoBehaviour
     public bool IsOpen => root != null && root.activeSelf;
     public static bool AnyOpen => Instance != null && Instance.IsOpen;
 
+    public static event System.Action OnShopOpened;
+    public static event System.Action<string, bool> OnTransactionCompleted;
+
+    const string SkipConfirmPrefKey = "GG.Shop.SkipConfirm";
+
+    public static bool SkipConfirm
+    {
+        get => PlayerPrefs.GetInt(SkipConfirmPrefKey, 0) == 1;
+        set
+        {
+            PlayerPrefs.SetInt(SkipConfirmPrefKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
+
     class Row
     {
         public string itemId;
@@ -88,6 +103,7 @@ public class ShopPanel : MonoBehaviour
         Weapon.SetLevel(Weapon.Level + 1);
         ShowMessage("Pestisida naik ke Lv " + Weapon.Level + " (-" + price + " koin).",
             new Color(0.72f, 1f, 0.76f));
+        OnTransactionCompleted?.Invoke(UpgradeId, true);
         Refresh();
     }
 
@@ -109,7 +125,7 @@ public class ShopPanel : MonoBehaviour
                                       currency.CanAfford(Weapon.NextUpgradePrice);
     }
 
-    static readonly Color RowColor =new Color(0.10f, 0.13f, 0.16f, 0.96f);
+    static readonly Color RowColor = new Color(0.10f, 0.13f, 0.16f, 0.96f);
     static readonly Color RowColorAlt = new Color(0.13f, 0.17f, 0.20f, 0.96f);
     static readonly Color BuyColor = new Color(0.16f, 0.45f, 0.26f, 1f);
     static readonly Color SellColor = new Color(0.52f, 0.37f, 0.12f, 1f);
@@ -121,6 +137,18 @@ public class ShopPanel : MonoBehaviour
     bool showingBuy = true;
     float messageUntil;
     float nextRefresh;
+
+    // Confirmation card (runtime modal inside ShopPanel)
+    GameObject confirmOverlay;
+    TextMeshProUGUI confirmTitle;
+    TextMeshProUGUI confirmBody;
+    TextMeshProUGUI confirmYesLabel;
+    Image confirmYesImage;
+    Image dontAskBoxImage;
+    TextMeshProUGUI dontAskMark;
+    Button resetConfirmButton;
+    Row pendingRow;
+    bool dontAskChecked;
 
     void Awake()
     {
@@ -159,14 +187,48 @@ public class ShopPanel : MonoBehaviour
         if (currency == null) currency = CurrencySystem.Instance;
 
         SetVisible(true);
+        CloseConfirm();
         BuildRows();
+        EnsureResetConfirmButton();
         ShowPage(true);
         ShowMessage("Pilih bibit untuk ditanam, atau jual hasil panen.", new Color(0.82f, 0.9f, 1f));
         Refresh();
+        OnShopOpened?.Invoke();
+    }
+
+    public bool IsConfirmOpen => confirmOverlay != null && confirmOverlay.activeSelf;
+
+    public RectTransform GetTutorialTargetButtonRect()
+    {
+        if (IsConfirmOpen)
+        {
+            Transform yes = confirmOverlay.transform.Find("Card/ConfirmButton");
+            if (yes != null) return (RectTransform)yes;
+        }
+
+        if (!showingBuy && buyTabButton != null)
+            return (RectTransform)buyTabButton.transform;
+
+        for (int i = 0; i < rows.Count; i++)
+        {
+            Row r = rows[i];
+            if (r != null && r.buy && r.button != null && r.button.interactable && GameItems.IsSeed(r.itemId))
+                return (RectTransform)r.button.transform;
+        }
+
+        for (int i = 0; i < rows.Count; i++)
+        {
+            Row r = rows[i];
+            if (r != null && r.buy && r.button != null && r.button.interactable)
+                return (RectTransform)r.button.transform;
+        }
+
+        return null;
     }
 
     public void Close()
     {
+        CloseConfirm();
         SetVisible(false);
     }
 
@@ -461,6 +523,60 @@ public class ShopPanel : MonoBehaviour
         if (currency == null) currency = CurrencySystem.Instance;
         if (inventory == null || currency == null) return;
 
+        // Pre-validate before showing confirmation so impossible clicks fail immediately.
+        if (!CanExecuteRow(row, out string failMessage))
+        {
+            if (!string.IsNullOrEmpty(failMessage))
+                ShowMessage(failMessage, new Color(1f, 0.7f, 0.6f));
+            return;
+        }
+
+        if (SkipConfirm)
+        {
+            ExecuteRow(row);
+            return;
+        }
+
+        OpenConfirm(row);
+    }
+
+    bool CanExecuteRow(Row row, out string failMessage)
+    {
+        failMessage = null;
+        if (row.itemId == UpgradeId)
+        {
+            if (Weapon == null || !Weapon.CanUpgrade) return false;
+            if (!currency.CanAfford(Weapon.NextUpgradePrice))
+            {
+                failMessage = "Koin tidak cukup.";
+                return false;
+            }
+            return true;
+        }
+
+        if (row.buy)
+        {
+            if (!currency.CanAfford(row.price))
+            {
+                failMessage = "Koin tidak cukup.";
+                return false;
+            }
+            return true;
+        }
+
+        if (inventory.CountItem(row.itemId) <= 0)
+        {
+            failMessage = "Tidak ada " + ItemName(row.itemId) + " untuk dijual.";
+            return false;
+        }
+
+        return true;
+    }
+
+    void ExecuteRow(Row row)
+    {
+        if (row == null) return;
+
         if (row.itemId == UpgradeId)
         {
             BuyUpgrade();
@@ -485,6 +601,7 @@ public class ShopPanel : MonoBehaviour
 
             ShowMessage("Membeli " + amount + " " + ItemName(row.itemId) + " (-" + row.price + " koin).",
                 new Color(0.72f, 1f, 0.76f));
+            OnTransactionCompleted?.Invoke(row.itemId, true);
         }
         else
         {
@@ -500,9 +617,295 @@ public class ShopPanel : MonoBehaviour
             currency.Add(row.price);
             ShowMessage("Menjual 1 " + ItemName(row.itemId) + " (+" + row.price + " koin).",
                 new Color(0.72f, 1f, 0.76f));
+            OnTransactionCompleted?.Invoke(row.itemId, false);
         }
 
         Refresh();
+    }
+
+    // ------------------------------------------------------------------
+    // Confirmation Card (Buy / Sell + "Don't ask again")
+    // ------------------------------------------------------------------
+    void OpenConfirm(Row row)
+    {
+        EnsureConfirmCard();
+        if (confirmOverlay == null)
+        {
+            ExecuteRow(row);
+            return;
+        }
+
+        pendingRow = row;
+        dontAskChecked = false;
+        RefreshDontAskVisual();
+
+        bool isUpgrade = row.itemId == UpgradeId;
+        int price = isUpgrade && Weapon != null ? Weapon.NextUpgradePrice : row.price;
+        int amount = row.itemId == GameItems.SpecialSpray ? SpecialPack : 1;
+        string displayName = isUpgrade && Weapon != null
+            ? "Pesticide Upgrade (Lv " + (Weapon.Level + 1) + ")"
+            : (row.name != null && !string.IsNullOrEmpty(row.name.text) ? row.name.text : ItemName(row.itemId));
+
+        int currentCoins = currency != null ? currency.coins : 0;
+        int nextCoins = row.buy ? currentCoins - price : currentCoins + price;
+
+        if (confirmTitle != null)
+            confirmTitle.text = row.buy ? "CONFIRM PURCHASE" : "CONFIRM SALE";
+
+        if (confirmBody != null)
+        {
+            string qtyText = (!isUpgrade && amount > 1) ? (" x" + amount) : "";
+            string sign = row.buy ? "-" : "+";
+            confirmBody.text = displayName + qtyText + "\n" +
+                               "Price: " + sign + price + " coins\n" +
+                               "Coins: " + currentCoins + " -> " + nextCoins;
+        }
+
+        if (confirmYesLabel != null)
+            confirmYesLabel.text = row.buy ? "YES, BUY" : "YES, SELL";
+
+        if (confirmYesImage != null)
+        {
+            Sprite yesSprite = row.buy
+                ? (buyTabButton != null && buyTabButton.image != null ? buyTabButton.image.sprite : null)
+                : sellButtonSprite;
+            confirmYesImage.sprite = yesSprite;
+            confirmYesImage.type = yesSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            confirmYesImage.pixelsPerUnitMultiplier = 7f;
+            confirmYesImage.color = yesSprite != null ? Color.white : (row.buy ? BuyColor : SellColor);
+        }
+
+        confirmOverlay.transform.SetAsLastSibling();
+        confirmOverlay.SetActive(true);
+    }
+
+    void CloseConfirm()
+    {
+        pendingRow = null;
+        if (confirmOverlay != null) confirmOverlay.SetActive(false);
+    }
+
+    void ConfirmPending()
+    {
+        Row row = pendingRow;
+        if (dontAskChecked) SkipConfirm = true;
+        CloseConfirm();
+        RefreshResetConfirmButton();
+        if (row != null) ExecuteRow(row);
+    }
+
+    void ToggleDontAsk()
+    {
+        dontAskChecked = !dontAskChecked;
+        RefreshDontAskVisual();
+    }
+
+    void RefreshDontAskVisual()
+    {
+        if (dontAskBoxImage != null)
+            dontAskBoxImage.color = dontAskChecked
+                ? new Color(0.22f, 0.68f, 0.34f, 1f)
+                : new Color(0.18f, 0.22f, 0.26f, 1f);
+        if (dontAskMark != null)
+            dontAskMark.text = dontAskChecked ? "V" : "";
+    }
+
+    void EnsureConfirmCard()
+    {
+        if (confirmOverlay != null || root == null) return;
+
+        Transform parent = root.transform.parent != null ? root.transform.parent : root.transform;
+        confirmOverlay = new GameObject("ShopConfirmOverlay", typeof(RectTransform), typeof(Image), typeof(Button));
+        confirmOverlay.layer = LayerMask.NameToLayer("UI");
+        RectTransform overlayRect = (RectTransform)confirmOverlay.transform;
+        overlayRect.SetParent(parent, false);
+        Stretch(overlayRect);
+
+        Image dim = confirmOverlay.GetComponent<Image>();
+        dim.color = new Color(0f, 0f, 0f, 0.62f);
+        Button dimBtn = confirmOverlay.GetComponent<Button>();
+        dimBtn.transition = Selectable.Transition.None;
+        dimBtn.onClick.AddListener(CloseConfirm);
+
+        // Card container
+        RectTransform cardRect = MakeRect("Card", confirmOverlay.transform);
+        cardRect.anchorMin = new Vector2(0.5f, 0.5f);
+        cardRect.anchorMax = new Vector2(0.5f, 0.5f);
+        cardRect.pivot = new Vector2(0.5f, 0.5f);
+        cardRect.sizeDelta = new Vector2(640f, 410f);
+        Image cardBg = cardRect.gameObject.AddComponent<Image>();
+        cardBg.color = new Color(0.11f, 0.14f, 0.18f, 0.98f);
+
+        // Title
+        RectTransform titleRect = MakeRect("Title", cardRect);
+        titleRect.anchorMin = new Vector2(0f, 1f);
+        titleRect.anchorMax = new Vector2(1f, 1f);
+        titleRect.pivot = new Vector2(0.5f, 1f);
+        titleRect.sizeDelta = new Vector2(-48f, 54f);
+        titleRect.anchoredPosition = new Vector2(0f, -24f);
+        confirmTitle = titleRect.gameObject.AddComponent<TextMeshProUGUI>();
+        confirmTitle.font = UIFonts.Headline != null ? UIFonts.Headline : UIFonts.Bold;
+        confirmTitle.fontSize = 34;
+        confirmTitle.alignment = TextAlignmentOptions.Center;
+        confirmTitle.color = new Color(1f, 0.95f, 0.80f, 1f);
+        confirmTitle.raycastTarget = false;
+
+        // Body
+        RectTransform bodyRect = MakeRect("Body", cardRect);
+        bodyRect.anchorMin = new Vector2(0f, 1f);
+        bodyRect.anchorMax = new Vector2(1f, 1f);
+        bodyRect.pivot = new Vector2(0.5f, 1f);
+        bodyRect.sizeDelta = new Vector2(-56f, 130f);
+        bodyRect.anchoredPosition = new Vector2(0f, -92f);
+        confirmBody = bodyRect.gameObject.AddComponent<TextMeshProUGUI>();
+        confirmBody.font = UIFonts.Bold != null ? UIFonts.Bold : UIFonts.Body;
+        confirmBody.fontSize = 26;
+        confirmBody.alignment = TextAlignmentOptions.Center;
+        confirmBody.color = new Color(0.92f, 0.96f, 0.98f, 1f);
+        confirmBody.raycastTarget = false;
+
+        // "Don't ask again" touch-friendly toggle row
+        RectTransform toggleRect = MakeRect("DontAskRow", cardRect);
+        toggleRect.anchorMin = new Vector2(0.5f, 0f);
+        toggleRect.anchorMax = new Vector2(0.5f, 0f);
+        toggleRect.pivot = new Vector2(0.5f, 0f);
+        toggleRect.sizeDelta = new Vector2(520f, 54f);
+        toggleRect.anchoredPosition = new Vector2(0f, 114f);
+        Image toggleBg = toggleRect.gameObject.AddComponent<Image>();
+        toggleBg.color = new Color(1f, 1f, 1f, 0.06f);
+        Button toggleBtn = toggleRect.gameObject.AddComponent<Button>();
+        toggleBtn.transition = Selectable.Transition.ColorTint;
+        toggleBtn.onClick.AddListener(ToggleDontAsk);
+
+        RectTransform boxRect = MakeRect("CheckBox", toggleRect);
+        boxRect.anchorMin = new Vector2(0f, 0.5f);
+        boxRect.anchorMax = new Vector2(0f, 0.5f);
+        boxRect.pivot = new Vector2(0f, 0.5f);
+        boxRect.sizeDelta = new Vector2(36f, 36f);
+        boxRect.anchoredPosition = new Vector2(18f, 0f);
+        dontAskBoxImage = boxRect.gameObject.AddComponent<Image>();
+        dontAskBoxImage.raycastTarget = false;
+
+        RectTransform markRect = MakeRect("Mark", boxRect);
+        Stretch(markRect);
+        dontAskMark = markRect.gameObject.AddComponent<TextMeshProUGUI>();
+        dontAskMark.font = UIFonts.Bold;
+        dontAskMark.fontSize = 24;
+        dontAskMark.alignment = TextAlignmentOptions.Center;
+        dontAskMark.color = Color.white;
+        dontAskMark.raycastTarget = false;
+
+        RectTransform toggleLblRect = MakeRect("Label", toggleRect);
+        toggleLblRect.anchorMin = new Vector2(0f, 0f);
+        toggleLblRect.anchorMax = new Vector2(1f, 1f);
+        toggleLblRect.offsetMin = new Vector2(68f, 0f);
+        toggleLblRect.offsetMax = new Vector2(-12f, 0f);
+        TextMeshProUGUI toggleLbl = toggleLblRect.gameObject.AddComponent<TextMeshProUGUI>();
+        toggleLbl.font = UIFonts.Body;
+        toggleLbl.fontSize = 22;
+        toggleLbl.alignment = TextAlignmentOptions.MidlineLeft;
+        toggleLbl.color = new Color(0.84f, 0.90f, 0.92f, 1f);
+        toggleLbl.text = "Don't ask again";
+        toggleLbl.raycastTarget = false;
+
+        // Cancel button
+        Sprite redSprite = closeButton != null && closeButton.image != null ? closeButton.image.sprite : null;
+        CreateConfirmButton(cardRect, "CancelButton", "CANCEL", new Vector2(-145f, 28f),
+            redSprite, new Color(0.62f, 0.22f, 0.22f, 1f), CloseConfirm, out _, out _);
+
+        // Confirm button
+        Sprite greenSprite = buyTabButton != null && buyTabButton.image != null ? buyTabButton.image.sprite : null;
+        CreateConfirmButton(cardRect, "ConfirmButton", "YES, BUY", new Vector2(145f, 28f),
+            greenSprite, BuyColor, ConfirmPending, out confirmYesImage, out confirmYesLabel);
+
+        confirmOverlay.SetActive(false);
+    }
+
+    void CreateConfirmButton(Transform parent, string name, string text, Vector2 pos,
+        Sprite sprite, Color fallbackColor, UnityEngine.Events.UnityAction onClick,
+        out Image imgOut, out TextMeshProUGUI labelOut)
+    {
+        RectTransform rect = MakeRect(name, parent);
+        rect.anchorMin = new Vector2(0.5f, 0f);
+        rect.anchorMax = new Vector2(0.5f, 0f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.sizeDelta = new Vector2(250f, 68f);
+        rect.anchoredPosition = pos;
+
+        imgOut = rect.gameObject.AddComponent<Image>();
+        imgOut.sprite = sprite;
+        imgOut.type = sprite != null ? Image.Type.Sliced : Image.Type.Simple;
+        imgOut.pixelsPerUnitMultiplier = 7f;
+        imgOut.color = sprite != null ? Color.white : fallbackColor;
+
+        Button btn = rect.gameObject.AddComponent<Button>();
+        btn.targetGraphic = imgOut;
+        btn.onClick.AddListener(onClick);
+
+        RectTransform lblRect = MakeRect("Label", rect);
+        lblRect.anchorMin = Vector2.zero;
+        lblRect.anchorMax = Vector2.one;
+        lblRect.offsetMin = new Vector2(8f, 10f);
+        lblRect.offsetMax = new Vector2(-8f, -4f);
+
+        labelOut = lblRect.gameObject.AddComponent<TextMeshProUGUI>();
+        labelOut.font = UIFonts.Bold;
+        labelOut.fontSize = 24;
+        labelOut.alignment = TextAlignmentOptions.Center;
+        labelOut.color = Color.white;
+        if (labelOut.fontSharedMaterial != null)
+        {
+            labelOut.outlineWidth = 0.18f;
+            labelOut.outlineColor = new Color32(16, 22, 18, 235);
+        }
+        labelOut.text = text;
+        labelOut.raycastTarget = false;
+    }
+
+    void EnsureResetConfirmButton()
+    {
+        if (resetConfirmButton != null || root == null)
+        {
+            RefreshResetConfirmButton();
+            return;
+        }
+
+        RectTransform rect = MakeRect("ResetConfirmButton", root.transform);
+        rect.anchorMin = new Vector2(1f, 0f);
+        rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(1f, 0f);
+        rect.sizeDelta = new Vector2(230f, 38f);
+        rect.anchoredPosition = new Vector2(-24f, 14f);
+
+        Image bg = rect.gameObject.AddComponent<Image>();
+        bg.color = new Color(0.20f, 0.25f, 0.30f, 0.85f);
+
+        resetConfirmButton = rect.gameObject.AddComponent<Button>();
+        resetConfirmButton.targetGraphic = bg;
+        resetConfirmButton.onClick.AddListener(() =>
+        {
+            SkipConfirm = false;
+            RefreshResetConfirmButton();
+            ShowMessage("Buy/sell confirmation re-enabled.", new Color(0.82f, 0.94f, 1f));
+        });
+
+        RectTransform lblRect = MakeRect("Label", rect);
+        Stretch(lblRect);
+        TextMeshProUGUI lbl = lblRect.gameObject.AddComponent<TextMeshProUGUI>();
+        lbl.font = UIFonts.Body;
+        lbl.fontSize = 18;
+        lbl.alignment = TextAlignmentOptions.Center;
+        lbl.color = new Color(0.85f, 0.92f, 0.96f, 1f);
+        lbl.text = "Re-enable Confirm";
+        lbl.raycastTarget = false;
+
+        RefreshResetConfirmButton();
+    }
+
+    void RefreshResetConfirmButton()
+    {
+        if (resetConfirmButton != null)
+            resetConfirmButton.gameObject.SetActive(SkipConfirm);
     }
 
     string ItemName(string itemId)
@@ -537,6 +940,8 @@ public class ShopPanel : MonoBehaviour
 
         if (coinsText != null)
             coinsText.text = (currency != null ? currency.coins : 0) + " koin";
+
+        RefreshResetConfirmButton();
 
         for (int i = 0; i < rows.Count; i++)
         {

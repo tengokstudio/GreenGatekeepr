@@ -21,8 +21,11 @@ public class DayCycleManager : MonoBehaviour
     [Tooltip("Total hari permainan.")]
     public int totalDays = 5;
 
-    [Tooltip("Jam awal hari (0-23).")]
+    [Tooltip("Jam awal hari (0-23). Default 6 = 6 AM.")]
     public int startHour = 6;
+
+    [Tooltip("Jam akhir hari / istirahat otomatis (0-23). Default 22 = 10 PM.")]
+    public int endHour = 22;
 
     [Tooltip("Target pohon tanam untuk menang.")]
     public int targetTrees = 100;
@@ -31,6 +34,8 @@ public class DayCycleManager : MonoBehaviour
     public int currentDay = 1;
     public float dayElapsed;
     public bool finished;
+
+    public bool IsTransitioning { get; private set; }
 
     public event Action<int> DayStarted;
     public event Action RunTimeUp;
@@ -44,24 +49,37 @@ public class DayCycleManager : MonoBehaviour
         }
     }
 
+    /// <summary>Jam in-game saat ini dalam skala 24 jam (default 6.0 -> 22.0).</summary>
+    public float CurrentHour
+    {
+        get
+        {
+            int span = Mathf.Max(1, endHour - startHour);
+            return startHour + DayProgress * span;
+        }
+    }
+
     public bool TimeUp => finished;
 
-    public string DayLabel => "HARI " + currentDay + " / " + totalDays;
+    public string DayLabel => "DAY " + currentDay + " / " + totalDays;
 
-    /// <summary>Jam in-game dalam format HH:MM.</summary>
+    /// <summary>Jam in-game bulat format AM/PM (contoh: "6 AM", "12 PM", "10 PM").</summary>
     public string ClockLabel
     {
         get
         {
-            float t = DayProgress;
-            int totalMinutes = Mathf.FloorToInt(startHour * 60f + t * 24f * 60f);
-            totalMinutes %= 24 * 60;
-            if (totalMinutes < 0) totalMinutes += 24 * 60;
-
-            int hour = totalMinutes / 60;
-            int minute = totalMinutes % 60;
-            return hour.ToString("00") + ":" + minute.ToString("00");
+            int hour = Mathf.Clamp(Mathf.FloorToInt(CurrentHour), startHour, endHour);
+            return FormatHourAmPm(hour);
         }
+    }
+
+    public static string FormatHourAmPm(int hour24)
+    {
+        int h = ((hour24 % 24) + 24) % 24;
+        if (h == 0) return "12 AM";
+        if (h < 12) return h + " AM";
+        if (h == 12) return "12 PM";
+        return (h - 12) + " PM";
     }
 
     void Awake()
@@ -76,30 +94,59 @@ public class DayCycleManager : MonoBehaviour
 
     void Update()
     {
-        if (finished) return;
+        if (finished || IsTransitioning) return;
         if (dayLengthSeconds <= 0.01f) return;
 
         // Edit mode isometric menghentikan waktu (sesuai permintaan).
         PestDefenseGame game = PestDefenseGame.Instance;
         if (game != null && game.EditMode) return;
 
+        // Selama tutorial hari pertama, tahan jam di 6 AM supaya pemain baru tidak kehabisan waktu.
+        if (currentDay == 1 && TutorialQuestManager.Instance != null && TutorialQuestManager.Instance.IsTutorialActive)
+            return;
+
         dayElapsed += Time.deltaTime;
 
-        while (dayElapsed >= dayLengthSeconds && !finished)
+        if (dayElapsed >= dayLengthSeconds)
         {
-            dayElapsed -= dayLengthSeconds;
+            dayElapsed = dayLengthSeconds;
 
             if (currentDay >= totalDays)
             {
-                dayElapsed = dayLengthSeconds;
                 finished = true;
                 if (RunTimeUp != null) RunTimeUp.Invoke();
                 return;
             }
 
-            currentDay++;
-            if (DayStarted != null) DayStarted.Invoke(currentDay);
+            BeginNextDayTransition();
         }
+    }
+
+    void BeginNextDayTransition()
+    {
+        IsTransitioning = true;
+        int nextDay = currentDay + 1;
+
+        DayTransitionOverlay overlay = DayTransitionOverlay.Ensure();
+        if (overlay == null)
+        {
+            CompleteAdvanceToDay(nextDay);
+            IsTransitioning = false;
+            return;
+        }
+
+        overlay.Play(
+            nextDay,
+            () => CompleteAdvanceToDay(nextDay),
+            () => IsTransitioning = false);
+    }
+
+    void CompleteAdvanceToDay(int nextDay)
+    {
+        currentDay = nextDay;
+        dayElapsed = 0f;
+        if (DayStarted != null) DayStarted.Invoke(currentDay);
+        if (GameFlowManager.Instance != null) GameFlowManager.Instance.Autosave();
     }
 
     /// <summary>Dipanggil SaveLoader saat memuat progress.</summary>
@@ -108,6 +155,7 @@ public class DayCycleManager : MonoBehaviour
         currentDay = Mathf.Clamp(day, 1, Mathf.Max(1, totalDays));
         dayElapsed = Mathf.Clamp(elapsed, 0f, Mathf.Max(0.01f, dayLengthSeconds));
         finished = timeUp;
+        IsTransitioning = false;
     }
 
     public void ResetRun()
@@ -115,5 +163,6 @@ public class DayCycleManager : MonoBehaviour
         currentDay = 1;
         dayElapsed = 0f;
         finished = false;
+        IsTransitioning = false;
     }
 }

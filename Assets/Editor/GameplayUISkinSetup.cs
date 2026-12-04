@@ -48,7 +48,7 @@ public static class GameplayUISkinSetup
                 new[] { "LeafFrameGreen", "LeafFrameRed", "LeafFrameLight", "WaterButton", "FertilizerButton", "FrameBlue" },
                 new[] { "PlantCircle", "AttackCircle", "FrameRed", "FrameAmber", "FrameGreen", "FrameDisabled" },
                 new[] { "IconSprout", "CircleRed", "FrameCream", "IconFertilizer", "IconAcorn", "IconWater" },
-                new[] { "", "", "IconInventory", "IconWateringCan", "IconPineCone", "IconSeed" }
+                new[] { "", "", "IconSunLamp", "IconWateringCan", "IconPineCone", "IconSeed" }
             };
             int[] tops = { 0, 1100, 2070, 3100 }, bottoms = { 1080, 2040, 3060, 3900 };
             // The artwork is not an equal-width grid. These gutters exclude neighbouring
@@ -63,9 +63,14 @@ public static class GameplayUISkinSetup
                 int bottom = name == "IconSprout" ? 2750 : name == "CircleRed" ? 2940 : bottoms[row];
                 var rect = Trim(pixels, w, h, columns[col] * w / 5561, columns[col + 1] * w / 5561,
                     tops[row] * h / 4417, bottom * h / 4417);
-                bool slice = name.StartsWith("Frame");
+                Vector4 border = Vector4.zero;
+                if (name == "FrameDisabled")
+                    border = new Vector4(135f, 150f, 135f, 135f);
+                else if (name.StartsWith("Frame"))
+                    // Asymmetric 9-slice: bottom 3D bevel lip is thicker than top/sides.
+                    border = new Vector4(150f, 200f, 150f, 145f);
                 entries.Add(new SpriteMetaData { name = name, rect = rect, alignment = 0,
-                    pivot = Vector2.one * .5f, border = slice ? Vector4.one * 130f : Vector4.zero });
+                    pivot = Vector2.one * .5f, border = border });
             }
             ConfigureImporter(Sheet, entries.ToArray(), 4096);
         }
@@ -77,7 +82,7 @@ public static class GameplayUISkinSetup
             ImageConversion.LoadImage(texture, File.ReadAllBytes(SlotSheet));
             var rect = Trim(texture.GetPixels32(), texture.width, texture.height, 0, texture.width, 0, texture.height);
             ConfigureImporter(SlotSheet, new[] { new SpriteMetaData { name = "InventorySlotFrame", rect = rect,
-                alignment = 0, pivot = Vector2.one * .5f, border = Vector4.one * 100f } }, 1024);
+                alignment = 0, pivot = Vector2.one * .5f, border = new Vector4(135f, 135f, 135f, 135f) } }, 1024);
         }
         finally { Object.DestroyImmediate(texture); }
     }
@@ -138,7 +143,7 @@ public static class GameplayUISkinSetup
         EditPrefab("InventorySlot", root => {
             var image = root.GetComponent<Image>();
             image.sprite = frame; image.color = Color.white; image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = 4f;
+            image.pixelsPerUnitMultiplier = 6f;
             var icon = root.transform.Find("Icon").GetComponent<Image>();
             icon.preserveAspect = true;
             var label = root.transform.Find("Name").GetComponent<TMP_Text>();
@@ -148,21 +153,27 @@ public static class GameplayUISkinSetup
             label.rectTransform.sizeDelta = new Vector2(-8f, 28f);
             var count = root.transform.Find("Count").GetComponent<TMP_Text>();
             count.color = new Color32(255, 247, 221, 255);
-            count.outlineWidth = 0;
+            count.font = UIFonts.Bold;
         });
     }
 
     static void SkinRowPrefab()
     {
         EditPrefab("ShopRow", root => {
-            Style(root.transform.Find("Action").GetComponent<Button>(), "FrameGreen", true);
+            var btn = root.transform.Find("Action").GetComponent<Button>();
+            Style(btn, "FrameGreen", true, 7f);
+            StyleLabel(btn, 8f, 10f, 8f, 4f);
             root.transform.Find("Icon").GetComponent<Image>().preserveAspect = true;
         });
     }
 
     static void SkinCardPrefab()
     {
-        EditPrefab("DecomposerCard", root => Style(root.transform.Find("Action").GetComponent<Button>(), "FrameGreen", true));
+        EditPrefab("DecomposerCard", root => {
+            var btn = root.transform.Find("Action").GetComponent<Button>();
+            Style(btn, "FrameGreen", true, 6.5f);
+            StyleLabel(btn, 10f, 12f, 10f, 6f);
+        });
     }
 
     static void ApplyScene()
@@ -172,20 +183,34 @@ public static class GameplayUISkinSetup
         {
             string name = def.id == "seed_pohon" ? "IconAcorn" : def.id == "seed_pine" ? "IconPineCone" :
                 def.id == "seed_sawit" ? "IconSeed" : def.id == "fertilizer" ? "IconFertilizer" :
-                def.id == "watering_can" ? "IconWateringCan" : null;
-            if (name != null) def.icon = sprites[name];
+                def.id == "watering_can" ? "IconWateringCan" : def.id == "sun_lamp" ? "IconSunLamp" : null;
+            if (name != null && sprites.ContainsKey(name)) def.icon = sprites[name];
         }
         EditorUtility.SetDirty(inv);
         var ui = Object.FindFirstObjectByType<InventoryUI>(FindObjectsInactive.Include);
-        Style(ui.closeButton, "FrameRed", false);
-        Style(ui.tabButton, "FrameGreen", true);
+        Style(ui.closeButton, "FrameRed", true, 7.5f);
+        StyleLabel(ui.closeButton, 4f, 8f, 4f, 4f);
+        Style(ui.tabButton, "FrameGreen", true, 7f);
+        // Remove mistaken SunLamp icon on Inventory tab; use crisp left/right arrow label instead.
+        var oldIcon = ui.tabButton.transform.Find("SkinIcon");
+        if (oldIcon != null) Object.DestroyImmediate(oldIcon.gameObject);
         var tabRect = (RectTransform)ui.tabButton.transform;
-        tabRect.sizeDelta = new Vector2(90f, 112f);
-        Icon(ui.tabButton.transform, "IconInventory", new Vector2(60, 68), new Vector2(0, 12));
-        var tabLabel = ui.tabLabel.rectTransform;
-        tabLabel.anchorMin = new Vector2(0, 0); tabLabel.anchorMax = new Vector2(1, 0);
-        tabLabel.pivot = new Vector2(.5f, 0); tabLabel.sizeDelta = new Vector2(0, 30);
-        tabLabel.anchoredPosition = new Vector2(0, 2);
+        tabRect.sizeDelta = new Vector2(76f, 112f);
+        var tabLabel = ui.tabLabel;
+        if (tabLabel != null)
+        {
+            var tabLabelRect = tabLabel.rectTransform;
+            tabLabelRect.anchorMin = Vector2.zero;
+            tabLabelRect.anchorMax = Vector2.one;
+            tabLabelRect.pivot = new Vector2(0.5f, 0.5f);
+            tabLabelRect.offsetMin = new Vector2(4f, 10f);
+            tabLabelRect.offsetMax = new Vector2(-4f, -4f);
+            tabLabel.font = UIFonts.Headline != null ? UIFonts.Headline : UIFonts.Bold;
+            tabLabel.fontSize = 42;
+            tabLabel.alignment = TextAlignmentOptions.Center;
+            tabLabel.color = Color.white;
+            tabLabel.text = "<";
+        }
 
         foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
         {
@@ -206,28 +231,41 @@ public static class GameplayUISkinSetup
                         label.fontSize = 25;
                     }
                 }
-                else if (button.name == "CameraModeButton") Style(button, "FrameGreen", false);
+                else if (button.name == "CameraModeButton")
+                {
+                    Style(button, "FrameGreen", true, 7f);
+                    StyleLabel(button, 12f, 12f, 12f, 6f);
+                }
                 else if (button.name == "EditButton")
                 {
-                    Style(button, "FrameGreen", true);
-                    Icon(button.transform, "IconSprout", new Vector2(48, 48), new Vector2(-72, 0));
+                    Style(button, "FrameGreen", true, 7f);
+                    Icon(button.transform, "IconSprout", new Vector2(44, 44), new Vector2(-70, 3));
                     var label = button.GetComponentInChildren<TMP_Text>();
-                    label.rectTransform.offsetMin = new Vector2(64, 6);
-                    label.rectTransform.offsetMax = new Vector2(-12, -6);
+                    if (label != null)
+                    {
+                        label.rectTransform.offsetMin = new Vector2(60, 10);
+                        label.rectTransform.offsetMax = new Vector2(-12, -4);
+                        label.color = Color.white;
+                    }
                 }
             }
         }
         var shop = Object.FindFirstObjectByType<ShopPanel>(FindObjectsInactive.Include);
-        Style(shop.closeButton, "FrameRed", false);
-        Style(shop.buyTabButton, "FrameGreen", true);
-        Style(shop.sellTabButton, "FrameAmber", true);
+        Style(shop.closeButton, "FrameRed", true, 7.5f);
+        StyleLabel(shop.closeButton, 4f, 8f, 4f, 4f);
+        Style(shop.buyTabButton, "FrameGreen", true, 7f);
+        StyleLabel(shop.buyTabButton, 10f, 10f, 10f, 4f);
+        Style(shop.sellTabButton, "FrameAmber", true, 7f);
+        StyleLabel(shop.sellTabButton, 10f, 10f, 10f, 4f);
         var data = new SerializedObject(shop);
         data.FindProperty("sellButtonSprite").objectReferenceValue = sprites["FrameAmber"];
         data.ApplyModifiedPropertiesWithoutUndo();
         var compost = Object.FindFirstObjectByType<DecomposerPanel>(FindObjectsInactive.Include);
-        Style(compost.closeButton, "FrameRed", false);
+        Style(compost.closeButton, "FrameRed", true, 7.5f);
+        StyleLabel(compost.closeButton, 4f, 8f, 4f, 4f);
         var care = Object.FindFirstObjectByType<TreeCarePanel>(FindObjectsInactive.Include);
-        Style(care.closeButton, "FrameRed", false);
+        Style(care.closeButton, "FrameRed", true, 7.5f);
+        StyleLabel(care.closeButton, 4f, 8f, 4f, 4f);
         Style(care.waterButton, "WaterButton", false);
         Style(care.fertilizerButton, "FertilizerButton", false);
         // The badges occupy the upper right. Keep labels in the clear center of the artwork.
@@ -239,10 +277,26 @@ public static class GameplayUISkinSetup
             label.enableAutoSizing = true; label.fontSizeMin = 12; label.fontSizeMax = 18;
             label.rectTransform.offsetMin = new Vector2(8, 12);
             label.rectTransform.offsetMax = new Vector2(-8, -35);
+            label.color = Color.white;
+        }
+
+        // Wire game-native frame sprites onto TutorialQuestManager
+        var flow = Object.FindFirstObjectByType<GameFlowManager>(FindObjectsInactive.Include);
+        if (flow != null)
+        {
+            var tutorial = flow.GetComponent<TutorialQuestManager>();
+            if (tutorial == null) tutorial = flow.gameObject.AddComponent<TutorialQuestManager>();
+            var tso = new SerializedObject(tutorial);
+            tso.FindProperty("cardFrameSprite").objectReferenceValue = sprites["FrameCream"];
+            tso.FindProperty("headerGreenSprite").objectReferenceValue = sprites["FrameGreen"];
+            tso.FindProperty("headerAmberSprite").objectReferenceValue = sprites["FrameAmber"];
+            tso.FindProperty("skipRedSprite").objectReferenceValue = sprites["FrameRed"];
+            tso.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(tutorial);
         }
     }
 
-    static void Style(Button button, string spriteName, bool sliced)
+    static void Style(Button button, string spriteName, bool sliced, float ppuMultiplier = 6.5f)
     {
         if (button == null || button.image == null) return;
         button.image.sprite = sprites[spriteName];
@@ -250,13 +304,27 @@ public static class GameplayUISkinSetup
         button.image.color = Color.white;
         button.image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
         button.image.preserveAspect = !sliced;
-        button.image.pixelsPerUnitMultiplier = 5f;
+        button.image.pixelsPerUnitMultiplier = ppuMultiplier;
         button.transition = Selectable.Transition.SpriteSwap;
         var state = button.spriteState;
         state.disabledSprite = sprites["FrameDisabled"];
         // Red is reserved for cancel/close, not for the pressed state of every action.
         state.highlightedSprite = null; state.pressedSprite = null; state.selectedSprite = null;
         button.spriteState = state;
+    }
+
+    static void StyleLabel(Button button, float left, float bottom, float right, float top)
+    {
+        if (button == null) return;
+        var label = button.GetComponentInChildren<TMP_Text>(true);
+        if (label == null) return;
+        var rt = label.rectTransform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = new Vector2(left, bottom);
+        rt.offsetMax = new Vector2(-right, -top);
+        label.font = UIFonts.Bold != null ? UIFonts.Bold : label.font;
+        label.color = Color.white;
     }
 
     static void Icon(Transform parent, string spriteName, Vector2 size, Vector2 position)

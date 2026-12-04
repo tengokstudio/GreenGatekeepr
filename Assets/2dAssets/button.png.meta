@@ -1,7 +1,10 @@
 fileFormatVersion: 2
 guid: 57adbe1e26e4e43498d2ff08bc04487c
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: 1126657661332685897
+    second: IconSunLamp
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -103,6 +106,19 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
@@ -229,7 +245,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 130, y: 130, z: 130, w: 130}
+      border: {x: 150, y: 200, z: 150, w: 145}
       customData: 
       outline: []
       physicsShape: []
@@ -295,7 +311,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 130, y: 130, z: 130, w: 130}
+      border: {x: 150, y: 200, z: 150, w: 145}
       customData: 
       outline: []
       physicsShape: []
@@ -317,7 +333,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 130, y: 130, z: 130, w: 130}
+      border: {x: 150, y: 200, z: 150, w: 145}
       customData: 
       outline: []
       physicsShape: []
@@ -339,7 +355,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 130, y: 130, z: 130, w: 130}
+      border: {x: 150, y: 200, z: 150, w: 145}
       customData: 
       outline: []
       physicsShape: []
@@ -361,7 +377,7 @@ TextureImporter:
         height: 723
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 130, y: 130, z: 130, w: 130}
+      border: {x: 135, y: 150, z: 135, w: 135}
       customData: 
       outline: []
       physicsShape: []
@@ -427,7 +443,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 130, y: 130, z: 130, w: 130}
+      border: {x: 150, y: 200, z: 150, w: 145}
       customData: 
       outline: []
       physicsShape: []
@@ -506,7 +522,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: IconInventory
+      name: IconSunLamp
       rect:
         serializedVersion: 2
         x: 1976
@@ -521,8 +537,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 20f4adbaefb399c50800000000000000
-      internalID: 6672430287917043458
+      spriteID: 94405377c21b2af00800000000000000
+      internalID: 1126657661332685897
       vertices: []
       indices: 
       edges: []
@@ -622,6 +638,7 @@ TextureImporter:
       IconPineCone: 1650807786679727994
       IconSeed: 4832107821166416975
       IconSprout: -8916968865370200169
+      IconSunLamp: 1126657661332685897
       IconWater: -9174428107320109757
       IconWateringCan: -3727241317175657770
       LeafFrameGreen: -1185948119364565788

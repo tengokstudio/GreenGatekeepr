@@ -75,6 +75,10 @@ public class SaveLoader : MonoBehaviour
 
         RestorePlantedTrees(data, game);
 
+        TutorialQuestManager tutorial = TutorialQuestManager.Instance;
+        if (tutorial == null) tutorial = Object.FindFirstObjectByType<TutorialQuestManager>(FindObjectsInactive.Include);
+        if (tutorial != null) tutorial.RestoreStep(data.tutorialStep);
+
         if (GameFlowManager.Instance != null)
             GameFlowManager.Instance.HandleSaveLoaded();
 
