@@ -100,7 +100,16 @@ public class PollutionFogController : MonoBehaviour
     {
         float light = Mathf.Lerp(0.35f, 1f, daylight);
 
-        RenderSettings.fogDensity = Mathf.Lerp(pollutedDensity, clearDensity, t);
+        float density = Mathf.Lerp(pollutedDensity, clearDensity, t);
+        RenderSettings.fogDensity = density;
+        if (RenderSettings.fogMode == FogMode.Linear)
+        {
+            // Approximate the old Exp2 curve's 10% and 90% fog distances.
+            // Linear avoids white speckles on the mobile URP fog path.
+            float distanceScale = 1f / Mathf.Max(0.00001f, density);
+            RenderSettings.fogEndDistance = 1.52f * distanceScale;
+            RenderSettings.fogStartDistance = 0.325f * distanceScale;
+        }
         RenderSettings.fogColor = Color.Lerp(pollutedColor, clearColor, t) * light;
 
         RenderSettings.ambientMode = AmbientMode.Trilight;
