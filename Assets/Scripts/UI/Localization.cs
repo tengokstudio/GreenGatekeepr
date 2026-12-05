@@ -59,6 +59,7 @@ public class Localization : MonoBehaviour
 
         // Toko
         "TOKO", "SHOP", "BELI BIBIT", "BUY SEEDS", "JUAL HASIL", "SELL GOODS", "BELI", "BUY", "JUAL", "SELL",
+        "Konfirmasi Pembelian", "Confirm Purchase", "Konfirmasi Penjualan", "Confirm Sale", "BATAL", "CANCEL",
         "MAKS", "MAX", "Harga", "Price", "Laku", "Sells for", "koin", "coins", "punya", "owned",
         "Bibit ditanam lewat tombol EDIT di mode isometrik.", "Plant seeds with the EDIT button in isometric mode.",
         "Jual pupuk & komoditas hasil pohon dewasa.", "Sell fertilizer and goods from mature trees.",
