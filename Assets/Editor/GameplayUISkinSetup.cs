@@ -63,9 +63,8 @@ public static class GameplayUISkinSetup
                 int bottom = name == "IconSprout" ? 2750 : name == "CircleRed" ? 2940 : bottoms[row];
                 var rect = Trim(pixels, w, h, columns[col] * w / 5561, columns[col + 1] * w / 5561,
                     tops[row] * h / 4417, bottom * h / 4417);
-                bool slice = name.StartsWith("Frame");
                 entries.Add(new SpriteMetaData { name = name, rect = rect, alignment = 0,
-                    pivot = Vector2.one * .5f, border = slice ? Vector4.one * 130f : Vector4.zero });
+                    pivot = Vector2.one * .5f, border = SliceBorder(name) });
             }
             ConfigureImporter(Sheet, entries.ToArray(), 4096);
         }
@@ -77,9 +76,18 @@ public static class GameplayUISkinSetup
             ImageConversion.LoadImage(texture, File.ReadAllBytes(SlotSheet));
             var rect = Trim(texture.GetPixels32(), texture.width, texture.height, 0, texture.width, 0, texture.height);
             ConfigureImporter(SlotSheet, new[] { new SpriteMetaData { name = "InventorySlotFrame", rect = rect,
-                alignment = 0, pivot = Vector2.one * .5f, border = Vector4.one * 100f } }, 1024);
+                alignment = 0, pivot = Vector2.one * .5f, border = Vector4.one * 154f } }, 1024);
         }
         finally { Object.DestroyImmediate(texture); }
+    }
+
+    static Vector4 SliceBorder(string name)
+    {
+        // Left, bottom, right, top in source pixels. Keep the bevel and deeper
+        // bottom rim in the corners; only stretch the flatter middle.
+        if (name == "FrameDisabled") return new Vector4(164, 158, 164, 154);
+        return name.StartsWith("Frame", StringComparison.Ordinal)
+            ? new Vector4(208, 234, 210, 192) : Vector4.zero;
     }
 
     // The PNGs already contain alpha. Crop transparent margins without altering source artwork.
@@ -138,7 +146,7 @@ public static class GameplayUISkinSetup
         EditPrefab("InventorySlot", root => {
             var image = root.GetComponent<Image>();
             image.sprite = frame; image.color = Color.white; image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = 4f;
+            image.pixelsPerUnitMultiplier = 9f;
             var icon = root.transform.Find("Icon").GetComponent<Image>();
             icon.preserveAspect = true;
             var label = root.transform.Find("Name").GetComponent<TMP_Text>();
@@ -178,14 +186,16 @@ public static class GameplayUISkinSetup
         EditorUtility.SetDirty(inv);
         var ui = Object.FindFirstObjectByType<InventoryUI>(FindObjectsInactive.Include);
         Style(ui.closeButton, "FrameRed", false);
-        Style(ui.tabButton, "FrameGreen", true);
+        Style(ui.tabButton, "FrameGreen", false);
         var tabRect = (RectTransform)ui.tabButton.transform;
-        tabRect.sizeDelta = new Vector2(90f, 112f);
-        Icon(ui.tabButton.transform, "IconInventory", new Vector2(60, 68), new Vector2(0, 12));
+        tabRect.sizeDelta = new Vector2(72f, 104f);
+        var oldIcon = ui.tabButton.transform.Find("SkinIcon");
+        if (oldIcon != null) Object.DestroyImmediate(oldIcon.gameObject);
         var tabLabel = ui.tabLabel.rectTransform;
-        tabLabel.anchorMin = new Vector2(0, 0); tabLabel.anchorMax = new Vector2(1, 0);
-        tabLabel.pivot = new Vector2(.5f, 0); tabLabel.sizeDelta = new Vector2(0, 30);
-        tabLabel.anchoredPosition = new Vector2(0, 2);
+        RuntimeUI.Stretch(tabLabel);
+        ui.tabLabel.alignment = TextAlignmentOptions.Center;
+        ui.tabLabel.fontSize = 48;
+        ui.tabLabel.enableAutoSizing = false;
 
         foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
         {
@@ -224,6 +234,7 @@ public static class GameplayUISkinSetup
         var data = new SerializedObject(shop);
         data.FindProperty("sellButtonSprite").objectReferenceValue = sprites["FrameAmber"];
         data.ApplyModifiedPropertiesWithoutUndo();
+        AuthorShopConfirmation(shop);
         var compost = Object.FindFirstObjectByType<DecomposerPanel>(FindObjectsInactive.Include);
         Style(compost.closeButton, "FrameRed", false);
         var care = Object.FindFirstObjectByType<TreeCarePanel>(FindObjectsInactive.Include);
@@ -250,13 +261,67 @@ public static class GameplayUISkinSetup
         button.image.color = Color.white;
         button.image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
         button.image.preserveAspect = !sliced;
-        button.image.pixelsPerUnitMultiplier = 5f;
+        button.image.pixelsPerUnitMultiplier = 12f;
         button.transition = Selectable.Transition.SpriteSwap;
         var state = button.spriteState;
         state.disabledSprite = sprites["FrameDisabled"];
         // Red is reserved for cancel/close, not for the pressed state of every action.
         state.highlightedSprite = null; state.pressedSprite = null; state.selectedSprite = null;
         button.spriteState = state;
+    }
+
+    static void AuthorShopConfirmation(ShopPanel shop)
+    {
+        if (shop.root.transform.parent.Find("ShopConfirmation") != null) return;
+
+        var controls = shop.root.GetComponent<CanvasGroup>();
+        if (controls == null) controls = shop.root.AddComponent<CanvasGroup>();
+
+        var overlay = RuntimeUI.CreateImage(shop.root.transform.parent, "ShopConfirmation",
+            new Color(.02f, .04f, .03f, .8f));
+        RuntimeUI.Stretch(overlay.rectTransform);
+        overlay.raycastTarget = true;
+
+        var card = RuntimeUI.CreateImage(overlay.transform, "Card", new Color(.08f, .14f, .12f, 1f));
+        RuntimeUI.SetRect(card.rectTransform, Vector2.one * .5f, Vector2.one * .5f,
+            Vector2.one * .5f, new Vector2(760, 320), Vector2.zero);
+        var title = RuntimeUI.CreateText(card.transform, "Title", "Konfirmasi Pembelian", 44, Color.white,
+            TextAnchor.MiddleCenter);
+        title.font = UIFonts.Headline;
+        PlaceConfirmationLine(title.rectTransform, 96, 95);
+        var detail = RuntimeUI.CreateText(card.transform, "Detail", "1 × Pupuk\n-12 koin", 32, Color.white,
+            TextAnchor.MiddleCenter);
+        PlaceConfirmationLine(detail.rectTransform, 96, -6);
+
+        var cancel = RuntimeUI.CreateButton(card.transform, "Cancel", "BATAL", 28, Color.white, Color.white);
+        var confirm = RuntimeUI.CreateButton(card.transform, "Confirm", "BELI", 28, Color.white, Color.white);
+        RuntimeUI.SetRect((RectTransform)cancel.transform, new Vector2(.12f, 0), new Vector2(.48f, 0),
+            new Vector2(.5f, 0), new Vector2(0, 70), new Vector2(0, 26));
+        RuntimeUI.SetRect((RectTransform)confirm.transform, new Vector2(.52f, 0), new Vector2(.88f, 0),
+            new Vector2(.5f, 0), new Vector2(0, 70), new Vector2(0, 26));
+        Style(cancel, "FrameRed", true);
+        Style(confirm, "FrameGreen", true);
+        overlay.gameObject.SetActive(false);
+
+        var serialized = new SerializedObject(shop);
+        serialized.FindProperty("shopControls").objectReferenceValue = controls;
+        serialized.FindProperty("confirmation").objectReferenceValue = overlay.gameObject;
+        serialized.FindProperty("confirmationTitle").objectReferenceValue = title;
+        serialized.FindProperty("confirmationDetail").objectReferenceValue = detail;
+        serialized.FindProperty("confirmLabel").objectReferenceValue = confirm.GetComponentInChildren<TMP_Text>();
+        serialized.FindProperty("confirmButton").objectReferenceValue = confirm;
+        serialized.FindProperty("cancelButton").objectReferenceValue = cancel;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void PlaceConfirmationLine(RectTransform rect, float height, float y)
+    {
+        RuntimeUI.SetRect(rect, new Vector2(0, .5f), new Vector2(1, .5f), Vector2.one * .5f,
+            new Vector2(-40, height), new Vector2(0, y));
+        var text = rect.GetComponent<TMP_Text>();
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 22;
+        text.fontSizeMax = text.fontSize;
     }
 
     static void Icon(Transform parent, string spriteName, Vector2 size, Vector2 position)

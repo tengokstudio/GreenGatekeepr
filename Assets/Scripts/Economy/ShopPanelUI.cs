@@ -35,6 +35,15 @@ public class ShopPanel : MonoBehaviour
     public RectTransform sellContent;
     [SerializeField] GameObject rowPrefab;
     [SerializeField] Sprite sellButtonSprite;
+    [SerializeField] CanvasGroup shopControls;
+    [SerializeField] GameObject confirmation;
+    [SerializeField] TMP_Text confirmationTitle;
+    [SerializeField] TMP_Text confirmationDetail;
+    [SerializeField] TMP_Text confirmLabel;
+    [SerializeField] Button confirmButton;
+    [SerializeField] Button cancelButton;
+    Row pendingRow;
+    int pendingPrice;
 
     [Header("Footer")]
     public TextMeshProUGUI messageText;
@@ -129,6 +138,9 @@ public class ShopPanel : MonoBehaviour
         if (inventory == null) inventory = InventorySystem.Instance;
         if (currency == null) currency = CurrencySystem.Instance;
         EnsureBlockerBehind();
+        if (confirmButton != null) confirmButton.onClick.AddListener(ConfirmTransaction);
+        if (cancelButton != null) cancelButton.onClick.AddListener(DismissConfirmation);
+        DismissConfirmation();
         SetVisible(false);
     }
 
@@ -167,6 +179,7 @@ public class ShopPanel : MonoBehaviour
 
     public void Close()
     {
+        DismissConfirmation();
         SetVisible(false);
     }
 
@@ -323,7 +336,7 @@ public class ShopPanel : MonoBehaviour
         if (!buy && sellButtonSprite != null) row.button.image.sprite = sellButtonSprite;
         row.button.image.color = row.button.image.sprite != null ? Color.white : (buy ? BuyColor : SellColor);
         row.buttonLabel.text = (buy ? "BELI " : "JUAL ") + price;
-        row.button.onClick.AddListener(() => HandleRow(row));
+        row.button.onClick.AddListener(() => AskConfirmation(row));
         rows.Add(row);
         return row;
     }
@@ -452,6 +465,47 @@ public class ShopPanel : MonoBehaviour
     // Aksi
     // ------------------------------------------------------------------
 #endif
+
+    void AskConfirmation(Row row)
+    {
+        if (!IsOpen || pendingRow != null || confirmation == null || !row.button.IsInteractable()) return;
+
+        bool upgrade = row.itemId == UpgradeId;
+        if (upgrade && (Weapon == null || !Weapon.CanUpgrade)) return;
+
+        pendingRow = row;
+        pendingPrice = upgrade ? Weapon.NextUpgradePrice : row.price;
+        int amount = row.buy && row.itemId == GameItems.SpecialSpray ? SpecialPack : 1;
+        string item = upgrade ? "Pestisida → Lv " + (Weapon.Level + 1)
+            : amount + " × " + row.name.text;
+        confirmationTitle.text = row.buy ? "Konfirmasi Pembelian" : "Konfirmasi Penjualan";
+        confirmationDetail.text = item + "\n" + (row.buy ? "-" : "+") + pendingPrice + " koin";
+        confirmLabel.text = row.buy ? "BELI" : "JUAL";
+        if (shopControls != null) shopControls.interactable = false;
+        confirmation.SetActive(true);
+        cancelButton.Select();
+    }
+
+    void DismissConfirmation()
+    {
+        if (pendingRow != null && shopControls != null) shopControls.interactable = true;
+        pendingRow = null;
+        if (confirmation != null) confirmation.SetActive(false);
+    }
+
+    void ConfirmTransaction()
+    {
+        Row row = pendingRow;
+        if (!IsOpen || row == null) return;
+        int price = pendingPrice;
+        DismissConfirmation();
+        if (row.itemId == UpgradeId && (Weapon == null || !Weapon.CanUpgrade || Weapon.NextUpgradePrice != price))
+        {
+            Refresh();
+            return;
+        }
+        HandleRow(row);
+    }
 
     void HandleRow(Row row)
     {

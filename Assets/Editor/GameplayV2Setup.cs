@@ -64,7 +64,9 @@ public static class GameplayV2Setup
         // Kabut = polusi udara parah: abu-abu kekuningan, lebih gelap supaya
         // cahaya lampu terlihat jelas.
         RenderSettings.fog = true;
-        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogMode = FogMode.Linear;
+        RenderSettings.fogStartDistance = 12f;
+        RenderSettings.fogEndDistance = 55f;
         RenderSettings.fogDensity = 0.028f;
         RenderSettings.fogColor = new Color(0.38f, 0.37f, 0.32f, 1f);
 
