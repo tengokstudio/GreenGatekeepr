@@ -14,20 +14,26 @@ public class SettingsPanelUI : MonoBehaviour
     [SerializeField] TMP_Text sensitivityLabel;
     [SerializeField] TMP_Text skinLabel;
 
-    public static SettingsPanelUI Open(Transform parent)
+    System.Action onClosed;
+
+    public static SettingsPanelUI Open(Transform parent, System.Action onClosed = null)
     {
         var scene = parent != null ? parent.gameObject.scene : UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         foreach (var root in scene.GetRootGameObjects())
         {
             var view = root.GetComponentInChildren<SettingsPanelUI>(true);
             if (view == null) continue;
+            view.onClosed = onClosed;
             view.gameObject.SetActive(true);
             view.Refresh();
+            AudioManager.PlayPanelOpen();
             return view;
         }
         var prefab = Resources.Load<SettingsPanelUI>("UI/SettingsPanel");
         if (prefab == null) { Debug.LogError("SettingsPanel prefab belum tersedia."); return null; }
-        return Instantiate(prefab, parent, false);
+        var instance = Instantiate(prefab, parent, false);
+        instance.onClosed = onClosed;
+        return instance;
     }
 
     void Awake()
@@ -44,12 +50,20 @@ public class SettingsPanelUI : MonoBehaviour
 
     void Change(System.Action action)
     {
+        AudioManager.PlayTap();
         action();
         Refresh();
         GameSettings.Apply();
     }
 
-    public void Close() => gameObject.SetActive(false);
+    public void Close()
+    {
+        AudioManager.PlayPanelClose();
+        gameObject.SetActive(false);
+        var callback = onClosed;
+        onClosed = null;
+        callback?.Invoke();
+    }
 
     void Refresh()
     {

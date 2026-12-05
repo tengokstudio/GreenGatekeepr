@@ -57,16 +57,16 @@ public class DecomposerPanel : MonoBehaviour
     float messageUntil;
     float nextRefresh;
 
-    const float CardWidth = 320f;
-    const float CardHeight = 400f;
+    const float CardWidth = 328f;
+    const float CardHeight = 420f;
 
-    static readonly Color CardIdle = new Color(0.11f, 0.14f, 0.17f, 0.98f);
-    static readonly Color CardHalf = new Color(0.20f, 0.15f, 0.26f, 0.98f);
-    static readonly Color CardBusy = new Color(0.26f, 0.19f, 0.10f, 0.98f);
-    static readonly Color CardReady = new Color(0.11f, 0.24f, 0.15f, 0.98f);
+    static readonly Color CardIdle = Color.white;
+    static readonly Color CardHalf = new Color(0.95f, 0.90f, 1f, 1f);
+    static readonly Color CardBusy = new Color(1f, 0.94f, 0.78f, 1f);
+    static readonly Color CardReady = new Color(0.84f, 1f, 0.86f, 1f);
 
-    static readonly Color SlotEmpty = new Color(0.24f, 0.27f, 0.30f, 1f);
-    static readonly Color SlotFull = new Color(0.72f, 0.45f, 0.95f, 1f);
+    static readonly Color SlotEmpty = new Color(0.76f, 0.78f, 0.82f, 1f);
+    static readonly Color SlotFull = new Color(0.56f, 0.28f, 0.78f, 1f);
 
     void Awake()
     {
@@ -101,17 +101,20 @@ public class DecomposerPanel : MonoBehaviour
         if (inventory == null) inventory = InventorySystem.Instance;
 
         SetVisible(true);
+        AudioManager.PlayPanelOpen();
         BuildCards();
         if (hintText != null)
             hintText.text = "Tiap kotak butuh 2 bahan, memproses 10 detik, lalu menghasilkan 1 pupuk.";
         ShowMessage("Tap MASUKKAN BAHAN dua kali di satu kotak, lalu tunggu 10 detik.",
-            new Color(0.82f, 0.9f, 1f));
+            new Color(0.13f, 0.30f, 0.46f, 1f));
         Refresh();
     }
 
     public void Close()
     {
+        bool wasOpen = IsOpen;
         SetVisible(false);
+        if (wasOpen) AudioManager.PlayPanelClose();
     }
 
     void SetVisible(bool visible)
@@ -382,8 +385,9 @@ public class DecomposerPanel : MonoBehaviour
 
         if (box.processing)
         {
+            AudioManager.PlayError();
             ShowMessage("Kotak " + (cards.FindIndex(c => c.box == box) + 1) + " masih memproses.",
-                new Color(1f, 0.8f, 0.55f));
+                new Color(0.57f, 0.34f, 0.05f, 1f));
             return;
         }
 
@@ -394,38 +398,80 @@ public class DecomposerPanel : MonoBehaviour
 
         if (input == null)
         {
+            AudioManager.PlayError();
             ShowMessage("Tidak ada bahan: mayat hama, kayu busuk, atau ranting.",
-                new Color(1f, 0.7f, 0.6f));
+                new Color(0.66f, 0.18f, 0.14f, 1f));
             return;
         }
 
         if (!inventory.RemoveItem(input, 1))
         {
-            ShowMessage("Gagal mengambil bahan.", new Color(1f, 0.7f, 0.6f));
+            AudioManager.PlayError();
+            ShowMessage("Gagal mengambil bahan.", new Color(0.66f, 0.18f, 0.14f, 1f));
             return;
         }
 
         if (!box.TryAddPest(out string message))
         {
             inventory.AddItem(input, 1);
-            ShowMessage(message, new Color(1f, 0.7f, 0.6f));
+            AudioManager.PlayError();
+            ShowMessage(message, new Color(0.66f, 0.18f, 0.14f, 1f));
             return;
         }
 
-        ShowMessage(message, new Color(0.72f, 1f, 0.76f));
+        AudioManager.Play(AudioManager.CompostAdd, 0.85f);
+        ShowMessage(message, new Color(0.11f, 0.44f, 0.20f, 1f));
+        OnMaterialInserted?.Invoke();
         Refresh();
     }
+
+    public static event System.Action OnMaterialInserted;
+    public static event System.Action OnFertilizerCollected;
 
     void CollectFertilizer(DecomposerBox box)
     {
         if (box == null) return;
 
         bool success = box.TryCollectFertilizer(out string message);
+        if (success)
+        {
+            AudioManager.Play(AudioManager.PickupItem, 0.85f);
+            OnFertilizerCollected?.Invoke();
+        }
+        else
+        {
+            AudioManager.PlayError();
+        }
         ShowMessage(message, success
-            ? new Color(0.72f, 1f, 0.76f)
-            : new Color(1f, 0.7f, 0.6f));
+            ? new Color(0.11f, 0.44f, 0.20f, 1f)
+            : new Color(0.66f, 0.18f, 0.14f, 1f));
 
         Refresh();
+    }
+
+    public RectTransform GetFirstActionableButtonRect()
+    {
+        // 1. Prioritas utama: kotak yang pupuknya sudah siap diambil.
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].box != null && cards[i].box.readyFertilizer > 0 && cards[i].button != null)
+                return (RectTransform)cards[i].button.transform;
+
+        // 2. Kalau ada kotak sedang memproses, player cukup menunggu -> jangan sorot kotak lain!
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].box != null && cards[i].box.processing)
+                return null;
+
+        // 3. Prioritaskan kotak yang sudah terisi sebagian (mis. 1/2) biar player lanjut di kotak yang sama.
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].box != null && cards[i].box.storedPests > 0 && cards[i].button != null)
+                return (RectTransform)cards[i].button.transform;
+
+        // 4. Fallback: kotak kosong pertama.
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].box != null && cards[i].button != null)
+                return (RectTransform)cards[i].button.transform;
+
+        return null;
     }
 
     // ------------------------------------------------------------------
@@ -459,8 +505,8 @@ public class DecomposerPanel : MonoBehaviour
             {
                 SetBarFill(card.fill, box.ProcessProgress);
                 card.fill.color = box.readyFertilizer > 0
-                    ? new Color(0.35f, 0.85f, 0.42f, 1f)
-                    : new Color(0.85f, 0.62f, 0.18f, 1f);
+                    ? new Color(0.18f, 0.68f, 0.30f, 1f)
+                    : new Color(0.84f, 0.56f, 0.12f, 1f);
             }
 
             if (card.slots != null)
@@ -495,10 +541,12 @@ public class DecomposerPanel : MonoBehaviour
                             : "KOSONG";
 
                 card.badge.color = box.processing
-                    ? new Color(1f, 0.82f, 0.45f)
+                    ? new Color(0.57f, 0.34f, 0.05f, 1f)
                     : box.readyFertilizer > 0
-                        ? new Color(0.65f, 1f, 0.68f)
-                        : new Color(0.66f, 0.74f, 0.8f);
+                        ? new Color(0.11f, 0.44f, 0.20f, 1f)
+                        : box.StoredPests > 0
+                            ? new Color(0.42f, 0.18f, 0.57f, 1f)
+                            : new Color(0.29f, 0.32f, 0.36f, 1f);
             }
 
             if (card.button != null)

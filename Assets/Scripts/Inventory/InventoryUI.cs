@@ -161,6 +161,7 @@ public class InventoryUI : MonoBehaviour
 
         IsOpen = true;
         if (tabLabel != null) tabLabel.text = ">";
+        AudioManager.PlayPanelOpen();
         Refresh();
     }
 
@@ -170,6 +171,7 @@ public class InventoryUI : MonoBehaviour
 
         IsOpen = false;
         if (tabLabel != null) tabLabel.text = "<";
+        AudioManager.PlayPanelClose();
     }
 
     /// <summary>Dipanggil saat slot di-tap. Dipakai edit mode untuk memilih pohon.</summary>
@@ -187,6 +189,7 @@ public class InventoryUI : MonoBehaviour
 
         selectedIndex = index;
         SelectedItemId = slot.itemId;
+        AudioManager.PlayTap();
         RefreshSelection();
         OnSelectionChanged?.Invoke(SelectedItemId);
     }
@@ -199,6 +202,31 @@ public class InventoryUI : MonoBehaviour
         SelectedItemId = null;
         RefreshSelection();
         OnSelectionChanged?.Invoke(null);
+    }
+
+    public RectTransform GetSlotRect(string itemId)
+    {
+        if (inventory == null || string.IsNullOrEmpty(itemId)) return null;
+        int count = Mathf.Min(inventory.Slots.Count, slotViews.Count);
+        for (int i = 0; i < count; i++)
+        {
+            if (inventory.Slots[i].itemId == itemId && slotViews[i].background != null)
+                return slotViews[i].background.rectTransform;
+        }
+        return null;
+    }
+
+    public RectTransform GetFirstSeedSlotRect()
+    {
+        if (inventory == null) return null;
+        int count = Mathf.Min(inventory.Slots.Count, slotViews.Count);
+        for (int i = 0; i < count; i++)
+        {
+            InventorySlot slot = inventory.Slots[i];
+            if (!slot.IsEmpty && GameItems.IsSeed(slot.itemId) && slotViews[i].background != null)
+                return slotViews[i].background.rectTransform;
+        }
+        return null;
     }
 
     void RefreshSelection()

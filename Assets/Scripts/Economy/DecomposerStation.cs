@@ -20,6 +20,7 @@ public class DecomposerStation : MonoBehaviour
         if (boxes == null || boxes.Length == 0)
             boxes = GetComponentsInChildren<DecomposerBox>(true);
         if (panel == null) panel = FindFirstObjectByType<DecomposerPanel>(FindObjectsInactive.Include);
+        InteractableIndicator.Attach(gameObject, InteractableIndicator.StationKind.Decomposer, 3.4f, interactRadius);
     }
 
     public void Open(DecomposerBox focus = null)

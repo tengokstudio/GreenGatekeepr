@@ -44,6 +44,7 @@ public class Localization : MonoBehaviour
         "Penyiram: ada", "Watering Can: ready",
         "Efek pupuk: +30% cepat, +25% HP", "Fertilizer bonus: +30% speed, +25% HP",
         "Pilih bibit di inventory, lalu tap tengah sel grid untuk menanam.", "Pick a seed in your inventory, then tap a grid cell to plant.",
+        "Tap pohon dewasa untuk menghapus.", "Tap a mature tree to remove it.",
         "Tiap kotak butuh 2 hama, memproses 10 detik, lalu menghasilkan 1 pupuk.", "Each box needs 2 pests, takes 10 seconds, and makes 1 fertilizer.",
         "HARI", "DAY", "TANAM", "PLANTED", "HAMA MENYERANG", "PESTS ATTACKING",
         "PERINGATAN HAMA", "PEST WARNING", "HAMA", "PESTS", "KILL", "KILLS",
