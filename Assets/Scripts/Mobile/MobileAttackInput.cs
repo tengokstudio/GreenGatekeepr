@@ -194,6 +194,7 @@ public class MobileAttackInput : MonoBehaviour
         }
 
         Fire();
+        AudioManager.Play(AudioManager.SprayShoot, 0.65f, 0.08f, 0.09f);
 
         onAttack?.Invoke();
         if (AmmoRemaining <= 0) StartReload();
@@ -205,6 +206,7 @@ public class MobileAttackInput : MonoBehaviour
         if (IsReloading) return;
         IsReloading = true;
         reloadTimer = 0f;
+        AudioManager.Play(AudioManager.SprayReload, 0.8f, 0.04f, 0.25f);
     }
 
     void Fire()

@@ -78,11 +78,13 @@ public class PondRefillStation : MonoBehaviour
 
         if (supply.IsFull)
         {
+            AudioManager.PlayError();
             ShowHint("Penyiram sudah penuh (" + supply.Label + " air).", 2.2f);
             return;
         }
 
         supply.Refill();
+        AudioManager.Play(AudioManager.PondRefill, 0.85f);
         ShowHint("Penyiram diisi ulang. Air: " + supply.Label + ".", 2.6f);
     }
 

@@ -161,6 +161,7 @@ public class InventoryUI : MonoBehaviour
 
         IsOpen = true;
         if (tabLabel != null) tabLabel.text = ">";
+        AudioManager.PlayPanelOpen();
         Refresh();
     }
 
@@ -170,6 +171,7 @@ public class InventoryUI : MonoBehaviour
 
         IsOpen = false;
         if (tabLabel != null) tabLabel.text = "<";
+        AudioManager.PlayPanelClose();
     }
 
     /// <summary>Dipanggil saat slot di-tap. Dipakai edit mode untuk memilih pohon.</summary>
@@ -187,6 +189,7 @@ public class InventoryUI : MonoBehaviour
 
         selectedIndex = index;
         SelectedItemId = slot.itemId;
+        AudioManager.PlayTap();
         RefreshSelection();
         OnSelectionChanged?.Invoke(SelectedItemId);
     }

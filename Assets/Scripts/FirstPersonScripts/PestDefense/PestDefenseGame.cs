@@ -229,17 +229,23 @@ public class PestDefenseGame : MonoBehaviour
         string dayLabel = day != null ? day.DayLabel : "DAY 1 / 5";
         string clock = day != null ? day.ClockLabel : "6 AM";
 
+        const string sep = "<color=#9C8E7C>  |  </color>";
+        string dayPart = "<color=#1A3824>" + dayLabel + "</color>";
+        string clockPart = "<color=#91560C>" + clock + "</color>";
+        string treePart = "<color=#1C7034>TREES " + planted + "/" + target + "</color>";
+        string pestColor = PestsAlive > 0 ? "#B8291E" : "#4A525C";
+        string pestPart = "<color=" + pestColor + ">PESTS " + PestsAlive + "</color>";
+        string killPart = "<color=#222630>KILLS " + kills + "</color>";
+
         string state;
-        if (EditMode) state = "  |  EDIT MODE (time paused)";
+        if (EditMode) state = sep + "<color=#1E568A>EDIT MODE</color>";
         else if (GameFlowManager.Instance != null && GameFlowManager.Instance.ended)
-            state = GameFlowManager.Instance.won ? "  |  TARGET REACHED" : "  |  TIME UP";
-        else if (day != null && day.TimeUp) state = "  |  TIME UP";
+            state = GameFlowManager.Instance.won
+                ? sep + "<color=#1C7034>TARGET REACHED</color>"
+                : sep + "<color=#B8291E>TIME UP</color>";
+        else if (day != null && day.TimeUp) state = sep + "<color=#B8291E>TIME UP</color>";
         else state = "";
 
-        hudText.text = dayLabel +
-                       "   |   " + clock +
-                       "   |   TREES " + planted + "/" + target +
-                       "   |   PESTS " + PestsAlive +
-                       "   |   KILLS " + kills + state;
+        hudText.text = dayPart + sep + clockPart + sep + treePart + sep + pestPart + sep + killPart + state;
     }
 }

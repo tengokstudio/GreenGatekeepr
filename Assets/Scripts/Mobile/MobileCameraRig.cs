@@ -487,6 +487,7 @@ public class MobileCameraRig : MonoBehaviour
         if (lockDuringTransition && IsTransitioning) return;
         if (switcher == null) return;
 
+        AudioManager.PlayTap();
         switcher.ToggleMode();
     }
 

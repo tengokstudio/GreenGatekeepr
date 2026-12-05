@@ -144,10 +144,10 @@ public static class InventorySetup
         header.anchorMin = new Vector2(0f, 1f);
         header.anchorMax = new Vector2(1f, 1f);
         header.pivot = new Vector2(0.5f, 1f);
-        header.offsetMin = new Vector2(24f, -100f);
-        header.offsetMax = new Vector2(-24f, -16f);
+        header.offsetMin = new Vector2(44f, -100f);
+        header.offsetMax = new Vector2(-44f, -24f);
 
-        TextMeshProUGUI title = CreateText("Title", header, "INVENTORY", 34, TextAnchor.MiddleLeft);
+        TextMeshProUGUI title = CreateText("Title", header, "INVENTORY", 36, TextAnchor.MiddleLeft);
         title.font = UIFonts.Headline;
         title.fontStyle = FontStyles.Normal;
         RectTransform titleRect = title.rectTransform;
@@ -157,20 +157,20 @@ public static class InventorySetup
         titleRect.sizeDelta = new Vector2(340f, 0f);
         titleRect.anchoredPosition = Vector2.zero;
 
-        TextMeshProUGUI capacity = CreateText("Capacity", header, "0/32", 22, TextAnchor.MiddleRight);
+        TextMeshProUGUI capacity = CreateText("Capacity", header, "0/32", 24, TextAnchor.MiddleRight);
         RectTransform capacityRect = capacity.rectTransform;
         capacityRect.anchorMin = new Vector2(1f, 0f);
         capacityRect.anchorMax = new Vector2(1f, 1f);
         capacityRect.pivot = new Vector2(1f, 0.5f);
         capacityRect.sizeDelta = new Vector2(180f, 0f);
-        capacityRect.anchoredPosition = new Vector2(-68f, 0f);
+        capacityRect.anchoredPosition = new Vector2(-74f, 0f);
         capacity.color = new Color(0.72f, 0.78f, 0.84f);
 
         RectTransform closeRect = CreateRect("CloseButton", header);
-        closeRect.anchorMin = new Vector2(1f, 1f);
-        closeRect.anchorMax = new Vector2(1f, 1f);
-        closeRect.pivot = new Vector2(1f, 1f);
-        closeRect.sizeDelta = new Vector2(52f, 52f);
+        closeRect.anchorMin = new Vector2(1f, 0.5f);
+        closeRect.anchorMax = new Vector2(1f, 0.5f);
+        closeRect.pivot = new Vector2(1f, 0.5f);
+        closeRect.sizeDelta = new Vector2(56f, 56f);
         closeRect.anchoredPosition = Vector2.zero;
 
         Image closeImage = closeRect.gameObject.AddComponent<Image>();
@@ -187,8 +187,8 @@ public static class InventorySetup
         RectTransform viewport = CreateRect("Viewport", panel);
         viewport.anchorMin = Vector2.zero;
         viewport.anchorMax = Vector2.one;
-        viewport.offsetMin = new Vector2(24f, 20f);
-        viewport.offsetMax = new Vector2(-24f, -108f);
+        viewport.offsetMin = new Vector2(28f, 24f);
+        viewport.offsetMax = new Vector2(-28f, -108f);
 
         Image viewportImage = viewport.gameObject.AddComponent<Image>();
         viewportImage.color = new Color(0f, 0f, 0f, 0f);
@@ -204,9 +204,9 @@ public static class InventorySetup
         content.sizeDelta = Vector2.zero;
 
         GridLayoutGroup grid = content.gameObject.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(150f, 150f);
-        grid.spacing = new Vector2(12f, 12f);
-        grid.padding = new RectOffset(8, 8, 8, 8);
+        grid.cellSize = new Vector2(156f, 156f);
+        grid.spacing = new Vector2(16f, 16f);
+        grid.padding = new RectOffset(12, 12, 16, 20);
         grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
         grid.startAxis = GridLayoutGroup.Axis.Horizontal;
         grid.childAlignment = TextAnchor.UpperCenter;

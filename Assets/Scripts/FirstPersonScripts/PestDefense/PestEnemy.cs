@@ -365,6 +365,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
 
         nextAttackTime = Time.time + Mathf.Max(0.1f, attackInterval);
         target.ApplyDamage(damagePerBite, GetTargetTrunkWorldCenter(), false);
+        AudioManager.Play(AudioManager.PestBite, 0.55f, 0.1f, 0.28f);
         onAttackTree?.Invoke();
 
         // [FPS] Hitung pohon yang hancur karena gigitan hama ini.
@@ -405,7 +406,11 @@ public class PestEnemy : MonoBehaviour, IDamageable
         }
 
         currentHealth -= amount;
-        if (currentHealth > 0f) return;
+        if (currentHealth > 0f)
+        {
+            AudioManager.Play(AudioManager.PestHit, 0.72f, 0.1f, 0.08f);
+            return;
+        }
 
         Die();
     }
@@ -419,6 +424,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
 
         if (animator != null) animator.speed = 0f;
         if (game != null) game.OnPestKilled(this);
+        AudioManager.Play(AudioManager.PestDie, 0.8f, 0.08f, 0.08f);
         onDeath?.Invoke();
 
         CreateMarker();
@@ -490,6 +496,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         if (!InventorySystem.Instance.AddItem(lootItemId, lootAmount)) return false;
 
         pickedUp = true;
+        AudioManager.Play(AudioManager.PickupItem, 0.85f);
         if (marker != null) marker.SetActive(false);
         if (ownCollider != null) ownCollider.enabled = false;
         StartCoroutine(PickupRoutine());

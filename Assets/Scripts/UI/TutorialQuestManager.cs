@@ -1200,15 +1200,15 @@ public class TutorialQuestManager : MonoBehaviour
         RectTransform safeRect = (RectTransform)safeObj.transform;
         Stretch(safeRect);
 
-        // Anchored TOP-RIGHT below EditButton (x=-24, y=-194)
+        // Anchored TOP-RIGHT below EditButton (x=-28, y=-128)
         GameObject card = new GameObject("ObjectiveCard", typeof(RectTransform), typeof(Image));
         card.transform.SetParent(safeRect, false);
         cardRect = (RectTransform)card.transform;
         cardRect.anchorMin = new Vector2(1f, 1f);
         cardRect.anchorMax = new Vector2(1f, 1f);
         cardRect.pivot = new Vector2(1f, 1f);
-        cardRect.sizeDelta = new Vector2(500f, 248f);
-        cardRect.anchoredPosition = new Vector2(-24f, -194f);
+        cardRect.sizeDelta = new Vector2(480f, 224f);
+        cardRect.anchoredPosition = new Vector2(-28f, -128f);
 
         Image cardBg = card.GetComponent<Image>();
         if (cardFrameSprite != null)
@@ -1230,11 +1230,11 @@ public class TutorialQuestManager : MonoBehaviour
         RectTransform inner = (RectTransform)innerObj.transform;
         inner.anchorMin = Vector2.zero;
         inner.anchorMax = Vector2.one;
-        inner.offsetMin = new Vector2(26f, 30f);
-        inner.offsetMax = new Vector2(-26f, -22f);
+        inner.offsetMin = new Vector2(26f, 26f);
+        inner.offsetMax = new Vector2(-26f, -20f);
 
         VerticalLayoutGroup vlg = innerObj.GetComponent<VerticalLayoutGroup>();
-        vlg.spacing = 8f;
+        vlg.spacing = 6f;
         vlg.childAlignment = TextAnchor.UpperLeft;
         vlg.childControlWidth = true;
         vlg.childControlHeight = true;
@@ -1320,7 +1320,7 @@ public class TutorialQuestManager : MonoBehaviour
         GameObject bodyObj = new GameObject("Body", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement));
         bodyObj.transform.SetParent(inner, false);
         bodyLayout = bodyObj.GetComponent<LayoutElement>();
-        bodyLayout.preferredHeight = 68f;
+        bodyLayout.preferredHeight = 64f;
         bodyText = bodyObj.GetComponent<TextMeshProUGUI>();
         bodyText.font = UIFonts.Body != null ? UIFonts.Body : UIFonts.Bold;
         bodyText.fontSize = 22;

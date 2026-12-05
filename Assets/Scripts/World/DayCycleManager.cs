@@ -125,6 +125,7 @@ public class DayCycleManager : MonoBehaviour
     void BeginNextDayTransition()
     {
         IsTransitioning = true;
+        AudioManager.Play(AudioManager.DayTransition, 0.78f, 0.02f, 1f);
         int nextDay = currentDay + 1;
 
         DayTransitionOverlay overlay = DayTransitionOverlay.Ensure();

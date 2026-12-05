@@ -35,6 +35,7 @@ public class ShopPanel : MonoBehaviour
     public RectTransform sellContent;
     [SerializeField] GameObject rowPrefab;
     [SerializeField] Sprite sellButtonSprite;
+    [SerializeField] Sprite cardFrameSprite;
 
     [Header("Footer")]
     public TextMeshProUGUI messageText;
@@ -96,13 +97,15 @@ public class ShopPanel : MonoBehaviour
         int price = Weapon.NextUpgradePrice;
         if (!currency.TrySpend(price))
         {
-            ShowMessage("Koin tidak cukup.", new Color(1f, 0.7f, 0.6f));
+            AudioManager.PlayError();
+            ShowMessage("Koin tidak cukup.", new Color(0.66f, 0.18f, 0.14f, 1f));
             return;
         }
 
         Weapon.SetLevel(Weapon.Level + 1);
+        AudioManager.Play(AudioManager.ShopCoin, 0.85f);
         ShowMessage("Pestisida naik ke Lv " + Weapon.Level + " (-" + price + " koin).",
-            new Color(0.72f, 1f, 0.76f));
+            new Color(0.11f, 0.44f, 0.20f, 1f));
         OnTransactionCompleted?.Invoke(UpgradeId, true);
         Refresh();
     }
@@ -127,6 +130,8 @@ public class ShopPanel : MonoBehaviour
 
     static readonly Color RowColor = new Color(0.10f, 0.13f, 0.16f, 0.96f);
     static readonly Color RowColorAlt = new Color(0.13f, 0.17f, 0.20f, 0.96f);
+    static readonly Color RowSpriteColor = Color.white;
+    static readonly Color RowSpriteColorAlt = new Color(0.95f, 0.96f, 0.98f, 1f);
     static readonly Color BuyColor = new Color(0.16f, 0.45f, 0.26f, 1f);
     static readonly Color SellColor = new Color(0.52f, 0.37f, 0.12f, 1f);
     static readonly Color TabActive = new Color(0.20f, 0.55f, 0.32f, 1f);
@@ -187,11 +192,12 @@ public class ShopPanel : MonoBehaviour
         if (currency == null) currency = CurrencySystem.Instance;
 
         SetVisible(true);
+        AudioManager.PlayPanelOpen();
         CloseConfirm();
         BuildRows();
         EnsureResetConfirmButton();
         ShowPage(true);
-        ShowMessage("Pilih bibit untuk ditanam, atau jual hasil panen.", new Color(0.82f, 0.9f, 1f));
+        ShowMessage("Pilih bibit untuk ditanam, atau jual hasil panen.", new Color(0.13f, 0.30f, 0.46f, 1f));
         Refresh();
         OnShopOpened?.Invoke();
     }
@@ -228,8 +234,10 @@ public class ShopPanel : MonoBehaviour
 
     public void Close()
     {
+        bool wasOpen = IsOpen;
         CloseConfirm();
         SetVisible(false);
+        if (wasOpen) AudioManager.PlayPanelClose();
     }
 
     void SetVisible(bool visible)
@@ -258,8 +266,8 @@ public class ShopPanel : MonoBehaviour
     // ------------------------------------------------------------------
     // Tab
     // ------------------------------------------------------------------
-    public void ShowBuy() => ShowPage(true);
-    public void ShowSell() => ShowPage(false);
+    public void ShowBuy() { AudioManager.PlayTap(); ShowPage(true); }
+    public void ShowSell() { AudioManager.PlayTap(); ShowPage(false); }
 
     void ShowPage(bool buy)
     {
@@ -270,13 +278,13 @@ public class ShopPanel : MonoBehaviour
 
         if (buyTabButton != null)
             buyTabButton.image.color = buyTabButton.image.sprite != null
-                ? (buy ? Color.white : new Color(.65f, .65f, .65f, 1f)) : (buy ? TabActive : TabIdle);
+                ? (buy ? Color.white : new Color(.72f, .72f, .72f, 1f)) : (buy ? TabActive : TabIdle);
         if (sellTabButton != null)
             sellTabButton.image.color = sellTabButton.image.sprite != null
-                ? (buy ? new Color(.65f, .65f, .65f, 1f) : Color.white) : (buy ? TabIdle : TabActive);
+                ? (buy ? new Color(.72f, .72f, .72f, 1f) : Color.white) : (buy ? TabIdle : TabActive);
 
-        if (buyTabLabel != null) buyTabLabel.color = buy ? Color.white : new Color(0.72f, 0.78f, 0.82f);
-        if (sellTabLabel != null) sellTabLabel.color = buy ? new Color(0.72f, 0.78f, 0.82f) : Color.white;
+        if (buyTabLabel != null) buyTabLabel.color = buy ? Color.white : new Color(0.92f, 0.94f, 0.96f, 0.90f);
+        if (sellTabLabel != null) sellTabLabel.color = buy ? new Color(0.92f, 0.94f, 0.96f, 0.90f) : Color.white;
 
         if (hintText != null)
             hintText.text = buy
@@ -370,7 +378,10 @@ public class ShopPanel : MonoBehaviour
         var prefab = rowPrefab != null ? rowPrefab : Resources.Load<GameObject>("UI/ShopRow");
         var go = Instantiate(prefab, parent, false);
         go.name = "Row_" + itemId;
-        go.GetComponent<Image>().color = index % 2 == 0 ? RowColor : RowColorAlt;
+        var bg = go.GetComponent<Image>();
+        bg.color = bg.sprite != null
+            ? (index % 2 == 0 ? RowSpriteColor : RowSpriteColorAlt)
+            : (index % 2 == 0 ? RowColor : RowColorAlt);
         var row = new Row { itemId = itemId, price = price, buy = buy,
             name = go.transform.Find("Name").GetComponent<TextMeshProUGUI>(),
             detail = go.transform.Find("Detail").GetComponent<TextMeshProUGUI>(),
@@ -527,7 +538,7 @@ public class ShopPanel : MonoBehaviour
         if (!CanExecuteRow(row, out string failMessage))
         {
             if (!string.IsNullOrEmpty(failMessage))
-                ShowMessage(failMessage, new Color(1f, 0.7f, 0.6f));
+                ShowMessage(failMessage, new Color(0.66f, 0.18f, 0.14f, 1f));
             return;
         }
 
@@ -587,7 +598,8 @@ public class ShopPanel : MonoBehaviour
         {
             if (!currency.TrySpend(row.price))
             {
-                ShowMessage("Koin tidak cukup.", new Color(1f, 0.7f, 0.6f));
+                AudioManager.PlayError();
+                ShowMessage("Koin tidak cukup.", new Color(0.66f, 0.18f, 0.14f, 1f));
                 return;
             }
 
@@ -595,28 +607,32 @@ public class ShopPanel : MonoBehaviour
             if (!inventory.AddItem(row.itemId, amount))
             {
                 currency.Add(row.price);
-                ShowMessage("Inventory penuh.", new Color(1f, 0.7f, 0.6f));
+                AudioManager.PlayError();
+                ShowMessage("Inventory penuh.", new Color(0.66f, 0.18f, 0.14f, 1f));
                 return;
             }
 
+            AudioManager.Play(AudioManager.ShopCoin, 0.82f);
             ShowMessage("Membeli " + amount + " " + ItemName(row.itemId) + " (-" + row.price + " koin).",
-                new Color(0.72f, 1f, 0.76f));
+                new Color(0.11f, 0.44f, 0.20f, 1f));
             OnTransactionCompleted?.Invoke(row.itemId, true);
         }
         else
         {
             if (inventory.CountItem(row.itemId) <= 0)
             {
+                AudioManager.PlayError();
                 ShowMessage("Tidak ada " + ItemName(row.itemId) + " untuk dijual.",
-                    new Color(1f, 0.7f, 0.6f));
+                    new Color(0.66f, 0.18f, 0.14f, 1f));
                 return;
             }
 
             if (!inventory.RemoveItem(row.itemId, 1)) return;
 
             currency.Add(row.price);
+            AudioManager.Play(AudioManager.ShopCoin, 0.82f);
             ShowMessage("Menjual 1 " + ItemName(row.itemId) + " (+" + row.price + " koin).",
-                new Color(0.72f, 1f, 0.76f));
+                new Color(0.11f, 0.44f, 0.20f, 1f));
             OnTransactionCompleted?.Invoke(row.itemId, false);
         }
 
@@ -671,7 +687,7 @@ public class ShopPanel : MonoBehaviour
                 : sellButtonSprite;
             confirmYesImage.sprite = yesSprite;
             confirmYesImage.type = yesSprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            confirmYesImage.pixelsPerUnitMultiplier = 7f;
+            confirmYesImage.pixelsPerUnitMultiplier = 6.5f;
             confirmYesImage.color = yesSprite != null ? Color.white : (row.buy ? BuyColor : SellColor);
         }
 
@@ -704,8 +720,8 @@ public class ShopPanel : MonoBehaviour
     {
         if (dontAskBoxImage != null)
             dontAskBoxImage.color = dontAskChecked
-                ? new Color(0.22f, 0.68f, 0.34f, 1f)
-                : new Color(0.18f, 0.22f, 0.26f, 1f);
+                ? new Color(0.18f, 0.58f, 0.28f, 1f)
+                : new Color(0.32f, 0.36f, 0.42f, 0.32f);
         if (dontAskMark != null)
             dontAskMark.text = dontAskChecked ? "V" : "";
     }
@@ -727,27 +743,37 @@ public class ShopPanel : MonoBehaviour
         dimBtn.transition = Selectable.Transition.None;
         dimBtn.onClick.AddListener(CloseConfirm);
 
-        // Card container
+        // Card container (game-themed FrameCream 9-slice)
+        Sprite frameSprite = cardFrameSprite;
+        if (frameSprite == null && root != null)
+        {
+            Image rootImg = root.GetComponent<Image>();
+            if (rootImg != null) frameSprite = rootImg.sprite;
+        }
+
         RectTransform cardRect = MakeRect("Card", confirmOverlay.transform);
         cardRect.anchorMin = new Vector2(0.5f, 0.5f);
         cardRect.anchorMax = new Vector2(0.5f, 0.5f);
         cardRect.pivot = new Vector2(0.5f, 0.5f);
-        cardRect.sizeDelta = new Vector2(640f, 410f);
+        cardRect.sizeDelta = new Vector2(660f, 440f);
         Image cardBg = cardRect.gameObject.AddComponent<Image>();
-        cardBg.color = new Color(0.11f, 0.14f, 0.18f, 0.98f);
+        cardBg.sprite = frameSprite;
+        cardBg.type = frameSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+        cardBg.pixelsPerUnitMultiplier = 5.5f;
+        cardBg.color = frameSprite != null ? Color.white : new Color(0.92f, 0.89f, 0.84f, 0.99f);
 
         // Title
         RectTransform titleRect = MakeRect("Title", cardRect);
         titleRect.anchorMin = new Vector2(0f, 1f);
         titleRect.anchorMax = new Vector2(1f, 1f);
         titleRect.pivot = new Vector2(0.5f, 1f);
-        titleRect.sizeDelta = new Vector2(-48f, 54f);
-        titleRect.anchoredPosition = new Vector2(0f, -24f);
+        titleRect.sizeDelta = new Vector2(-88f, 48f);
+        titleRect.anchoredPosition = new Vector2(0f, -38f);
         confirmTitle = titleRect.gameObject.AddComponent<TextMeshProUGUI>();
         confirmTitle.font = UIFonts.Headline != null ? UIFonts.Headline : UIFonts.Bold;
         confirmTitle.fontSize = 34;
         confirmTitle.alignment = TextAlignmentOptions.Center;
-        confirmTitle.color = new Color(1f, 0.95f, 0.80f, 1f);
+        confirmTitle.color = new Color32(26, 56, 36, 255);
         confirmTitle.raycastTarget = false;
 
         // Body
@@ -755,13 +781,14 @@ public class ShopPanel : MonoBehaviour
         bodyRect.anchorMin = new Vector2(0f, 1f);
         bodyRect.anchorMax = new Vector2(1f, 1f);
         bodyRect.pivot = new Vector2(0.5f, 1f);
-        bodyRect.sizeDelta = new Vector2(-56f, 130f);
-        bodyRect.anchoredPosition = new Vector2(0f, -92f);
+        bodyRect.sizeDelta = new Vector2(-96f, 128f);
+        bodyRect.anchoredPosition = new Vector2(0f, -100f);
         confirmBody = bodyRect.gameObject.AddComponent<TextMeshProUGUI>();
         confirmBody.font = UIFonts.Bold != null ? UIFonts.Bold : UIFonts.Body;
-        confirmBody.fontSize = 26;
+        confirmBody.fontSize = 25;
+        confirmBody.lineSpacing = 8f;
         confirmBody.alignment = TextAlignmentOptions.Center;
-        confirmBody.color = new Color(0.92f, 0.96f, 0.98f, 1f);
+        confirmBody.color = new Color32(34, 38, 48, 255);
         confirmBody.raycastTarget = false;
 
         // "Don't ask again" touch-friendly toggle row
@@ -769,10 +796,10 @@ public class ShopPanel : MonoBehaviour
         toggleRect.anchorMin = new Vector2(0.5f, 0f);
         toggleRect.anchorMax = new Vector2(0.5f, 0f);
         toggleRect.pivot = new Vector2(0.5f, 0f);
-        toggleRect.sizeDelta = new Vector2(520f, 54f);
-        toggleRect.anchoredPosition = new Vector2(0f, 114f);
+        toggleRect.sizeDelta = new Vector2(540f, 54f);
+        toggleRect.anchoredPosition = new Vector2(0f, 134f);
         Image toggleBg = toggleRect.gameObject.AddComponent<Image>();
-        toggleBg.color = new Color(1f, 1f, 1f, 0.06f);
+        toggleBg.color = new Color(0.14f, 0.18f, 0.22f, 0.10f);
         Button toggleBtn = toggleRect.gameObject.AddComponent<Button>();
         toggleBtn.transition = Selectable.Transition.ColorTint;
         toggleBtn.onClick.AddListener(ToggleDontAsk);
@@ -799,23 +826,23 @@ public class ShopPanel : MonoBehaviour
         toggleLblRect.anchorMin = new Vector2(0f, 0f);
         toggleLblRect.anchorMax = new Vector2(1f, 1f);
         toggleLblRect.offsetMin = new Vector2(68f, 0f);
-        toggleLblRect.offsetMax = new Vector2(-12f, 0f);
+        toggleLblRect.offsetMax = new Vector2(-16f, 0f);
         TextMeshProUGUI toggleLbl = toggleLblRect.gameObject.AddComponent<TextMeshProUGUI>();
-        toggleLbl.font = UIFonts.Body;
-        toggleLbl.fontSize = 22;
+        toggleLbl.font = UIFonts.Bold != null ? UIFonts.Bold : UIFonts.Body;
+        toggleLbl.fontSize = 21;
         toggleLbl.alignment = TextAlignmentOptions.MidlineLeft;
-        toggleLbl.color = new Color(0.84f, 0.90f, 0.92f, 1f);
+        toggleLbl.color = new Color32(34, 38, 48, 255);
         toggleLbl.text = "Don't ask again";
         toggleLbl.raycastTarget = false;
 
         // Cancel button
         Sprite redSprite = closeButton != null && closeButton.image != null ? closeButton.image.sprite : null;
-        CreateConfirmButton(cardRect, "CancelButton", "CANCEL", new Vector2(-145f, 28f),
+        CreateConfirmButton(cardRect, "CancelButton", "CANCEL", new Vector2(-146f, 48f),
             redSprite, new Color(0.62f, 0.22f, 0.22f, 1f), CloseConfirm, out _, out _);
 
         // Confirm button
         Sprite greenSprite = buyTabButton != null && buyTabButton.image != null ? buyTabButton.image.sprite : null;
-        CreateConfirmButton(cardRect, "ConfirmButton", "YES, BUY", new Vector2(145f, 28f),
+        CreateConfirmButton(cardRect, "ConfirmButton", "YES, BUY", new Vector2(146f, 48f),
             greenSprite, BuyColor, ConfirmPending, out confirmYesImage, out confirmYesLabel);
 
         confirmOverlay.SetActive(false);
@@ -829,13 +856,13 @@ public class ShopPanel : MonoBehaviour
         rect.anchorMin = new Vector2(0.5f, 0f);
         rect.anchorMax = new Vector2(0.5f, 0f);
         rect.pivot = new Vector2(0.5f, 0f);
-        rect.sizeDelta = new Vector2(250f, 68f);
+        rect.sizeDelta = new Vector2(256f, 68f);
         rect.anchoredPosition = pos;
 
         imgOut = rect.gameObject.AddComponent<Image>();
         imgOut.sprite = sprite;
         imgOut.type = sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-        imgOut.pixelsPerUnitMultiplier = 7f;
+        imgOut.pixelsPerUnitMultiplier = 6.5f;
         imgOut.color = sprite != null ? Color.white : fallbackColor;
 
         Button btn = rect.gameObject.AddComponent<Button>();
@@ -845,19 +872,14 @@ public class ShopPanel : MonoBehaviour
         RectTransform lblRect = MakeRect("Label", rect);
         lblRect.anchorMin = Vector2.zero;
         lblRect.anchorMax = Vector2.one;
-        lblRect.offsetMin = new Vector2(8f, 10f);
-        lblRect.offsetMax = new Vector2(-8f, -4f);
+        lblRect.offsetMin = new Vector2(12f, 12f);
+        lblRect.offsetMax = new Vector2(-12f, -4f);
 
         labelOut = lblRect.gameObject.AddComponent<TextMeshProUGUI>();
         labelOut.font = UIFonts.Bold;
-        labelOut.fontSize = 24;
+        labelOut.fontSize = 23;
         labelOut.alignment = TextAlignmentOptions.Center;
         labelOut.color = Color.white;
-        if (labelOut.fontSharedMaterial != null)
-        {
-            labelOut.outlineWidth = 0.18f;
-            labelOut.outlineColor = new Color32(16, 22, 18, 235);
-        }
         labelOut.text = text;
         labelOut.raycastTarget = false;
     }
@@ -874,11 +896,15 @@ public class ShopPanel : MonoBehaviour
         rect.anchorMin = new Vector2(1f, 0f);
         rect.anchorMax = new Vector2(1f, 0f);
         rect.pivot = new Vector2(1f, 0f);
-        rect.sizeDelta = new Vector2(230f, 38f);
-        rect.anchoredPosition = new Vector2(-24f, 14f);
+        rect.sizeDelta = new Vector2(228f, 44f);
+        rect.anchoredPosition = new Vector2(-56f, 46f);
 
         Image bg = rect.gameObject.AddComponent<Image>();
-        bg.color = new Color(0.20f, 0.25f, 0.30f, 0.85f);
+        Sprite amberSprite = sellButtonSprite;
+        bg.sprite = amberSprite;
+        bg.type = amberSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+        bg.pixelsPerUnitMultiplier = 7.5f;
+        bg.color = amberSprite != null ? Color.white : new Color(0.52f, 0.37f, 0.12f, 0.95f);
 
         resetConfirmButton = rect.gameObject.AddComponent<Button>();
         resetConfirmButton.targetGraphic = bg;
@@ -886,16 +912,19 @@ public class ShopPanel : MonoBehaviour
         {
             SkipConfirm = false;
             RefreshResetConfirmButton();
-            ShowMessage("Buy/sell confirmation re-enabled.", new Color(0.82f, 0.94f, 1f));
+            ShowMessage("Buy/sell confirmation re-enabled.", new Color(0.13f, 0.30f, 0.46f, 1f));
         });
 
         RectTransform lblRect = MakeRect("Label", rect);
-        Stretch(lblRect);
+        lblRect.anchorMin = Vector2.zero;
+        lblRect.anchorMax = Vector2.one;
+        lblRect.offsetMin = new Vector2(10f, 8f);
+        lblRect.offsetMax = new Vector2(-10f, -4f);
         TextMeshProUGUI lbl = lblRect.gameObject.AddComponent<TextMeshProUGUI>();
-        lbl.font = UIFonts.Body;
-        lbl.fontSize = 18;
+        lbl.font = UIFonts.Bold;
+        lbl.fontSize = 17;
         lbl.alignment = TextAlignmentOptions.Center;
-        lbl.color = new Color(0.85f, 0.92f, 0.96f, 1f);
+        lbl.color = Color.white;
         lbl.text = "Re-enable Confirm";
         lbl.raycastTarget = false;
 

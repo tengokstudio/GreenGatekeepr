@@ -383,9 +383,13 @@ public class TreeGrowth : MonoBehaviour
 
         InventorySystem inventory = InventorySystem.Instance;
         if (inventory == null || !inventory.AddItem(GameItems.RottenWood, 1))
+        {
+            AudioManager.PlayError();
             return "Inventory penuh. Pohon belum ditebang.";
+        }
 
         bool twig = inventory.AddItem(GameItems.Twig, 1);
+        AudioManager.Play(AudioManager.TreeChop, 0.85f);
 
         if (PestDefenseGame.Instance != null) PestDefenseGame.Instance.UnregisterTree(tree);
         tree.rotten = true;
@@ -426,6 +430,7 @@ public class TreeGrowth : MonoBehaviour
         // Bonus pupuk tidak menumpuk antar tahap; ApplyStageVisuals mengembalikan
         // HP maksimum ke nilai dasar tahap ini.
         ApplyStageVisuals();
+        AudioManager.Play(AudioManager.TreeGrow, IsMature ? 0.82f : 0.68f, 0.04f, 0.25f);
 
         if (IsMature)
         {
@@ -520,6 +525,7 @@ public class TreeGrowth : MonoBehaviour
         }
 
         commodityTimer = 0f;
+        AudioManager.Play(AudioManager.PickupItem, 0.45f, 0.08f, 0.35f);
 
         string label = string.IsNullOrEmpty(variant.commodityName)
             ? variant.commodityItemId
