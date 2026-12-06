@@ -77,6 +77,7 @@ public class DecomposerBox : MonoBehaviour
             processing = false;
             storedPests = 0;
             readyFertilizer = Mathf.Min(Mathf.Max(1, maxReadyFertilizer), readyFertilizer + 1);
+            AudioManager.Play(AudioManager.CompostReady, 0.78f, 0.04f, 0.25f);
         }
 
         RefreshVisuals();

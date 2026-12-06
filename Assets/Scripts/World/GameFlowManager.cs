@@ -56,6 +56,7 @@ public class GameFlowManager : MonoBehaviour
             Debug.LogError("PauseMenuUI harus terpasang di scene beserta PauseCanvas.", this);
 
         if (GetComponent<WeatherSystem>() == null) gameObject.AddComponent<WeatherSystem>();
+        if (GetComponent<TutorialQuestManager>() == null) gameObject.AddComponent<TutorialQuestManager>();
 
         GameLevel.Apply(day);
         GameSettings.Apply();
@@ -149,6 +150,7 @@ public class GameFlowManager : MonoBehaviour
         Time.timeScale = 0f;
 
         SaveSystem.SaveRun(true);
+        AudioManager.Play(AudioManager.Victory, 0.85f, 0f, 1f);
         Debug.Log("[GameFlow] MENANG! Target pohon tercapai.");
 
         if (endPanel != null)
@@ -165,6 +167,7 @@ public class GameFlowManager : MonoBehaviour
         Time.timeScale = 0f;
 
         Debug.Log("[GameFlow] Waktu habis. Target pohon belum tercapai.");
+        AudioManager.Play(AudioManager.GameOver, 0.82f, 0f, 1f);
         SaveSystem.DeleteSave();
 
         if (endPanel != null)

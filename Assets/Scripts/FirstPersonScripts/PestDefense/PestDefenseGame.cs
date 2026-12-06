@@ -226,20 +226,26 @@ public class PestDefenseGame : MonoBehaviour
         DayCycleManager day = DayCycleManager.Instance;
         int planted = PlantedAlive;
         int target = day != null ? Mathf.Max(1, day.targetTrees) : 100;
-        string dayLabel = day != null ? day.DayLabel : "HARI 1 / 5";
-        string clock = day != null ? day.ClockLabel : "--:--";
+        string dayLabel = day != null ? day.DayLabel : "DAY 1 / 5";
+        string clock = day != null ? day.ClockLabel : "6 AM";
+
+        const string sep = "<color=#9C8E7C>  |  </color>";
+        string dayPart = "<color=#1A3824>" + dayLabel + "</color>";
+        string clockPart = "<color=#91560C>" + clock + "</color>";
+        string treePart = "<color=#1C7034>TREES " + planted + "/" + target + "</color>";
+        string pestColor = PestsAlive > 0 ? "#B8291E" : "#4A525C";
+        string pestPart = "<color=" + pestColor + ">PESTS " + PestsAlive + "</color>";
+        string killPart = "<color=#222630>KILLS " + kills + "</color>";
 
         string state;
-        if (EditMode) state = "  |  EDIT MODE (waktu berhenti)";
+        if (EditMode) state = sep + "<color=#1E568A>EDIT MODE</color>";
         else if (GameFlowManager.Instance != null && GameFlowManager.Instance.ended)
-            state = GameFlowManager.Instance.won ? "  |  TARGET TERCAPAI" : "  |  WAKTU HABIS";
-        else if (day != null && day.TimeUp) state = "  |  WAKTU HABIS";
+            state = GameFlowManager.Instance.won
+                ? sep + "<color=#1C7034>TARGET REACHED</color>"
+                : sep + "<color=#B8291E>TIME UP</color>";
+        else if (day != null && day.TimeUp) state = sep + "<color=#B8291E>TIME UP</color>";
         else state = "";
 
-        hudText.text = dayLabel +
-                       "   |   " + clock +
-                       "   |   TANAM " + planted + "/" + target +
-                       "   |   HAMA " + PestsAlive +
-                       "   |   KILL " + kills + state;
+        hudText.text = dayPart + sep + clockPart + sep + treePart + sep + pestPart + sep + killPart + state;
     }
 }

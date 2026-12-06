@@ -28,11 +28,11 @@ public class WeatherSystem : MonoBehaviour
 
     public bool IsRaining => rainLeft > 0f;
 
-    /// <summary>0 = malam, 1 = siang. Jam 05-07 fajar, 17-19 senja.</summary>
+    /// <summary>0 = malam, 1 = siang. Jam 05-07 fajar, 18-21 senja -> malam menjelang 10 PM.</summary>
     public static float DaylightAt(float hour)
     {
         if (hour < 12f) return Mathf.Clamp01((hour - 5f) / 2f);
-        return Mathf.Clamp01((19f - hour) / 2f);
+        return Mathf.Clamp01((21f - hour) / 3f);
     }
 
     void Awake()
@@ -83,10 +83,10 @@ public class WeatherSystem : MonoBehaviour
             StartRain(rainDuration);
         }
 
-        bool paused = PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode;
+        bool paused = (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) || day.IsTransitioning;
         if (IsRaining && !paused) TickRain();
 
-        float hour = (day.startHour + day.DayProgress * 24f) % 24f;
+        float hour = day.CurrentHour;
         float light = DaylightAt(hour) * (IsRaining ? 0.7f : 1f);
 
         if (fog != null) fog.daylight = light;

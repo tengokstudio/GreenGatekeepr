@@ -26,6 +26,7 @@ public class MobilePlayerInput : MonoBehaviour
     [Range(0f, 0.4f)] public float deadZone = 0.1f;
 
     SimplePlayerController controller;
+    float footstepTimer;
 
     void Awake()
     {
@@ -44,6 +45,21 @@ public class MobilePlayerInput : MonoBehaviour
         if (controller == null) return;
         controller.MoveX.Value = value.x;
         controller.MoveZ.Value = value.y;
+
+        if (value.sqrMagnitude > 0.01f && Time.timeScale > 0f &&
+            (PestDefenseGame.Instance == null || !PestDefenseGame.Instance.EditMode))
+        {
+            footstepTimer -= Time.deltaTime;
+            if (footstepTimer <= 0f)
+            {
+                footstepTimer = 0.42f;
+                AudioManager.Play(AudioManager.FootstepGrass, 0.34f, 0.12f, 0.25f);
+            }
+        }
+        else
+        {
+            footstepTimer = 0.12f;
+        }
     }
 
     void OnDisable()

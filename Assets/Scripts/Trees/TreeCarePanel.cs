@@ -78,17 +78,20 @@ public class TreeCarePanel : MonoBehaviour
 
         CurrentTree = growth;
         SetVisible(true);
+        AudioManager.PlayPanelOpen();
         ShowMessage(growth.IsMature
             ? "Pupuk membuat pohon kebal hama " + Mathf.RoundToInt(TreeGrowth.ImmunityDuration) + " detik."
             : "Siram untuk mulai tumbuh. Pupuk: kebal hama, +30% cepat, +25% HP.",
-            new Color(0.82f, 0.9f, 1f));
+            new Color(0.13f, 0.30f, 0.46f, 1f));
         Refresh();
     }
 
     public void Close()
     {
+        bool wasOpen = IsOpen;
         CurrentTree = null;
         SetVisible(false);
+        if (wasOpen) AudioManager.PlayPanelClose();
     }
 
     void SetVisible(bool visible)
@@ -125,7 +128,7 @@ public class TreeCarePanel : MonoBehaviour
     [System.Obsolete("Lampu dipasang di grid, bukan dipakai di panel perawatan.")]
     public void ApplyLamp()
     {
-        ShowMessage("Lampu Matahari dipasang di grid saat edit mode.", new Color(1f, 0.8f, 0.5f));
+        ShowMessage("Lampu Matahari dipasang di grid saat edit mode.", new Color(0.57f, 0.34f, 0.05f, 1f));
     }
 
     void Apply(TreeCareType type)
@@ -133,9 +136,18 @@ public class TreeCarePanel : MonoBehaviour
         if (CurrentTree == null) return;
 
         TreeCareResult result = CurrentTree.ApplyCare(type);
+        if (result.success)
+        {
+            if (type == TreeCareType.Water) AudioManager.Play(AudioManager.TreeWater, 0.85f);
+            else if (type == TreeCareType.Fertilizer) AudioManager.Play(AudioManager.TreeFertilize, 0.85f);
+        }
+        else
+        {
+            AudioManager.PlayError();
+        }
         ShowMessage(result.message, result.success
-            ? new Color(0.72f, 1f, 0.76f)
-            : new Color(1f, 0.72f, 0.6f));
+            ? new Color(0.11f, 0.44f, 0.20f, 1f)
+            : new Color(0.66f, 0.18f, 0.14f, 1f));
 
         Refresh();
     }

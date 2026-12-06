@@ -17,6 +17,7 @@ public class ShopStation : MonoBehaviour
     void Awake()
     {
         if (panel == null) panel = FindFirstObjectByType<ShopPanel>(FindObjectsInactive.Include);
+        InteractableIndicator.Attach(gameObject, InteractableIndicator.StationKind.Shop, 3.6f, interactRadius);
     }
 
     public void Open()

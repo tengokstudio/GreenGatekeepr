@@ -54,14 +54,14 @@ public static class AuthoredUISetup
                 if (name == "SettingsPanel")
                 {
                     var settings = root.GetComponent<SettingsPanelUI>();
-                    var dim = root.transform.Find("SettingsCanvas/Dim");
+                    var container = root.transform.Find("SettingsCanvas/Dim/Card") ?? root.transform.Find("SettingsCanvas/Dim");
                     foreach (var pair in new[] { new[] {"Language", "language"}, new[] {"Sensitivity", "sensitivity"}, new[] {"Skin", "skin"} })
                     {
-                        var button = dim.Find(pair[0]).GetComponent<Button>();
+                        var button = container.Find(pair[0]).GetComponent<Button>();
                         Ref(settings, pair[1] + "Button", button);
                         Ref(settings, pair[1] + "Label", button.GetComponentInChildren<TMP_Text>(true));
                     }
-                    Ref(settings, "closeButton", dim.Find("CloseSettings").GetComponent<Button>());
+                    Ref(settings, "closeButton", container.Find("CloseSettings").GetComponent<Button>());
                 }
                 PrefabUtility.SaveAsPrefabAsset(root, Folder + name + ".prefab");
             }

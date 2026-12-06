@@ -33,14 +33,9 @@ public class SafeAreaFitter : MonoBehaviour
 
         if (Screen.width <= 0 || Screen.height <= 0) return;
 
-#if UNITY_EDITOR
-        // Never overwrite the authored layout in Editor. On device this component
-        // belongs on a dedicated full-stretch container, not the editable panel.
-        return;
-#else
-        // Di perangkat, Screen.safeArea bisa dilaporkan dengan resolusi device
-        // simulator yang tidak cocok dengan Screen.width/height. Kalau tidak
-        // konsisten, pakai layar penuh saja.
+        // Di perangkat maupun Editor Device Simulator (Play mode), Screen.safeArea
+        // bisa tidak cocok dengan Screen.width/height saat Game view di-resize.
+        // Kalau tidak konsisten, pakai layar penuh saja.
         const float tolerance = 1f;
         bool valid = safeArea.width > 0f && safeArea.height > 0f
                      && safeArea.xMin >= -tolerance
@@ -52,8 +47,12 @@ public class SafeAreaFitter : MonoBehaviour
         Vector2 anchorMax;
         if (valid)
         {
-            anchorMin = new Vector2(safeArea.xMin / Screen.width, safeArea.yMin / Screen.height);
-            anchorMax = new Vector2(safeArea.xMax / Screen.width, safeArea.yMax / Screen.height);
+            anchorMin = new Vector2(
+                Mathf.Clamp01(safeArea.xMin / Screen.width),
+                Mathf.Clamp01(safeArea.yMin / Screen.height));
+            anchorMax = new Vector2(
+                Mathf.Clamp01(safeArea.xMax / Screen.width),
+                Mathf.Clamp01(safeArea.yMax / Screen.height));
         }
         else
         {
@@ -65,6 +64,5 @@ public class SafeAreaFitter : MonoBehaviour
         rectTransform.anchorMax = anchorMax;
         rectTransform.offsetMin = Vector2.zero;
         rectTransform.offsetMax = Vector2.zero;
-#endif
     }
 }

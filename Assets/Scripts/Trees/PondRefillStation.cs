@@ -17,9 +17,12 @@ public class PondRefillStation : MonoBehaviour
     [Tooltip("Tinggi titik tap (meter di atas pivot kolam).")]
     public float tapHeight = 1.4f;
 
+    public static event System.Action OnPondTapped;
+
     void Awake()
     {
         EnsureCollider();
+        InteractableIndicator.Attach(gameObject, InteractableIndicator.StationKind.WaterStation, 2.8f, 9f);
     }
 
     void EnsureCollider()
@@ -68,16 +71,20 @@ public class PondRefillStation : MonoBehaviour
 
     void Refill()
     {
+        OnPondTapped?.Invoke();
+
         WateringCanSupply supply = WateringCanSupply.Ensure();
         if (supply == null) return;
 
         if (supply.IsFull)
         {
+            AudioManager.PlayError();
             ShowHint("Penyiram sudah penuh (" + supply.Label + " air).", 2.2f);
             return;
         }
 
         supply.Refill();
+        AudioManager.Play(AudioManager.PondRefill, 0.85f);
         ShowHint("Penyiram diisi ulang. Air: " + supply.Label + ".", 2.6f);
     }
 

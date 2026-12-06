@@ -60,6 +60,7 @@ public class SaveData
     public int plantedTotal;
     public int pestsKilled;
     public int treesDestroyedByPests;
+    public int tutorialStep;
     public long savedAtTicks;
 
     public List<InventoryItemSave> inventory = new List<InventoryItemSave>();
@@ -110,7 +111,7 @@ public static class SaveSystem
         SaveData data = Peek();
         if (data == null) return "Belum ada progress tersimpan.";
 
-        return "Hari " + data.day + "/5  |  " + data.plantedTotal + " pohon ditanam" +
+        return "Day " + data.day + "/5  |  " + data.plantedTotal + " pohon ditanam" +
                (data.completed ? "  |  SELESAI" : "");
     }
 
@@ -128,6 +129,7 @@ public static class SaveSystem
     public static void RequestNewGame()
     {
         DeleteSave();
+        ShopPanel.SkipConfirm = false;
         PendingLoad = false;
         LoadedCompleted = false;
         ForestGenerator.RequestNewLayout();
@@ -280,6 +282,10 @@ public static class SaveSystem
                 });
             }
         }
+
+        TutorialQuestManager tutorial = TutorialQuestManager.Instance;
+        if (tutorial == null) tutorial = Object.FindFirstObjectByType<TutorialQuestManager>(FindObjectsInactive.Include);
+        if (tutorial != null) data.tutorialStep = tutorial.CurrentStep;
 
         return data;
     }

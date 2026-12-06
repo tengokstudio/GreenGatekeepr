@@ -142,7 +142,11 @@ public class PestWarningUI : MonoBehaviour
 
     void Show()
     {
-        if (canvas != null && !canvas.gameObject.activeSelf) canvas.gameObject.SetActive(true);
+        if (canvas != null && !canvas.gameObject.activeSelf)
+        {
+            canvas.gameObject.SetActive(true);
+            AudioManager.Play(AudioManager.PestWarning, 0.72f, 0.03f, 2f);
+        }
     }
 
     void Hide()

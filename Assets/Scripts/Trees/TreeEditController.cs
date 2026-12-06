@@ -90,6 +90,10 @@ public class TreeEditController : MonoBehaviour
     Button cancelButton;
 
     public bool IsEditing => editing;
+    public Button ConfirmButton => confirmButton;
+    public bool HasPlacementPreview => action == EditAction.PlacingNew && actionBarRoot != null && actionBarRoot.activeSelf;
+
+    public static event System.Action<TreeDurability> OnTreePlanted;
 
     void Awake()
     {
@@ -467,6 +471,7 @@ public class TreeEditController : MonoBehaviour
 
     void RotateActive()
     {
+        AudioManager.PlayTap();
         previewYaw = Mathf.Repeat(previewYaw + RotateStep, 360f);
 
         if (action == EditAction.PlacingNew && ghostRoot != null)
@@ -492,6 +497,7 @@ public class TreeEditController : MonoBehaviour
         previewValid = EvaluatePlacement(previewCell, out previewInvalidReason);
         if (!previewValid)
         {
+            AudioManager.PlayError();
             if (!string.IsNullOrEmpty(previewInvalidReason)) ShowHint(previewInvalidReason, 2.2f);
             return;
         }
@@ -505,7 +511,8 @@ public class TreeEditController : MonoBehaviour
 
                 bool ok = lampPlacer.PlaceAt(previewCell, previewYaw, out string msg);
                 ShowHint(msg, 2.5f);
-                if (!ok) return;
+                if (!ok) { AudioManager.PlayError(); return; }
+                AudioManager.Play(AudioManager.LampPlace, 0.85f);
             }
             else
             {
@@ -537,6 +544,7 @@ public class TreeEditController : MonoBehaviour
                 grid.RefreshValidity(true);
             }
             ShowHint("Tree moved.", 1.8f);
+            AudioManager.Play(AudioManager.TreePlant, 0.78f);
             SelectTree(moved);
             return;
         }
@@ -551,6 +559,7 @@ public class TreeEditController : MonoBehaviour
                 grid.RefreshValidity(true);
             }
             ShowHint("Sun Lamp moved.", 1.8f);
+            AudioManager.Play(AudioManager.LampPlace, 0.78f);
             SelectLamp(movedIndex);
         }
     }
@@ -561,6 +570,7 @@ public class TreeEditController : MonoBehaviour
         {
             TreeDurability target = selectedTree;
             ClearAction();
+            AudioManager.Play(AudioManager.TreeChop, 0.8f);
             TapPlantedTree(target);
             if (grid != null) grid.RefreshValidity(true);
             return;
@@ -569,6 +579,7 @@ public class TreeEditController : MonoBehaviour
         if (action == EditAction.SelectedLamp && lampPlacer != null && selectedLampIndex >= 0)
         {
             lampPlacer.RemoveAt(selectedLampIndex, out string msg);
+            AudioManager.Play(AudioManager.PickupItem, 0.75f);
             ShowHint(msg, 2.2f);
             ClearAction();
             if (grid != null) grid.RefreshValidity(true);
@@ -712,6 +723,8 @@ public class TreeEditController : MonoBehaviour
         if (game != null) game.RegisterTree(tree);
 
         if (RunStats.Instance != null) RunStats.Instance.RegisterPlant(variant);
+        OnTreePlanted?.Invoke(tree);
+        AudioManager.Play(AudioManager.TreePlant, 0.85f);
 
         int left = inventory.CountItem(itemId);
         ShowHint(left > 0
