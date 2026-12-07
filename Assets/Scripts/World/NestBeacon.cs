@@ -142,7 +142,7 @@ public class NestBeacon : MonoBehaviour
     {
         if (spawner == null) return;
 
-        bool ended = GameFlowManager.Instance != null && GameFlowManager.Instance.ended;
+        bool ended = GameFlowManager.Instance?.endPanel?.IsOpen == true;
         bool warning = !ended && spawner.WarningActive;
         bool active = !ended && spawner.SpawningActive;
 

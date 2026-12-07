@@ -24,6 +24,7 @@ public class TreeSave
     public float immuneTimer;
     public bool rotten;
     public float neglectTimer;
+    public float commodityTimer;
 }
 
 [System.Serializable]
@@ -52,9 +53,10 @@ public class SaveData
     public int weaponLevel = 1;
     public int level;
     public bool completed;
+    public bool challengeWon;
+    public int waterLevel = 1;
     public int day = 1;
     public float dayElapsed;
-    public bool dayTimeUp;
     public int coins;
     public int waterCharges;
     public int plantedTotal;
@@ -82,9 +84,6 @@ public static class SaveSystem
 
     /// <summary>True kalau scene berikutnya harus memuat save ini.</summary>
     public static bool PendingLoad { get; set; }
-
-    /// <summary>Save yang dimuat sudah completed (pemain pernah menang).</summary>
-    public static bool LoadedCompleted { get; set; }
 
     public static bool HasSave => PlayerPrefs.HasKey(SaveKey);
 
@@ -122,7 +121,6 @@ public static class SaveSystem
         if (saved != null) GameLevel.Current = saved.level;
 
         PendingLoad = true;
-        LoadedCompleted = false;
     }
 
     /// <summary>Main Menu > Mulai Baru, Retry, atau game over.</summary>
@@ -131,16 +129,13 @@ public static class SaveSystem
         DeleteSave();
         ShopPanel.SkipConfirm = false;
         PendingLoad = false;
-        LoadedCompleted = false;
         ForestGenerator.RequestNewLayout();
     }
 
     public static SaveData Load()
     {
-        SaveData data = Peek();
         PendingLoad = false;
-        LoadedCompleted = data != null && data.completed;
-        return data;
+        return Peek();
     }
 
     public static void SaveRun(bool completed)
@@ -153,6 +148,8 @@ public static class SaveSystem
         }
 
         data.completed = completed;
+        data.version = 2;
+        data.challengeWon = completed && GameFlowManager.Instance != null && GameFlowManager.Instance.won;
         data.savedAtTicks = System.DateTime.UtcNow.Ticks;
 
         PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
@@ -167,7 +164,6 @@ public static class SaveSystem
             PlayerPrefs.DeleteKey(SaveKey);
 
         PlayerPrefs.Save();
-        LoadedCompleted = false;
     }
 
     static SaveData Build()
@@ -187,7 +183,6 @@ public static class SaveSystem
         {
             data.day = day.currentDay;
             data.dayElapsed = day.dayElapsed;
-            data.dayTimeUp = day.finished;
         }
 
         CurrencySystem currency = CurrencySystem.Instance;
@@ -209,7 +204,11 @@ public static class SaveSystem
 
         WateringCanSupply water = WateringCanSupply.Instance;
         if (water == null) water = Object.FindFirstObjectByType<WateringCanSupply>(FindObjectsInactive.Include);
-        if (water != null) data.waterCharges = water.charges;
+        if (water != null)
+        {
+            data.waterCharges = water.charges;
+            data.waterLevel = water.Level;
+        }
 
         RunStats stats = RunStats.Instance;
         if (stats == null) stats = Object.FindFirstObjectByType<RunStats>(FindObjectsInactive.Include);
@@ -246,7 +245,8 @@ public static class SaveSystem
                     healthRatio = tree.HealthRatio,
                     immuneTimer = tree.immuneTimer,
                     rotten = tree.rotten,
-                    neglectTimer = growth != null ? growth.neglectTimer : 0f
+                    neglectTimer = growth != null ? growth.neglectTimer : 0f,
+                    commodityTimer = growth != null ? growth.commodityTimer : 0f
                 });
             }
         }

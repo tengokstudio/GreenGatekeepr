@@ -33,7 +33,6 @@ public class DayCycleManager : MonoBehaviour
     [Header("State (jangan diubah manual)")]
     public int currentDay = 1;
     public float dayElapsed;
-    public bool finished;
 
     public bool IsTransitioning { get; private set; }
 
@@ -59,9 +58,7 @@ public class DayCycleManager : MonoBehaviour
         }
     }
 
-    public bool TimeUp => finished;
-
-    public string DayLabel => "DAY " + currentDay + " / " + totalDays;
+    public string DayLabel => currentDay > totalDays ? "DAY " + currentDay : "DAY " + currentDay + " / " + totalDays;
 
     /// <summary>Jam in-game bulat format AM/PM (contoh: "6 AM", "12 PM", "10 PM").</summary>
     public string ClockLabel
@@ -94,7 +91,7 @@ public class DayCycleManager : MonoBehaviour
 
     void Update()
     {
-        if (finished || IsTransitioning) return;
+        if (IsTransitioning || Time.timeScale <= 0f) return;
         if (dayLengthSeconds <= 0.01f) return;
 
         // Edit mode isometric menghentikan waktu (sesuai permintaan).
@@ -110,13 +107,6 @@ public class DayCycleManager : MonoBehaviour
         if (dayElapsed >= dayLengthSeconds)
         {
             dayElapsed = dayLengthSeconds;
-
-            if (currentDay >= totalDays)
-            {
-                finished = true;
-                if (RunTimeUp != null) RunTimeUp.Invoke();
-                return;
-            }
 
             BeginNextDayTransition();
         }
@@ -146,16 +136,16 @@ public class DayCycleManager : MonoBehaviour
     {
         currentDay = nextDay;
         dayElapsed = 0f;
+        if (nextDay == totalDays + 1) RunTimeUp?.Invoke();
         if (DayStarted != null) DayStarted.Invoke(currentDay);
         if (GameFlowManager.Instance != null) GameFlowManager.Instance.Autosave();
     }
 
     /// <summary>Dipanggil SaveLoader saat memuat progress.</summary>
-    public void Restore(int day, float elapsed, bool timeUp)
+    public void Restore(int day, float elapsed)
     {
-        currentDay = Mathf.Clamp(day, 1, Mathf.Max(1, totalDays));
+        currentDay = Mathf.Max(1, day);
         dayElapsed = Mathf.Clamp(elapsed, 0f, Mathf.Max(0.01f, dayLengthSeconds));
-        finished = timeUp;
         IsTransitioning = false;
     }
 
@@ -163,7 +153,6 @@ public class DayCycleManager : MonoBehaviour
     {
         currentDay = 1;
         dayElapsed = 0f;
-        finished = false;
         IsTransitioning = false;
     }
 }

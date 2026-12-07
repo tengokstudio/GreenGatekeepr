@@ -81,17 +81,18 @@ public class TreeEditController : MonoBehaviour
     Vector3 originalPos;
     float originalYaw;
 
-    GameObject actionBarRoot;
-    Button confirmButton;
-    Text confirmLabel;
-    Button moveButton;
-    Button rotateButton;
-    Button removeButton;
-    Button cancelButton;
+    [SerializeField] GameObject actionBarRoot;
+    [SerializeField] Button confirmButton;
+    [SerializeField] TextMeshProUGUI confirmLabel;
+    [SerializeField] Button moveButton;
+    [SerializeField] Button rotateButton;
+    [SerializeField] Button removeButton;
+    [SerializeField] Button cancelButton;
 
     public bool IsEditing => editing;
     public Button ConfirmButton => confirmButton;
     public bool HasPlacementPreview => action == EditAction.PlacingNew && actionBarRoot != null && actionBarRoot.activeSelf;
+    public bool HasSeedPlacementPreview => HasPlacementPreview && GameItems.IsSeed(previewItemId);
 
     public static event System.Action<TreeDurability> OnTreePlanted;
 
@@ -132,6 +133,11 @@ public class TreeEditController : MonoBehaviour
     {
         if (inventory == null) inventory = InventorySystem.Instance;
         if (inventoryUI != null) inventoryUI.OnSelectionChanged += HandleSelectionChanged;
+        if (confirmButton != null) confirmButton.onClick.AddListener(ConfirmActive);
+        if (moveButton != null) moveButton.onClick.AddListener(BeginMoveSelected);
+        if (rotateButton != null) rotateButton.onClick.AddListener(RotateActive);
+        if (removeButton != null) removeButton.onClick.AddListener(RemoveSelected);
+        if (cancelButton != null) cancelButton.onClick.AddListener(CancelCurrentAction);
 
         SetHintVisible(false);
         UpdateButtonLabel();
@@ -199,7 +205,6 @@ public class TreeEditController : MonoBehaviour
             grid.SetVisible(true);
         }
 
-        EnsureActionBar();
         UpdateActionBar();
         UpdateButtonLabel();
         ShowHint("EDIT MODE: pick a Sun Lamp or seed, or tap any placed tree/lamp to move or rotate.", 3.5f);
@@ -521,8 +526,13 @@ public class TreeEditController : MonoBehaviour
 
             if (grid != null) grid.RefreshValidity(true);
 
+            if (previewItemId == GameItems.SunLamp && TutorialQuestManager.Instance?.CurrentStep == TutorialQuestManager.StepPlaceLamp)
+            {
+                ClearAction();
+                if (inventoryUI != null) inventoryUI.ClearSelection();
+            }
             // Jika stok masih ada, tetap di mode PlacingNew supaya mudah lanjut pasang.
-            if (inventory != null && inventory.CountItem(previewItemId) > 0)
+            else if (inventory != null && inventory.CountItem(previewItemId) > 0)
             {
                 MovePreviewTo(previewCell);
             }
@@ -538,29 +548,22 @@ public class TreeEditController : MonoBehaviour
             selectedTree.transform.position = previewCell;
             selectedTree.transform.rotation = Quaternion.Euler(0f, previewYaw, 0f);
             TreeDurability moved = selectedTree;
-            if (grid != null)
-            {
-                grid.ignoredTree = null;
-                grid.RefreshValidity(true);
-            }
+            // Leave the move state before selecting again, so selection cannot roll it back.
+            action = EditAction.SelectedTree;
+            SelectTree(moved);
             ShowHint("Tree moved.", 1.8f);
             AudioManager.Play(AudioManager.TreePlant, 0.78f);
-            SelectTree(moved);
             return;
         }
 
         if (action == EditAction.MovingLamp && lampPlacer != null && selectedLampIndex >= 0)
         {
-            lampPlacer.MoveLamp(selectedLampIndex, previewCell, previewYaw);
+            if (!lampPlacer.MoveLamp(selectedLampIndex, previewCell, previewYaw)) return;
             int movedIndex = selectedLampIndex;
-            if (grid != null)
-            {
-                grid.ignoredLampIndex = -1;
-                grid.RefreshValidity(true);
-            }
+            action = EditAction.SelectedLamp;
+            SelectLamp(movedIndex);
             ShowHint("Sun Lamp moved.", 1.8f);
             AudioManager.Play(AudioManager.LampPlace, 0.78f);
-            SelectLamp(movedIndex);
         }
     }
 
@@ -857,51 +860,6 @@ public class TreeEditController : MonoBehaviour
     // ------------------------------------------------------------------
     // Floating Action Bar UI (Mobile One-Thumb)
     // ------------------------------------------------------------------
-    void EnsureActionBar()
-    {
-        if (actionBarRoot != null) return;
-
-        Canvas canvas = RuntimeUI.CreateCanvas(transform, "EditActionBarCanvas", 120);
-        actionBarRoot = canvas.gameObject;
-
-        RectTransform safe = RuntimeUI.CreateRect("SafeArea", canvas.transform);
-        safe.gameObject.AddComponent<SafeAreaFitter>();
-
-        RectTransform bar = RuntimeUI.CreateRect("ActionBar", safe);
-        Vector2 bottomCenter = new Vector2(0.5f, 0f);
-        RuntimeUI.SetRect(bar, bottomCenter, bottomCenter, bottomCenter,
-            new Vector2(680f, 84f), new Vector2(0f, 26f));
-
-        Image bg = bar.gameObject.AddComponent<Image>();
-        bg.color = new Color(0.05f, 0.09f, 0.07f, 0.86f);
-
-        HorizontalLayoutGroup layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 12f;
-        layout.padding = new RectOffset(14, 14, 10, 10);
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = true;
-
-        confirmButton = CreateBarButton(bar, "ConfirmButton", "PLACE", new Color(0.16f, 0.62f, 0.30f, 1f), ConfirmActive);
-        confirmLabel = confirmButton.GetComponentInChildren<Text>();
-        moveButton = CreateBarButton(bar, "MoveButton", "MOVE", new Color(0.14f, 0.48f, 0.58f, 1f), BeginMoveSelected);
-        rotateButton = CreateBarButton(bar, "RotateButton", "ROTATE", new Color(0.24f, 0.36f, 0.56f, 1f), RotateActive);
-        removeButton = CreateBarButton(bar, "RemoveButton", "REMOVE", new Color(0.68f, 0.20f, 0.20f, 1f), RemoveSelected);
-        cancelButton = CreateBarButton(bar, "CancelButton", "CANCEL", new Color(0.28f, 0.30f, 0.32f, 1f), CancelCurrentAction);
-
-        actionBarRoot.SetActive(false);
-    }
-
-    static Button CreateBarButton(Transform parent, string name, string label, Color fill,
-        UnityEngine.Events.UnityAction onClick)
-    {
-        Button btn = RuntimeUI.CreateButton(parent, name, label, 24, fill, Color.white);
-        btn.onClick.AddListener(onClick);
-        return btn;
-    }
-
     void UpdateActionBar()
     {
         if (actionBarRoot == null) return;

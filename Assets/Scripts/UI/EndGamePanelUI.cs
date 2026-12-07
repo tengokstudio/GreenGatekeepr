@@ -13,6 +13,8 @@ public class EndGamePanelUI : MonoBehaviour
 {
     [SerializeField] Canvas canvas;
     [SerializeField] Image panelImage;
+    [SerializeField] Sprite winFrame;
+    [SerializeField] Sprite lossFrame;
     [SerializeField] Image accentImage;
     [SerializeField] TextMeshProUGUI titleText;
     [SerializeField] TextMeshProUGUI subtitleText;
@@ -24,7 +26,8 @@ public class EndGamePanelUI : MonoBehaviour
     [SerializeField] TextMeshProUGUI secondaryLabel;
 
     bool built;
-    bool currentWin;
+
+    public bool IsOpen => canvas != null && canvas.gameObject.activeInHierarchy;
 
     void Awake()
     {
@@ -117,32 +120,36 @@ public class EndGamePanelUI : MonoBehaviour
     public void Show(bool win, RunStats stats, DayCycleManager day, int target, int alive)
     {
         EnsureBuilt();
-        currentWin = win;
 
         Color accent = win ? new Color(0.30f, 0.86f, 0.44f, 1f)
                            : new Color(0.88f, 0.28f, 0.22f, 1f);
 
         if (accentImage != null) accentImage.color = accent;
-        if (panelImage != null) panelImage.color = new Color(0.055f, 0.075f, 0.070f, 0.985f);
+        if (panelImage != null)
+        {
+            panelImage.sprite = win ? winFrame : lossFrame;
+            panelImage.color = Color.white;
+        }
 
         if (titleText != null)
         {
             titleText.text = win ? "SELAMAT!" : "GAME OVER";
-            titleText.color = win ? new Color(0.72f, 1f, 0.78f) : new Color(1f, 0.66f, 0.58f);
+            titleText.color = win ? new Color(0.10f, 0.20f, 0.08f) : new Color(0.18f, 0.05f, 0.04f);
         }
 
         if (subtitleText != null)
         {
+            subtitleText.color = titleText != null ? titleText.color : Color.black;
             subtitleText.text = win
-                ? "Target " + target + " pohon tercapai. Pulau kembali hijau!"
-                : "Hari ke-5 habis sebelum target " + target + " pohon tercapai.";
+                ? "Target " + target + " pohon dewasa tercapai!"
+                : "Target " + target + " pohon dewasa belum tercapai.";
         }
 
         if (statsText != null) statsText.text = BuildStats(stats, day, target, alive);
 
         if (primaryLabel != null)
         {
-            primaryLabel.text = win ? "LANJUTKAN" : "COBA LAGI";
+            primaryLabel.text = "LANJUT KE HARI " + (day != null ? day.currentDay : 6);
             primaryLabel.color = Color.white;
         }
 
@@ -150,9 +157,8 @@ public class EndGamePanelUI : MonoBehaviour
 
         if (footerText != null)
         {
-            footerText.text = win
-                ? "Progress tersimpan otomatis. Menu Utama menyimpan progress ini."
-                : "Progress run ini tidak disimpan.";
+            footerText.color = Color.white;
+            footerText.text = "Progres tersimpan. Kamu bisa terus merawat pulau.";
         }
 
         if (canvas != null) canvas.gameObject.SetActive(true);
@@ -168,13 +174,13 @@ public class EndGamePanelUI : MonoBehaviour
     {
         StringBuilder builder = new StringBuilder();
 
-        int currentDay = day != null ? day.currentDay : 1;
+        int currentDay = day != null ? day.totalDays : 5;
         int totalDays = day != null ? day.totalDays : 5;
-        string clock = day != null ? day.ClockLabel : "--:--";
+        string clock = day != null ? DayCycleManager.FormatHourAmPm(day.endHour) : "10 PM";
 
         builder.AppendLine("Hari            : " + currentDay + " / " + totalDays + "   (" + clock + ")");
-        builder.AppendLine("Pohon hidup     : " + alive + " / " + target);
-        builder.AppendLine("Total ditanam   : " + (stats != null ? stats.plantedTotal : 0));
+        builder.AppendLine("Pohon dewasa    : " + alive + " / " + target);
+        builder.AppendLine("Bibit ditanam   : " + (stats != null ? stats.plantedTotal : 0));
         builder.AppendLine();
 
         builder.AppendLine("Rincian jenis pohon:");
@@ -205,8 +211,7 @@ public class EndGamePanelUI : MonoBehaviour
     {
         if (GameFlowManager.Instance == null) return;
 
-        if (currentWin) GameFlowManager.Instance.ContinueAfterWin();
-        else GameFlowManager.Instance.Retry();
+        GameFlowManager.Instance.ContinueAfterResults();
     }
 
     void HandleSecondary()

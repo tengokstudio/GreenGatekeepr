@@ -81,7 +81,7 @@ public class InteractableIndicator : MonoBehaviour
 
         // Hide when any blocking modal or end-game panel is active
         bool modalOpen = ShopPanel.AnyOpen || DecomposerPanel.AnyOpen || TreeCarePanel.AnyOpen ||
-                         (GameFlowManager.Instance != null && GameFlowManager.Instance.ended);
+                         GameFlowManager.Instance?.endPanel?.IsOpen == true;
         if (modalOpen)
         {
             if (root.gameObject.activeSelf) root.gameObject.SetActive(false);

@@ -48,31 +48,30 @@ public class MobileAttackInput : MonoBehaviour
 
     [Header("Magasin / Reload")]
     [Tooltip("Jumlah tembakan sebelum harus reload.")]
-    public int magazineSize = 12;
+    public int magazineSize = 5;
 
     [Tooltip("Lama reload dalam detik.")]
     public float reloadDuration = 1.5f;
 
-    [Header("Upgrade Pestisida")]
+    [Header("Upgrade Kapasitas Peluru")]
     [Tooltip("Level semprotan saat ini (mulai 1).")]
     public int weaponLevel = 1;
-    public float[] levelDamage = { 20f, 30f, 45f };
-    public int[] levelMagazine = { 12, 16, 20 };
+    public const float Damage = 25f;
+    static readonly int[] LevelMagazine = { 5, 9, 15, 20 };
     [Tooltip("Harga naik ke level 2, level 3, dst.")]
-    public int[] upgradePrices = { 60, 120 };
+    static readonly int[] UpgradePrices = { 40, 90, 160 };
 
-    public int MaxLevel => Mathf.Min(levelDamage.Length,
-        Mathf.Min(levelMagazine.Length, upgradePrices.Length + 1));
+    public int MaxLevel => LevelMagazine.Length;
     public int Level => Mathf.Clamp(weaponLevel, 1, MaxLevel);
     public bool CanUpgrade => Level < MaxLevel;
-    public int NextUpgradePrice => CanUpgrade ? upgradePrices[Level - 1] : 0;
-    public float Damage => levelDamage[Level - 1];
+    public int NextUpgradePrice => CanUpgrade ? UpgradePrices[Level - 1] : 0;
+    public int NextMagazine => CanUpgrade ? LevelMagazine[Level] : magazineSize;
 
     /// <summary>Dipakai toko (upgrade) dan SaveLoader. Magasin langsung terisi penuh.</summary>
     public void SetLevel(int level)
     {
         weaponLevel = Mathf.Clamp(level, 1, MaxLevel);
-        magazineSize = levelMagazine[Level - 1];
+        magazineSize = LevelMagazine[Level - 1];
         AmmoRemaining = magazineSize;
         IsReloading = false;
         reloadTimer = 0f;
@@ -94,9 +93,7 @@ public class MobileAttackInput : MonoBehaviour
 
     void Awake()
     {
-        AmmoRemaining = Mathf.Max(1, magazineSize);
-        IsReloading = false;
-        reloadTimer = 0f;
+        SetLevel(weaponLevel);
 
         if (animator == null) animator = GetComponentInChildren<Animator>(true);
         if (switcher == null) switcher = FindFirstObjectByType<CameraSwitcher>();
@@ -171,6 +168,7 @@ public class MobileAttackInput : MonoBehaviour
     /// <summary>Dipanggil oleh Button.onClick.</summary>
     public void Attack()
     {
+        if (Time.timeScale <= 0f) return;
         if (IsReloading) return;
         if (Time.time < nextAttackTime) return;
 

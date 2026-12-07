@@ -135,7 +135,7 @@ TextureImporter:
         height: 996
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 240, y: 370, z: 300, w: 400}
       customData: 
       outline: []
       physicsShape: []
@@ -157,7 +157,7 @@ TextureImporter:
         height: 996
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 240, y: 370, z: 300, w: 400}
       customData: 
       outline: []
       physicsShape: []
@@ -179,7 +179,7 @@ TextureImporter:
         height: 996
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 240, y: 370, z: 300, w: 400}
       customData: 
       outline: []
       physicsShape: []
@@ -245,7 +245,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 150, y: 200, z: 150, w: 145}
+      border: {x: 220, y: 290, z: 220, w: 220}
       customData: 
       outline: []
       physicsShape: []
@@ -261,10 +261,10 @@ TextureImporter:
       name: PlantCircle
       rect:
         serializedVersion: 2
-        x: 66
-        y: 2406
-        width: 808
-        height: 870
+        x: 63
+        y: 2396
+        width: 820
+        height: 820
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -283,10 +283,10 @@ TextureImporter:
       name: AttackCircle
       rect:
         serializedVersion: 2
-        x: 953
-        y: 2406
-        width: 808
-        height: 870
+        x: 942
+        y: 2396
+        width: 820
+        height: 820
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -311,7 +311,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 150, y: 200, z: 150, w: 145}
+      border: {x: 220, y: 290, z: 220, w: 220}
       customData: 
       outline: []
       physicsShape: []
@@ -333,7 +333,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 150, y: 200, z: 150, w: 145}
+      border: {x: 220, y: 290, z: 220, w: 220}
       customData: 
       outline: []
       physicsShape: []
@@ -355,7 +355,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 150, y: 200, z: 150, w: 145}
+      border: {x: 220, y: 290, z: 220, w: 220}
       customData: 
       outline: []
       physicsShape: []
@@ -377,7 +377,7 @@ TextureImporter:
         height: 723
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 135, y: 150, z: 135, w: 135}
+      border: {x: 220, y: 290, z: 220, w: 220}
       customData: 
       outline: []
       physicsShape: []
@@ -416,9 +416,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 953
-        y: 1507
-        width: 808
-        height: 840
+        y: 1495
+        width: 820
+        height: 820
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -443,7 +443,7 @@ TextureImporter:
         height: 772
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 150, y: 200, z: 150, w: 145}
+      border: {x: 220, y: 290, z: 220, w: 220}
       customData: 
       outline: []
       physicsShape: []
@@ -609,11 +609,77 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: move
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 825
+        width: 640
+        height: 680
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a31132ff1cad86444bba576e4190aed6
+      internalID: -889137709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rotate
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 123
+        width: 640
+        height: 568
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f75e6e13b35216458f6893ef2b4a50c
+      internalID: -1016209936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cross
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 895
+        width: 640
+        height: 536
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71aee9e9dea421a4f88935f8b278ad4b
+      internalID: -566752346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: c0411e03fa01f7b4c9ec53bf15f1239e
     internalID: 0
     vertices: []
     indices: 
@@ -646,6 +712,9 @@ TextureImporter:
       LeafFrameRed: -6607926063081910820
       PlantCircle: 2689003433246849792
       WaterButton: 5731939671314864523
+      cross: -566752346
+      move: -889137709
+      rotate: -1016209936
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

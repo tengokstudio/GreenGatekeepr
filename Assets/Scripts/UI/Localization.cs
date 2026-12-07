@@ -64,10 +64,10 @@ public class Localization : MonoBehaviour
         "Bibit ditanam lewat tombol EDIT di mode isometrik.", "Plant seeds with the EDIT button in isometric mode.",
         "Jual pupuk & komoditas hasil pohon dewasa.", "Sell fertilizer and goods from mature trees.",
         "Pilih bibit untuk ditanam, atau jual hasil panen.", "Pick seeds to plant, or sell your harvest.",
-        "Upgrade Pestisida", "Pesticide Upgrade", "Level maksimum", "Max level", "peluru", "ammo",
-        "Pestisida naik ke", "Pesticide upgraded to", "Koin tidak cukup.", "Not enough coins.",
+        "Upgrade Peluru", "Ammo Upgrade", "Level maksimum", "Max level", "peluru", "ammo",
+        "Koin tidak cukup.", "Not enough coins.",
         "Membeli", "Bought", "Menjual", "Sold", "untuk dijual", "to sell", "Tidak ada", "No",
-        "Pupuk (kebal hama)", "Fertilizer (pest immunity)", "Pestisida Khusus", "Special Pesticide",
+        "Pupuk (kebal hama)", "Fertilizer (pest immunity)",
 
         // Item dan pohon
         "Bibit Pohon", "Oak Seed", "Bibit Pinus", "Pine Seed", "Bibit Sawit", "Palm Seed",
@@ -120,7 +120,6 @@ public class Localization : MonoBehaviour
         "Hanya pohon busuk yang perlu ditebang.", "Only rotten trees need cutting.",
         "Inventory penuh. Pohon belum ditebang.", "Inventory full. Tree not cut.", "Inventory penuh", "Inventory full",
         "Hujan turun! Pohon tersiram otomatis.", "Rain! Trees are watered automatically.",
-        "Hama berlapis! Beli Pestisida Khusus di toko.", "Armored pest! Buy Special Pesticide at the shop.",
 
         // Edit mode, air, lampu
         "EDIT MODE: pasang Lampu Matahari dulu, lalu pilih bibit dan tap sel yang tersinari.", "EDIT MODE: place a Sun Lamp first, then pick a seed and tap a lit cell.",

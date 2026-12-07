@@ -68,7 +68,7 @@ public class PestWarningUI : MonoBehaviour
 
     void Refresh()
     {
-        if (GameFlowManager.Instance != null && GameFlowManager.Instance.ended)
+        if (GameFlowManager.Instance?.endPanel?.IsOpen == true)
         {
             Hide();
             return;

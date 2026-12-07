@@ -37,12 +37,12 @@ public class TreeGrowth : MonoBehaviour
 {
     public const int MatureStage = 2;
 
-    // Pupuk: durasi tahap x0.7 (30 -> 21 detik, 15 -> 10.5 detik), HP maks +25%.
+    // Pupuk: durasi tahap x0.7 dan HP maks +25%.
     public const float FertilizerSpeedFactor = 0.70f;
     public const float FertilizerHealthFactor = 1.25f;
     public const float ImmunityDuration = 90f;
     /// <summary>Detik tanpa air / cahaya sebelum pohon yang tumbuh membusuk.</summary>
-    public const float NeglectLimit = 150f;
+    public const float NeglectLimit = 210f;
     public const float ContagionInterval = 30f;
     public const float ContagionRadius = 3f;
 
@@ -59,7 +59,7 @@ public class TreeGrowth : MonoBehaviour
     [Header("Progress")]
     public int stageIndex;
     [Tooltip("Lama tumbuh (detik) setelah disiram: Tunas, Peninggian.")]
-    public float[] stageDurations = { 30f, 15f };
+    public float[] stageDurations = { 24f, 26f };
     public float stageTimer;
 
     [Header("Perawatan tahap ini")]
@@ -71,7 +71,7 @@ public class TreeGrowth : MonoBehaviour
 
     [Header("Hasil pohon dewasa")]
     [Tooltip("Pohon dewasa otomatis menambah 1 komoditas ke inventory tiap sekian detik.")]
-    public float commodityInterval = 20f;
+    public float commodityInterval = 75f;
 
     [Tooltip("Timer internal, jangan diubah manual.")]
     public float commodityTimer;
@@ -88,6 +88,7 @@ public class TreeGrowth : MonoBehaviour
 
     TMPro.TextMeshPro label;
     GameObject labelObject;
+    SpriteRenderer waterIcon;
     float nextLabelRefresh;
     float matureAt = -1f;
     float baseMaxHealth;
@@ -589,6 +590,7 @@ public class TreeGrowth : MonoBehaviour
             tree.transform.position + Vector3.up * labelHeight);
         if (label == null) return;
         labelObject = label.gameObject;
+        waterIcon = label.GetComponentInChildren<SpriteRenderer>(true);
         label.text = StageName;
         label.color = new Color(0.78f, 1f, 0.82f);
 
@@ -605,6 +607,10 @@ public class TreeGrowth : MonoBehaviour
     void RefreshLabel()
     {
         if (label == null) return;
+
+        bool thirsty = !IsRotten && !IsMature && !waterApplied;
+        label.enabled = !thirsty;
+        if (waterIcon != null) waterIcon.enabled = thirsty;
 
         if (IsRotten)
         {
@@ -623,11 +629,6 @@ public class TreeGrowth : MonoBehaviour
             label.text = StageName + "  (" + Mathf.CeilToInt(RemainingTime) + "s)";
             label.color = new Color(0.72f, 0.92f, 1f);
         }
-        else
-        {
-            label.text = "[TAP TO WATER]\n" + StageName + (fertilizerApplied ? " (Fertilized)" : "");
-            label.color = new Color(0.55f, 1f, 0.84f);
-        }
 
         if (tree != null && tree.IsImmune)
         {
@@ -640,6 +641,7 @@ public class TreeGrowth : MonoBehaviour
         if (labelObject != null) Destroy(labelObject);
         labelObject = null;
         label = null;
+        waterIcon = null;
     }
 
     void OnDestroy()

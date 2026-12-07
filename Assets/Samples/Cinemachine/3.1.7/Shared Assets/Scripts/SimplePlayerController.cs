@@ -31,9 +31,9 @@ namespace Unity.Cinemachine.Samples
     public abstract class SimplePlayerControllerBase : MonoBehaviour, Unity.Cinemachine.IInputAxisOwner
     {
         [Tooltip("Ground speed when walking")]
-        public float Speed = 1f;
+        public float Speed = 5f;
         [Tooltip("Ground speed when sprinting")]
-        public float SprintSpeed = 4;
+        public float SprintSpeed = 2;
         [Tooltip("Initial vertical speed when jumping")]
         public float JumpSpeed = 4;
         [Tooltip("Initial vertical speed when sprint-jumping")]
@@ -59,7 +59,7 @@ namespace Unity.Cinemachine.Samples
 
         [Header("Events")]
         [Tooltip("This event is sent when the player lands after a jump.")]
-        public UnityEvent Landed = new ();
+        public UnityEvent Landed = new();
 
         /// Report the available input axes to the input axis controller.
         /// We use the Input Axis Controller because it works with both the Input package
@@ -67,10 +67,10 @@ namespace Unity.Cinemachine.Samples
         /// want it to work everywhere.
         void IInputAxisOwner.GetInputAxes(List<IInputAxisOwner.AxisDescriptor> axes)
         {
-            axes.Add(new () { DrivenAxis = () => ref MoveX, Name = "Move X", Hint = IInputAxisOwner.AxisDescriptor.Hints.X });
-            axes.Add(new () { DrivenAxis = () => ref MoveZ, Name = "Move Z", Hint = IInputAxisOwner.AxisDescriptor.Hints.Y });
-            axes.Add(new () { DrivenAxis = () => ref Jump, Name = "Jump" });
-            axes.Add(new () { DrivenAxis = () => ref Sprint, Name = "Sprint" });
+            axes.Add(new() { DrivenAxis = () => ref MoveX, Name = "Move X", Hint = IInputAxisOwner.AxisDescriptor.Hints.X });
+            axes.Add(new() { DrivenAxis = () => ref MoveZ, Name = "Move Z", Hint = IInputAxisOwner.AxisDescriptor.Hints.Y });
+            axes.Add(new() { DrivenAxis = () => ref Jump, Name = "Jump" });
+            axes.Add(new() { DrivenAxis = () => ref Sprint, Name = "Sprint" });
         }
 
         protected virtual void OnValidate()
@@ -81,7 +81,7 @@ namespace Unity.Cinemachine.Samples
             Sprint.Validate();
         }
 
-        public virtual void SetStrafeMode(bool b) {}
+        public virtual void SetStrafeMode(bool b) { }
         public abstract bool IsMoving { get; }
     }
 

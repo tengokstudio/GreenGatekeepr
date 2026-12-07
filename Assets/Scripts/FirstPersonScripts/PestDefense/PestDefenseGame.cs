@@ -8,7 +8,7 @@ using UnityEngine.UI;
 ///  - menyimpan daftar pohon & sarang,
 ///  - mencari pohon hidup terdekat untuk hama,
 ///  - mencatat hama yang hidup dan jumlah kill,
-///  - menampilkan HUD (pohon, hama, kill, waktu).
+///  - menampilkan HUD hari, waktu, pohon dewasa, koin, dan air.
 /// </summary>
 [DisallowMultipleComponent]
 public class PestDefenseGame : MonoBehaviour
@@ -21,6 +21,11 @@ public class PestDefenseGame : MonoBehaviour
     public Transform pestParent;
     public GameObject pestPrefab;
     public TextMeshProUGUI hudText;
+    [SerializeField] TextMeshProUGUI clockText;
+    [SerializeField] TextMeshProUGUI treesText;
+    [SerializeField] TextMeshProUGUI coinsText;
+    [SerializeField] TextMeshProUGUI waterText;
+    float nextHudRefresh;
 
     [Header("Round")]
     [Tooltip("Durasi total spawner aktif (detik).")]
@@ -40,7 +45,7 @@ public class PestDefenseGame : MonoBehaviour
     public IReadOnlyList<PestEnemy> ActivePests => pests;
     public int Kills => kills;
 
-    /// <summary>Jumlah pohon hidup &amp; tidak busuk (termasuk starter forest, dipakai HUD &amp; target 100 pohon).</summary>
+    /// <summary>Jumlah pohon dewasa hidup, termasuk hutan awal.</summary>
     public int PlantedAlive
     {
         get
@@ -51,7 +56,8 @@ public class PestDefenseGame : MonoBehaviour
             for (int i = 0; i < allTrees.Count; i++)
             {
                 TreeDurability tree = allTrees[i];
-                if (tree != null && tree.IsAlive && !tree.rotten) count++;
+                if (tree != null && tree.IsAlive && !tree.rotten &&
+                    (!tree.TryGetComponent<TreeGrowth>(out var growth) || growth.IsMature)) count++;
             }
 
             return count;
@@ -219,33 +225,17 @@ public class PestDefenseGame : MonoBehaviour
 
     void UpdateHud()
     {
-        if (hudText == null) return;
-
-        EnsureTreeList();
+        if (hudText == null || Time.unscaledTime < nextHudRefresh) return;
+        nextHudRefresh = Time.unscaledTime + 0.2f;
 
         DayCycleManager day = DayCycleManager.Instance;
-        int planted = PlantedAlive;
+        int adults = PlantedAlive;
         int target = day != null ? Mathf.Max(1, day.targetTrees) : 100;
-        string dayLabel = day != null ? day.DayLabel : "DAY 1 / 5";
-        string clock = day != null ? day.ClockLabel : "6 AM";
-
-        const string sep = "<color=#9C8E7C>  |  </color>";
-        string dayPart = "<color=#1A3824>" + dayLabel + "</color>";
-        string clockPart = "<color=#91560C>" + clock + "</color>";
-        string treePart = "<color=#1C7034>TREES " + planted + "/" + target + "</color>";
-        string pestColor = PestsAlive > 0 ? "#B8291E" : "#4A525C";
-        string pestPart = "<color=" + pestColor + ">PESTS " + PestsAlive + "</color>";
-        string killPart = "<color=#222630>KILLS " + kills + "</color>";
-
-        string state;
-        if (EditMode) state = sep + "<color=#1E568A>EDIT MODE</color>";
-        else if (GameFlowManager.Instance != null && GameFlowManager.Instance.ended)
-            state = GameFlowManager.Instance.won
-                ? sep + "<color=#1C7034>TARGET REACHED</color>"
-                : sep + "<color=#B8291E>TIME UP</color>";
-        else if (day != null && day.TimeUp) state = sep + "<color=#B8291E>TIME UP</color>";
-        else state = "";
-
-        hudText.text = dayPart + sep + clockPart + sep + treePart + sep + pestPart + sep + killPart + state;
+        bool freePlay = day != null && day.currentDay > day.totalDays;
+        hudText.text = day != null ? day.DayLabel : "DAY 1 / 5";
+        if (clockText != null) clockText.text = day != null ? day.ClockLabel : "6 AM";
+        if (treesText != null) treesText.text = "TREES " + adults + (freePlay ? "" : "/" + target);
+        if (coinsText != null) coinsText.text = (CurrencySystem.Instance?.coins ?? 0).ToString();
+        if (waterText != null) waterText.text = WateringCanSupply.Instance?.Label ?? "9/9";
     }
 }

@@ -34,7 +34,11 @@ public class SaveLoader : MonoBehaviour
     void Apply(SaveData data)
     {
         DayCycleManager day = DayCycleManager.Instance;
-        if (day != null) day.Restore(data.day, data.dayElapsed, data.dayTimeUp);
+        if (day != null)
+        {
+            int savedDay = data.completed && data.version < 2 ? Mathf.Max(data.day, day.totalDays + 1) : data.day;
+            day.Restore(savedDay, savedDay != data.day ? 0f : data.dayElapsed);
+        }
 
         CurrencySystem currency = CurrencySystem.Instance;
         if (currency != null) currency.Set(data.coins);
@@ -48,14 +52,18 @@ public class SaveLoader : MonoBehaviour
                 for (int i = 0; i < data.inventory.Count; i++)
                 {
                     InventoryItemSave item = data.inventory[i];
-                    if (item == null || string.IsNullOrEmpty(item.id) || item.amount <= 0) continue;
+                if (item == null || string.IsNullOrEmpty(item.id) || item.amount <= 0 || item.id == "special_spray") continue;
                     inventory.AddItem(item.id, item.amount);
                 }
             }
         }
 
         WateringCanSupply water = WateringCanSupply.Ensure();
-        if (water != null) water.charges = Mathf.Clamp(data.waterCharges, 0, water.MaxCharges);
+        if (water != null)
+        {
+            water.SetLevel(data.waterLevel);
+            water.charges = Mathf.Clamp(data.waterCharges, 0, water.MaxCharges);
+        }
 
         RunStats stats = RunStats.Instance;
         if (stats != null)
@@ -68,7 +76,7 @@ public class SaveLoader : MonoBehaviour
         RestoreBoxes(data);
 
         MobileAttackInput weapon = Object.FindFirstObjectByType<MobileAttackInput>(FindObjectsInactive.Include);
-        if (weapon != null) weapon.SetLevel(data.weaponLevel);
+        if (weapon != null) weapon.SetLevel(data.version < 2 && data.weaponLevel >= 2 ? data.weaponLevel + 1 : data.weaponLevel);
 
         PestDefenseGame game = PestDefenseGame.Instance;
         if (game != null) game.SetSessionKills(data.pestsKilled);
@@ -80,7 +88,7 @@ public class SaveLoader : MonoBehaviour
         if (tutorial != null) tutorial.RestoreStep(data.tutorialStep);
 
         if (GameFlowManager.Instance != null)
-            GameFlowManager.Instance.HandleSaveLoaded();
+            GameFlowManager.Instance.HandleSaveLoaded(data);
 
         Debug.Log("[SaveLoader] Save dimuat: Hari " + data.day + ", " + data.plantedTotal +
                   " pohon, " + data.coins + " koin.");
@@ -154,6 +162,7 @@ public class SaveLoader : MonoBehaviour
             growth.RestoreState(saved.stage, saved.stageTimer, saved.watered, saved.fertilized, saved.healthRatio);
             tree.immuneTimer = Mathf.Max(0f, saved.immuneTimer);
             growth.neglectTimer = Mathf.Max(0f, saved.neglectTimer);
+            growth.commodityTimer = Mathf.Max(0f, saved.commodityTimer);
             if (saved.rotten) growth.Rot();
 
             if (game != null) game.RegisterTree(tree);

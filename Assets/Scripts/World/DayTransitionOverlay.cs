@@ -63,7 +63,6 @@ public class DayTransitionOverlay : MonoBehaviour
     {
         playing = true;
 
-        bool wasEnded = GameFlowManager.Instance != null && GameFlowManager.Instance.ended;
         float prevScale = Time.timeScale;
         Time.timeScale = 0f;
 
@@ -96,9 +95,10 @@ public class DayTransitionOverlay : MonoBehaviour
             canvasGroup.interactable = false;
         }
 
-        bool isEndedNow = GameFlowManager.Instance != null && GameFlowManager.Instance.ended;
-        if (!wasEnded && !isEndedNow)
-            Time.timeScale = prevScale > 0.01f ? prevScale : 1f;
+        // A completed run can still be played; only a visible end panel keeps it paused.
+        var endPanel = GameFlowManager.Instance?.endPanel;
+        if (endPanel == null || !endPanel.IsOpen)
+            Time.timeScale = prevScale;
 
         playing = false;
         onFinished?.Invoke();
