@@ -67,7 +67,6 @@ public class MobileAttackInput : MonoBehaviour
     public int NextUpgradePrice => CanUpgrade ? UpgradePrices[Level - 1] : 0;
     public int NextMagazine => CanUpgrade ? LevelMagazine[Level] : magazineSize;
 
-    /// <summary>Dipakai toko (upgrade) dan SaveLoader. Magasin langsung terisi penuh.</summary>
     public void SetLevel(int level)
     {
         weaponLevel = Mathf.Clamp(level, 1, MaxLevel);

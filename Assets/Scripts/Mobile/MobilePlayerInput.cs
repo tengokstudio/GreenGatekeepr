@@ -14,8 +14,7 @@ public class MobilePlayerInput : MonoBehaviour
 
     [Header("Movement")]
     [Tooltip("Kecepatan gerak default. Karakter langsung lari, bukan jalan pelan.")]
-    // Disamakan dengan klip lari Penjaga (Penjaga.controller, threshold 3);
-    // lebih cepat dari ini kaki terlihat meluncur.
+
     public float runSpeed = 3f;
 
     [Tooltip("Timpa Speed bawaan sample (2.5 = jalan pelan) saat play.")]

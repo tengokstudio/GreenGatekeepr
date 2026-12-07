@@ -29,8 +29,6 @@ public class SprayWeapon : MonoBehaviour
     [Tooltip("Posisi botol relatif kamera.")]
     public Vector3 holdPosition = new Vector3(0.2f, -0.33f, 0.5f);
 
-    // Hasil ukur mesh prop_spray: arah nozzle terhadap sumbu botol, dan posisi
-    // ujungnya setelah nozzle diputar ke +Z viewmodel.
     const float NozzleYawInModel = 135.3f;
     static readonly Vector3 NozzleTip = new Vector3(-0.004f, 0.208f, 0.097f);
 
