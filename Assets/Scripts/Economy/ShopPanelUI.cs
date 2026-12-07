@@ -80,9 +80,9 @@ public class ShopPanel : MonoBehaviour
         public Image accent;
     }
 
-    // Baris khusus (bukan item inventory): upgrade semprotan pestisida.
-    const string UpgradeId = "upgrade_pestisida";
-    const int SpecialPack = 5;
+    const string AmmoUpgradeId = "upgrade_ammo";
+    const string WaterUpgradeId = "upgrade_water";
+    const int HarvestSaleBatch = 10;
 
     MobileAttackInput weapon;
 
@@ -90,11 +90,16 @@ public class ShopPanel : MonoBehaviour
         ? weapon
         : weapon = FindFirstObjectByType<MobileAttackInput>(FindObjectsInactive.Include);
 
-    void BuyUpgrade()
-    {
-        if (Weapon == null || !Weapon.CanUpgrade) return;
+    static bool IsUpgrade(Row row) => row.itemId == AmmoUpgradeId || row.itemId == WaterUpgradeId;
 
-        int price = Weapon.NextUpgradePrice;
+    int UpgradePrice(Row row) => row.itemId == AmmoUpgradeId
+        ? Weapon != null ? Weapon.NextUpgradePrice : 0
+        : WateringCanSupply.Ensure().NextUpgradePrice;
+
+    void BuyUpgrade(Row row)
+    {
+        int price = UpgradePrice(row);
+        if (price <= 0) return;
         if (!currency.TrySpend(price))
         {
             AudioManager.PlayError();
@@ -102,30 +107,38 @@ public class ShopPanel : MonoBehaviour
             return;
         }
 
-        Weapon.SetLevel(Weapon.Level + 1);
+        if (row.itemId == AmmoUpgradeId) Weapon.SetLevel(Weapon.Level + 1);
+        else
+        {
+            var water = WateringCanSupply.Ensure();
+            water.SetLevel(water.Level + 1);
+        }
         AudioManager.Play(AudioManager.ShopCoin, 0.85f);
-        ShowMessage("Pestisida naik ke Lv " + Weapon.Level + " (-" + price + " koin).",
+        ShowMessage("Kapasitas meningkat (-" + price + " koin).",
             new Color(0.11f, 0.44f, 0.20f, 1f));
-        OnTransactionCompleted?.Invoke(UpgradeId, true);
+        OnTransactionCompleted?.Invoke(row.itemId, true);
         Refresh();
     }
 
     void RefreshUpgradeRow(Row row)
     {
-        if (Weapon == null) return;
-
-        bool can = Weapon.CanUpgrade;
-        if (row.name != null) row.name.text = "Upgrade Pestisida  (Lv " + Weapon.Level + ")";
+        bool ammo = row.itemId == AmmoUpgradeId;
+        if (ammo && Weapon == null) { row.button.interactable = false; return; }
+        var water = WateringCanSupply.Ensure();
+        int price = UpgradePrice(row);
+        int current = ammo ? Weapon.magazineSize : water.MaxCharges;
+        int next = ammo ? Weapon.NextMagazine : water.NextCapacity;
+        bool can = price > 0;
+        if (row.name != null) row.name.text = ammo ? "Upgrade Peluru" : "Upgrade Penyiram";
         if (row.detail != null)
             row.detail.text = can
-                ? "Damage " + Weapon.Damage + " -> " + Weapon.levelDamage[Weapon.Level] +
-                  ", peluru " + Weapon.magazineSize + " -> " + Weapon.levelMagazine[Weapon.Level]
-                : "Level maksimum. Damage " + Weapon.Damage + ", peluru " + Weapon.magazineSize;
+                ? "Kapasitas " + current + " → " + next
+                : "Kapasitas maksimum: " + current;
         if (row.buttonLabel != null)
-            row.buttonLabel.text = can ? "BELI " + Weapon.NextUpgradePrice : "MAKS";
+            row.buttonLabel.text = can ? "BELI " + price : "MAKS";
         if (row.button != null)
             row.button.interactable = can && currency != null &&
-                                      currency.CanAfford(Weapon.NextUpgradePrice);
+                                      currency.CanAfford(price);
     }
 
     static readonly Color RowColor = new Color(0.10f, 0.13f, 0.16f, 0.96f);
@@ -153,6 +166,7 @@ public class ShopPanel : MonoBehaviour
     TextMeshProUGUI dontAskMark;
     Button resetConfirmButton;
     Row pendingRow;
+    int pendingSaleQuantity;
     bool dontAskChecked;
 
     void Awake()
@@ -323,15 +337,12 @@ public class ShopPanel : MonoBehaviour
         if (fertilizer != null && fertilizer.name != null)
             fertilizer.name.text = "Pupuk (kebal hama)";
 
-        Row lamp = AddRow(buyContent, GameItems.SunLamp, 30, true, index++);
+        Row lamp = AddRow(buyContent, GameItems.SunLamp, 24, true, index++);
         if (lamp != null && lamp.name != null)
             lamp.name.text = "Lampu Matahari";
 
-        Row special = AddRow(buyContent, GameItems.SpecialSpray, 20, true, index++);
-        if (special != null && special.name != null)
-            special.name.text = "Pestisida Khusus x" + SpecialPack;
-
-        AddRow(buyContent, UpgradeId, 0, true, index++);
+        AddRow(buyContent, AmmoUpgradeId, 0, true, index++);
+        AddRow(buyContent, WaterUpgradeId, 0, true, index++);
 
         index = 0;
 
@@ -551,13 +562,16 @@ public class ShopPanel : MonoBehaviour
         OpenConfirm(row);
     }
 
+    int SaleQuantity(Row row) => Mathf.Min(row.itemId == GameItems.Fertilizer ? 1 : HarvestSaleBatch, inventory.CountItem(row.itemId));
+
     bool CanExecuteRow(Row row, out string failMessage)
     {
         failMessage = null;
-        if (row.itemId == UpgradeId)
+        if (IsUpgrade(row))
         {
-            if (Weapon == null || !Weapon.CanUpgrade) return false;
-            if (!currency.CanAfford(Weapon.NextUpgradePrice))
+            int price = UpgradePrice(row);
+            if (price <= 0) return false;
+            if (!currency.CanAfford(price))
             {
                 failMessage = "Koin tidak cukup.";
                 return false;
@@ -584,13 +598,13 @@ public class ShopPanel : MonoBehaviour
         return true;
     }
 
-    void ExecuteRow(Row row)
+    void ExecuteRow(Row row, int confirmedSaleQuantity = 0)
     {
         if (row == null) return;
 
-        if (row.itemId == UpgradeId)
+        if (IsUpgrade(row))
         {
-            BuyUpgrade();
+            BuyUpgrade(row);
             return;
         }
 
@@ -603,8 +617,7 @@ public class ShopPanel : MonoBehaviour
                 return;
             }
 
-            int amount = row.itemId == GameItems.SpecialSpray ? SpecialPack : 1;
-            if (!inventory.AddItem(row.itemId, amount))
+            if (!inventory.AddItem(row.itemId, 1))
             {
                 currency.Add(row.price);
                 AudioManager.PlayError();
@@ -613,13 +626,14 @@ public class ShopPanel : MonoBehaviour
             }
 
             AudioManager.Play(AudioManager.ShopCoin, 0.82f);
-            ShowMessage("Membeli " + amount + " " + ItemName(row.itemId) + " (-" + row.price + " koin).",
+            ShowMessage("Membeli 1 " + ItemName(row.itemId) + " (-" + row.price + " koin).",
                 new Color(0.11f, 0.44f, 0.20f, 1f));
             OnTransactionCompleted?.Invoke(row.itemId, true);
         }
         else
         {
-            if (inventory.CountItem(row.itemId) <= 0)
+            int quantity = confirmedSaleQuantity > 0 ? confirmedSaleQuantity : SaleQuantity(row);
+            if (quantity <= 0 || inventory.CountItem(row.itemId) < quantity)
             {
                 AudioManager.PlayError();
                 ShowMessage("Tidak ada " + ItemName(row.itemId) + " untuk dijual.",
@@ -627,11 +641,12 @@ public class ShopPanel : MonoBehaviour
                 return;
             }
 
-            if (!inventory.RemoveItem(row.itemId, 1)) return;
+            if (!inventory.RemoveItem(row.itemId, quantity)) return;
 
-            currency.Add(row.price);
+            int total = row.price * quantity;
+            currency.Add(total);
             AudioManager.Play(AudioManager.ShopCoin, 0.82f);
-            ShowMessage("Menjual 1 " + ItemName(row.itemId) + " (+" + row.price + " koin).",
+            ShowMessage("Menjual " + quantity + " " + ItemName(row.itemId) + " (+" + total + " koin).",
                 new Color(0.11f, 0.44f, 0.20f, 1f));
             OnTransactionCompleted?.Invoke(row.itemId, false);
         }
@@ -652,15 +667,13 @@ public class ShopPanel : MonoBehaviour
         }
 
         pendingRow = row;
+        pendingSaleQuantity = row.buy ? 0 : SaleQuantity(row);
         dontAskChecked = false;
         RefreshDontAskVisual();
 
-        bool isUpgrade = row.itemId == UpgradeId;
-        int price = isUpgrade && Weapon != null ? Weapon.NextUpgradePrice : row.price;
-        int amount = row.itemId == GameItems.SpecialSpray ? SpecialPack : 1;
-        string displayName = isUpgrade && Weapon != null
-            ? "Pesticide Upgrade (Lv " + (Weapon.Level + 1) + ")"
-            : (row.name != null && !string.IsNullOrEmpty(row.name.text) ? row.name.text : ItemName(row.itemId));
+        int price = IsUpgrade(row) ? UpgradePrice(row) : row.price * (row.buy ? 1 : pendingSaleQuantity);
+        string displayName = row.name != null && !string.IsNullOrEmpty(row.name.text) ? row.name.text : ItemName(row.itemId);
+        if (!row.buy) displayName += " x" + pendingSaleQuantity;
 
         int currentCoins = currency != null ? currency.coins : 0;
         int nextCoins = row.buy ? currentCoins - price : currentCoins + price;
@@ -670,9 +683,8 @@ public class ShopPanel : MonoBehaviour
 
         if (confirmBody != null)
         {
-            string qtyText = (!isUpgrade && amount > 1) ? (" x" + amount) : "";
             string sign = row.buy ? "-" : "+";
-            confirmBody.text = displayName + qtyText + "\n" +
+            confirmBody.text = displayName + "\n" +
                                "Price: " + sign + price + " coins\n" +
                                "Coins: " + currentCoins + " -> " + nextCoins;
         }
@@ -698,16 +710,18 @@ public class ShopPanel : MonoBehaviour
     void CloseConfirm()
     {
         pendingRow = null;
+        pendingSaleQuantity = 0;
         if (confirmOverlay != null) confirmOverlay.SetActive(false);
     }
 
     void ConfirmPending()
     {
         Row row = pendingRow;
+        int quantity = pendingSaleQuantity;
         if (dontAskChecked) SkipConfirm = true;
         CloseConfirm();
         RefreshResetConfirmButton();
-        if (row != null) ExecuteRow(row);
+        if (row != null) ExecuteRow(row, quantity);
     }
 
     void ToggleDontAsk()
@@ -975,13 +989,14 @@ public class ShopPanel : MonoBehaviour
         for (int i = 0; i < rows.Count; i++)
         {
             Row row = rows[i];
-            if (row.itemId == UpgradeId)
+            if (IsUpgrade(row))
             {
                 RefreshUpgradeRow(row);
                 continue;
             }
 
             int owned = inventory != null ? inventory.CountItem(row.itemId) : 0;
+            int saleQuantity = row.buy || inventory == null ? 0 : SaleQuantity(row);
 
             if (row.detail != null)
             {
@@ -996,6 +1011,8 @@ public class ShopPanel : MonoBehaviour
                     ? currency != null && currency.CanAfford(row.price)
                     : owned > 0;
             }
+            if (!row.buy && row.buttonLabel != null)
+                row.buttonLabel.text = saleQuantity > 0 ? "JUAL x" + saleQuantity : "JUAL";
 
             if (row.accent != null && row.buy)
                 row.accent.color = ItemColor(row.itemId);

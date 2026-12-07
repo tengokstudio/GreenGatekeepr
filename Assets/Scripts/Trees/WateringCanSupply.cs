@@ -4,25 +4,28 @@ using UnityEngine;
 /// [General] Persediaan air untuk Penyiram.
 ///
 /// Alat Penyiram tetap permanen di inventory, tapi airnya terbatas:
-/// maksimum <see cref="maxCharges"/> siraman (default 15). Tiap siraman yang
+/// kapasitas awal 9 siraman. Tiap siraman yang
 /// berhasil memakai 1 air. Saat air habis, pemain mengisi ulang dengan
 /// men-tap kolam (lihat <see cref="PondRefillStation"/>).
 /// </summary>
 [DisallowMultipleComponent]
 public class WateringCanSupply : MonoBehaviour
 {
-    public const int DefaultMaxCharges = 15;
+    public const int DefaultMaxCharges = 9;
+    static readonly int[] Capacities = { DefaultMaxCharges, 15, 21, 30 };
+    static readonly int[] UpgradePrices = { 35, 75, 130 };
 
     public static WateringCanSupply Instance { get; private set; }
 
     [Header("Air Penyiram")]
-    [Tooltip("Maksimum air per pengisian.")]
-    public int maxCharges = DefaultMaxCharges;
-
     [Tooltip("Sisa air saat ini. Jangan diubah manual.")]
     public int charges = DefaultMaxCharges;
 
-    public int MaxCharges => Mathf.Max(1, maxCharges);
+    public int Level { get; private set; } = 1;
+    public bool CanUpgrade => Level < Capacities.Length;
+    public int MaxCharges => Capacities[Level - 1];
+    public int NextCapacity => CanUpgrade ? Capacities[Level] : MaxCharges;
+    public int NextUpgradePrice => CanUpgrade ? UpgradePrices[Level - 1] : 0;
     public bool HasWater => charges > 0;
     public bool IsFull => charges >= MaxCharges;
     public float FillRatio => Mathf.Clamp01(charges / (float)MaxCharges);
@@ -33,8 +36,13 @@ public class WateringCanSupply : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        if (maxCharges <= 0) maxCharges = DefaultMaxCharges;
         charges = Mathf.Clamp(charges, 0, MaxCharges);
+    }
+
+    public void SetLevel(int level)
+    {
+        Level = Mathf.Clamp(level, 1, Capacities.Length);
+        charges = MaxCharges;
     }
 
     void OnDestroy()

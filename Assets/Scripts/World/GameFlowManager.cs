@@ -3,10 +3,9 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// [General] Mengatur alur satu run:
-///  - menang saat jumlah pohon tanam hidup mencapai target,
-///  - kalah saat hari ke-5 habis dan target belum tercapai,
+///  - menilai jumlah pohon dewasa saat hari ke-5 habis,
 ///  - menjeda game lewat Time.timeScale = 0 saat panel akhir terbuka,
-///  - tombol Lanjutkan / Retry / Main Menu.
+///  - lanjut ke hari keenam atau kembali ke menu.
 /// </summary>
 [DisallowMultipleComponent]
 public class GameFlowManager : MonoBehaviour
@@ -26,10 +25,8 @@ public class GameFlowManager : MonoBehaviour
     [Tooltip("Jeda autosave dalam detik nyata.")]
     public float autosaveInterval = 15f;
 
-    bool loadedCompleted;
     bool autosaveReady;
     float autosaveTimer;
-    int startedFrame;
 
     void Awake()
     {
@@ -38,16 +35,17 @@ public class GameFlowManager : MonoBehaviour
         if (day == null) day = FindFirstObjectByType<DayCycleManager>(FindObjectsInactive.Include);
         if (stats == null) stats = FindFirstObjectByType<RunStats>(FindObjectsInactive.Include);
         if (endPanel == null) endPanel = FindFirstObjectByType<EndGamePanelUI>(FindObjectsInactive.Include);
+        if (day != null) day.RunTimeUp += FinishChallenge;
     }
 
     void OnDestroy()
     {
+        if (day != null) day.RunTimeUp -= FinishChallenge;
         if (Instance == this) Instance = null;
     }
 
     void Start()
     {
-        startedFrame = Time.frameCount;
         Time.timeScale = 1f;
 
         if (endPanel != null) endPanel.Hide();
@@ -73,8 +71,8 @@ public class GameFlowManager : MonoBehaviour
 
     public void Autosave()
     {
-        if (!autosaveReady || (ended && !won)) return;
-        SaveSystem.SaveRun(won);
+        if (!autosaveReady) return;
+        SaveSystem.SaveRun(ended);
     }
 
     void OnApplicationPause(bool paused)
@@ -107,88 +105,41 @@ public class GameFlowManager : MonoBehaviour
             autosaveTimer = 0f;
             Autosave();
         }
-
-        if (ended || loadedCompleted) return;
-        if (Time.frameCount < startedFrame + 2) return;
-
-        if (day == null) day = DayCycleManager.Instance;
-        if (day == null) return;
-
-        int alive = PestDefenseGame.Instance != null ? PestDefenseGame.Instance.PlantedAlive : 0;
-        int target = Mathf.Max(1, day.targetTrees);
-
-        if (alive >= target)
-        {
-            Win();
-            return;
-        }
-
-        if (day.TimeUp)
-            Lose();
     }
 
-    public void HandleSaveLoaded()
+    public void HandleSaveLoaded(SaveData data)
     {
         // Save yang sudah completed dibuka untuk free-play: jangan tampilkan
         // panel kemenangan lagi hanya karena target sudah tercapai.
-        if (SaveSystem.LoadedCompleted)
+        if (data.completed)
         {
-            loadedCompleted = true;
             ended = true;
-            won = true;
+            won = data.version < 2 || data.challengeWon;
             if (endPanel != null) endPanel.Hide();
             Time.timeScale = 1f;
         }
     }
 
-    void Win()
+    void FinishChallenge()
     {
         if (ended) return;
 
+        int alive = PestDefenseGame.Instance != null ? PestDefenseGame.Instance.PlantedAlive : 0;
+        int target = Mathf.Max(1, day.targetTrees);
         ended = true;
-        won = true;
+        won = alive >= target;
+        if (endPanel == null) return;
         Time.timeScale = 0f;
-
-        SaveSystem.SaveRun(true);
-        AudioManager.Play(AudioManager.Victory, 0.85f, 0f, 1f);
-        Debug.Log("[GameFlow] MENANG! Target pohon tercapai.");
-
-        if (endPanel != null)
-            endPanel.Show(true, stats, day, day.targetTrees,
-                PestDefenseGame.Instance != null ? PestDefenseGame.Instance.PlantedAlive : 0);
+        AudioManager.Play(won ? AudioManager.Victory : AudioManager.GameOver, 0.85f, 0f, 1f);
+        endPanel.Show(won, stats, day, target, alive);
     }
 
-    void Lose()
-    {
-        if (ended) return;
-
-        ended = true;
-        won = false;
-        Time.timeScale = 0f;
-
-        Debug.Log("[GameFlow] Waktu habis. Target pohon belum tercapai.");
-        AudioManager.Play(AudioManager.GameOver, 0.82f, 0f, 1f);
-        SaveSystem.DeleteSave();
-
-        if (endPanel != null)
-            endPanel.Show(false, stats, day, day.targetTrees,
-                PestDefenseGame.Instance != null ? PestDefenseGame.Instance.PlantedAlive : 0);
-    }
-
-    /// <summary>Tombol Lanjutkan di panel Congratulations.</summary>
-    public void ContinueAfterWin()
+    /// <summary>Tombol Lanjutkan di panel hasil.</summary>
+    public void ContinueAfterResults()
     {
         if (endPanel != null) endPanel.Hide();
         Time.timeScale = 1f;
         ended = true;
-    }
-
-    /// <summary>Tombol Retry di panel Game Over.</summary>
-    public void Retry()
-    {
-        Time.timeScale = 1f;
-        SaveSystem.RequestNewGame();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     /// <summary>Tombol Main Menu di kedua panel.</summary>
@@ -196,10 +147,7 @@ public class GameFlowManager : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        if (won)
-            SaveSystem.SaveRun(true);
-        else
-            SaveSystem.DeleteSave();
+        Autosave();
 
         if (endPanel != null) endPanel.Hide();
 

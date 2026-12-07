@@ -4,14 +4,15 @@ using UnityEngine.Rendering;
 
 /// <summary>
 /// [World] Indikator lingkaran kuning di bawah kaki player dengan panah merah
-/// yang mengarah ke POHON yang sedang diserang hama (bukan ke arah hamanya).
-/// Muncul otomatis hanya saat ada pohon yang sedang digigit hama.
+/// yang mengarah ke hama aktif. Di FPS, panah tampil di HUD.
 /// </summary>
 [DisallowMultipleComponent]
 public class TreeAttackIndicator : MonoBehaviour
 {
     [Header("References")]
     public PestDefenseGame game;
+    [SerializeField] RectTransform screenArrow;
+    CameraSwitcher switcher;
 
     [Header("Ring (Lingkaran Bawah Player)")]
     public float ringInnerRadius = 0.72f;
@@ -32,7 +33,7 @@ public class TreeAttackIndicator : MonoBehaviour
     public float pulseSpeed = 5f;
     public float pulseAmplitude = 0.10f;
 
-    readonly List<TreeDurability> attackedTrees = new List<TreeDurability>();
+    readonly List<Transform> pestTargets = new List<Transform>();
     readonly List<Transform> arrowPool = new List<Transform>();
 
     Transform visualRoot;
@@ -46,6 +47,7 @@ public class TreeAttackIndicator : MonoBehaviour
     {
         BuildVisuals();
         SetVisible(false);
+        switcher = FindFirstObjectByType<CameraSwitcher>();
     }
 
     void OnDestroy()
@@ -61,16 +63,19 @@ public class TreeAttackIndicator : MonoBehaviour
     {
         if (game == null) game = PestDefenseGame.Instance;
 
-        bool ended = GameFlowManager.Instance != null && GameFlowManager.Instance.ended;
-        if (game == null || ended)
+        if (game == null || game.EditMode || Time.timeScale <= 0f)
         {
+            SetScreenArrowVisible(false);
             SetVisible(false);
             return;
         }
 
-        CollectAttackedTrees(game.ActivePests, attackedTrees);
-        if (attackedTrees.Count == 0)
+        pestTargets.Clear();
+        foreach (var pest in game.ActivePests)
+            if (pest != null && pest.IsAlive) pestTargets.Add(pest.transform);
+        if (pestTargets.Count == 0)
         {
+            SetScreenArrowVisible(false);
             SetVisible(false);
             return;
         }
@@ -79,26 +84,44 @@ public class TreeAttackIndicator : MonoBehaviour
         float groundY = GridOverlay.SampleGroundHeight(playerPos, playerPos.y);
         visualRoot.position = new Vector3(playerPos.x, groundY + groundHeightOffset, playerPos.z);
 
-        // Urutkan pohon terdekat lebih dulu jika jumlahnya melebihi maxArrows.
-        if (attackedTrees.Count > 1)
+        if (pestTargets.Count > 1)
         {
-            attackedTrees.Sort((a, b) =>
+            pestTargets.Sort((a, b) =>
             {
-                float da = HorizontalSqrDistance(playerPos, a.transform.position);
-                float db = HorizontalSqrDistance(playerPos, b.transform.position);
+                float da = HorizontalSqrDistance(playerPos, a.position);
+                float db = HorizontalSqrDistance(playerPos, b.position);
                 return da.CompareTo(db);
             });
         }
 
+        if (screenArrow != null && switcher != null && switcher.CurrentMode == CameraSwitcher.Mode.FirstPerson)
+        {
+            SetVisible(false);
+            Camera camera = Camera.main;
+            if (camera == null)
+            {
+                SetScreenArrowVisible(false);
+                return;
+            }
+            Vector3 direction = pestTargets[0].position - playerPos;
+            Vector3 forward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
+            float sideways = Vector3.Dot(direction, camera.transform.right);
+            float ahead = Vector3.Dot(direction, forward);
+            screenArrow.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Atan2(sideways, ahead) * Mathf.Rad2Deg);
+            SetScreenArrowVisible(true);
+            return;
+        }
+
+        SetScreenArrowVisible(false);
         SetVisible(true);
 
         float pulse = 1f + Mathf.Sin(Time.unscaledTime * pulseSpeed) * pulseAmplitude;
         int shown = 0;
-        int limit = Mathf.Min(attackedTrees.Count, Mathf.Max(1, maxArrows));
+        int limit = Mathf.Min(pestTargets.Count, Mathf.Max(1, maxArrows));
 
         for (int i = 0; i < limit; i++)
         {
-            Vector3 toTree = attackedTrees[i].transform.position - playerPos;
+            Vector3 toTree = pestTargets[i].position - playerPos;
             toTree.y = 0f;
             if (toTree.sqrMagnitude < 0.04f) continue;
 
@@ -115,26 +138,6 @@ public class TreeAttackIndicator : MonoBehaviour
 
         if (shown == 0)
             SetVisible(false);
-    }
-
-    /// <summary>
-    /// Kumpulkan daftar pohon unik yang sedang aktif digigit hama hidup.
-    /// Jika 2+ hama menyerang pohon yang sama, pohon hanya masuk sekali.
-    /// </summary>
-    public static void CollectAttackedTrees(IReadOnlyList<PestEnemy> pests, List<TreeDurability> results)
-    {
-        results.Clear();
-        if (pests == null) return;
-
-        for (int i = 0; i < pests.Count; i++)
-        {
-            PestEnemy pest = pests[i];
-            if (pest == null || !pest.IsAttackingTree) continue;
-
-            TreeDurability tree = pest.TargetTree;
-            if (tree != null && !results.Contains(tree))
-                results.Add(tree);
-        }
     }
 
     void BuildVisuals()
@@ -174,6 +177,12 @@ public class TreeAttackIndicator : MonoBehaviour
     {
         if (visualRoot != null && visualRoot.gameObject.activeSelf != visible)
             visualRoot.gameObject.SetActive(visible);
+    }
+
+    void SetScreenArrowVisible(bool visible)
+    {
+        if (screenArrow != null && screenArrow.gameObject.activeSelf != visible)
+            screenArrow.gameObject.SetActive(visible);
     }
 
     static MeshRenderer ConfigureRenderer(MeshRenderer renderer, Material material)

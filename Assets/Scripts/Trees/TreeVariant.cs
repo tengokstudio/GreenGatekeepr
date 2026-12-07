@@ -27,7 +27,7 @@ public class TreeVariant
     public string seedItemId = "seed_pohon";
 
     [Tooltip("Harga beli 1 bibit di toko (koin).")]
-    public int seedPrice = 10;
+    public int seedPrice = 6;
 
     [Tooltip("Item komoditas unik yang didapat saat pohon ditebang.")]
     public string commodityItemId = "getah_pohon";
@@ -35,7 +35,7 @@ public class TreeVariant
     public string commodityName = "Getah Pohon";
 
     [Tooltip("Harga jual 1 komoditas di toko (koin).")]
-    public int commodityPrice = 8;
+    public int commodityPrice = 3;
 
     [Tooltip("Jumlah kayu yang didapat saat pohon ditebang.")]
     public int woodYield = 2;
@@ -63,10 +63,10 @@ public class TreeVariant
                 style = TreeFoliageStyle.Round,
                 modelFamily = "pohon",
                 seedItemId = "seed_pohon",
-                seedPrice = 10,
+                seedPrice = 6,
                 commodityItemId = "getah_pohon",
                 commodityName = "Getah Pohon",
-                commodityPrice = 8,
+                commodityPrice = 3,
                 woodYield = 2,
                 foliageColor = new Color(0.30f, 0.62f, 0.26f),
                 trunkColor = new Color(0.42f, 0.29f, 0.16f),
@@ -82,10 +82,10 @@ public class TreeVariant
                 style = TreeFoliageStyle.Pine,
                 modelFamily = "pine",
                 seedItemId = "seed_pine",
-                seedPrice = 12,
+                seedPrice = 8,
                 commodityItemId = "getah_pinus",
                 commodityName = "Getah Pinus",
-                commodityPrice = 8,
+                commodityPrice = 4,
                 woodYield = 2,
                 foliageColor = new Color(0.16f, 0.42f, 0.22f),
                 trunkColor = new Color(0.35f, 0.24f, 0.14f),
@@ -101,10 +101,10 @@ public class TreeVariant
                 style = TreeFoliageStyle.Palm,
                 modelFamily = "sawit",
                 seedItemId = "seed_sawit",
-                seedPrice = 15,
+                seedPrice = 10,
                 commodityItemId = "nira_sawit",
                 commodityName = "Nira Sawit",
-                commodityPrice = 12,
+                commodityPrice = 5,
                 woodYield = 2,
                 foliageColor = new Color(0.26f, 0.58f, 0.24f),
                 trunkColor = new Color(0.48f, 0.38f, 0.24f),
@@ -144,24 +144,24 @@ public class TreeVariant
                 if (string.IsNullOrEmpty(seedItemId)) seedItemId = "seed_pohon";
                 if (string.IsNullOrEmpty(commodityItemId)) commodityItemId = "getah_pohon";
                 if (string.IsNullOrEmpty(commodityName)) commodityName = "Getah Pohon";
-                if (seedPrice <= 0) seedPrice = 10;
-                if (commodityPrice <= 0) commodityPrice = 8;
+                if (seedPrice <= 0) seedPrice = 6;
+                if (commodityPrice <= 0) commodityPrice = 3;
                 break;
 
             case "tree_pine":
                 if (string.IsNullOrEmpty(seedItemId)) seedItemId = "seed_pine";
                 if (string.IsNullOrEmpty(commodityItemId)) commodityItemId = "getah_pinus";
                 if (string.IsNullOrEmpty(commodityName)) commodityName = "Getah Pinus";
-                if (seedPrice <= 0) seedPrice = 12;
-                if (commodityPrice <= 0) commodityPrice = 8;
+                if (seedPrice <= 0) seedPrice = 8;
+                if (commodityPrice <= 0) commodityPrice = 4;
                 break;
 
             case "tree_sawit":
                 if (string.IsNullOrEmpty(seedItemId)) seedItemId = "seed_sawit";
                 if (string.IsNullOrEmpty(commodityItemId)) commodityItemId = "nira_sawit";
                 if (string.IsNullOrEmpty(commodityName)) commodityName = "Nira Sawit";
-                if (seedPrice <= 0) seedPrice = 15;
-                if (commodityPrice <= 0) commodityPrice = 12;
+                if (seedPrice <= 0) seedPrice = 10;
+                if (commodityPrice <= 0) commodityPrice = 5;
                 break;
         }
 

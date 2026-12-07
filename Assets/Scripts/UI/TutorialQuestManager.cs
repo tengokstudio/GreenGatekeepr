@@ -436,7 +436,7 @@ public class TutorialQuestManager : MonoBehaviour
             int target = day != null ? Mathf.Max(1, day.targetTrees) : 100;
 
             stepBadgeText.text = "FOREST GOAL";
-            headlineText.text = alive + " / " + target + " Trees Alive";
+             headlineText.text = alive + " / " + target + " Mature Trees";
             bodyText.text = "Plant & protect trees before Day " + (day != null ? day.totalDays : 5) + " ends.";
             SetProgressBar(true, Mathf.Clamp01(alive / (float)target));
             return;
@@ -478,7 +478,7 @@ public class TutorialQuestManager : MonoBehaviour
                 headlineText.text = "Plant Your First Tree";
                 if (!isEditing)
                     bodyText.text = "Tap <b>EDIT</b> at the top right to plant a seed.";
-                else if (edit.HasPlacementPreview)
+                else if (edit.HasSeedPlacementPreview)
                     bodyText.text = "Tap <b>CONFIRM</b> at the bottom to plant your first tree!";
                 else if (GameItems.IsSeed(sel))
                     bodyText.text = "Tap any <b>green tile</b> near your Sun Lamp to plant the seed.";
@@ -497,7 +497,7 @@ public class TutorialQuestManager : MonoBehaviour
                 else if (TreeCarePanel.AnyOpen)
                     bodyText.text = "Tap <b>WATER</b> so your sprout starts growing!";
                 else
-                    bodyText.text = "Tap your new sprout (<b>[TAP TO WATER]</b>) to water it.";
+                    bodyText.text = "Tap the sprout with the <b>water icon</b> above it.";
                 SetProgressBar(true, 3f / 9f);
                 break;
 
@@ -809,7 +809,7 @@ public class TutorialQuestManager : MonoBehaviour
                     target = (RectTransform)edit.editButton.transform;
                     label = "Tap EDIT";
                 }
-                else if (edit != null && edit.HasPlacementPreview && edit.ConfirmButton != null)
+                else if (edit != null && edit.HasSeedPlacementPreview && edit.ConfirmButton != null)
                 {
                     target = (RectTransform)edit.ConfirmButton.transform;
                     label = "Plant";

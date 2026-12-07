@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// [General] Satu kotak dekomposer. Butuh 2 mayat hama, lalu memproses 10 detik
+/// [General] Satu kotak dekomposer. Butuh 2 mayat hama, lalu memproses 18 detik
 /// dan menghasilkan 1 pupuk. Tiga kotak berjalan independen.
 /// </summary>
 [DisallowMultipleComponent]
@@ -9,7 +9,7 @@ public class DecomposerBox : MonoBehaviour
 {
     [Header("Proses")]
     public int pestRequirement = 2;
-    public float processDuration = 10f;
+    public float processDuration = 18f;
     public int maxReadyFertilizer = 2;
 
     [Header("State")]

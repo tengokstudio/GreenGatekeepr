@@ -23,7 +23,6 @@ public static class GameItems
     public const string NiraSawit = "nira_sawit";
     public const string Twig = "twig";
     public const string RottenWood = "rotten_wood";
-    public const string SpecialSpray = "special_spray";
 
     /// <summary>Bahan yang diterima dekomposer.</summary>
     public static readonly string[] CompostInputs = { PestCorpse, RottenWood, Twig };

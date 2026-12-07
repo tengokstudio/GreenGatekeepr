@@ -19,7 +19,7 @@ public class PollutionFogController : MonoBehaviour
     public float pollutedAmbient = 0.85f;
 
     [Header("Udara bersih (hutan penuh)")]
-    public float clearDensity = 0.004f;
+    public float clearDensity = 0f;
     public Color clearColor = new Color(0.66f, 0.74f, 0.72f, 1f);
     public float clearAmbient = 1.05f;
 
@@ -73,27 +73,13 @@ public class PollutionFogController : MonoBehaviour
         if (Time.time >= nextCountUpdate)
         {
             nextCountUpdate = Time.time + Mathf.Max(0.1f, updateInterval);
-            int planted = CountLivingPlantedTrees();
-            targetProgress = Mathf.Clamp01(planted / (float)Mathf.Max(1, targetTrees));
+            int adults = PestDefenseGame.Instance != null ? PestDefenseGame.Instance.PlantedAlive : 0;
+            targetProgress = Mathf.Clamp01(adults / (float)Mathf.Max(1, targetTrees));
         }
 
         // Transisi kontinu tiap frame supaya perubahan cahaya & kabut mulus.
         Progress = Mathf.MoveTowards(Progress, targetProgress, Time.deltaTime * 0.18f);
         Apply(Progress);
-    }
-
-    static int CountLivingPlantedTrees()
-    {
-        PestDefenseGame game = PestDefenseGame.Instance;
-        if (game == null) return 0;
-
-        int count = 0;
-        var trees = game.AllTrees;
-        for (int i = 0; i < trees.Count; i++)
-            if (trees[i] != null && trees[i].plantedByPlayer && trees[i].IsAlive &&
-                !trees[i].rotten) count++;
-
-        return count;
     }
 
     void Apply(float t)
@@ -102,14 +88,7 @@ public class PollutionFogController : MonoBehaviour
 
         float density = Mathf.Lerp(pollutedDensity, clearDensity, t);
         RenderSettings.fogDensity = density;
-        if (RenderSettings.fogMode == FogMode.Linear)
-        {
-            // Approximate the old Exp2 curve's 10% and 90% fog distances.
-            // Linear avoids white speckles on the mobile URP fog path.
-            float distanceScale = 1f / Mathf.Max(0.00001f, density);
-            RenderSettings.fogEndDistance = 1.52f * distanceScale;
-            RenderSettings.fogStartDistance = 0.325f * distanceScale;
-        }
+        if (RenderSettings.fog != (density > 0f)) RenderSettings.fog = density > 0f;
         RenderSettings.fogColor = Color.Lerp(pollutedColor, clearColor, t) * light;
 
         RenderSettings.ambientMode = AmbientMode.Trilight;
