@@ -69,13 +69,20 @@ public static class AuthoredUIValidation
             {
                 if (behaviour == null) continue;
                 if (!(behaviour is EndGamePanelUI || behaviour is PestWarningUI || behaviour is SettingsPanelUI ||
-                    behaviour is InventoryUI || behaviour is ShopPanel || behaviour is DecomposerPanel)) continue;
+                    behaviour is InventoryUI || behaviour is ShopPanel || behaviour is DecomposerPanel ||
+                    behaviour is DayTransitionOverlay || behaviour is TutorialQuestManager)) continue;
                 var so = new SerializedObject(behaviour);
                 var p = so.GetIterator();
                 while (p.NextVisible(true))
-                    if (p.propertyType == SerializedPropertyType.ObjectReference && p.objectReferenceValue == null &&
-                        (p.type.Contains("Text") || p.type.Contains("Button") || p.type.Contains("Canvas")))
-                        errors.Add("Unwired " + behaviour.GetType().Name + "." + p.propertyPath);
+                {
+                    if (p.propertyType != SerializedPropertyType.ObjectReference || p.objectReferenceValue != null) continue;
+                    bool check = p.type.Contains("Text") || p.type.Contains("Button") || p.type.Contains("Canvas") || p.type.Contains("CanvasGroup") ||
+                        (behaviour is TutorialQuestManager && (p.propertyPath.Contains("Canvas") || p.propertyPath.Contains("Rect") ||
+                         p.propertyPath.Contains("Bg") || p.propertyPath.Contains("Fill") || p.propertyPath.Contains("Image") ||
+                         p.propertyPath.Contains("Root") || p.propertyPath.Contains("Group") || p.propertyPath.Contains("Pointer") ||
+                         p.propertyPath.Contains("Layout") || p.propertyPath.EndsWith("Sprite")));
+                    if (check) errors.Add("Unwired " + behaviour.GetType().Name + "." + p.propertyPath);
+                }
             }
         }
         return SceneManager.GetActiveScene().name + ": TMP=" + tmpCount + ", issues=" + errors.Count + "\n" + string.Join("\n", errors);

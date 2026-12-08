@@ -649,7 +649,7 @@ public static class GameplayV2Setup
                 game.hudText.fontSize = 32;
                 game.hudText.fontStyle = FontStyles.Normal;
                 game.hudText.alignment = TextAlignmentOptions.Center;
-                game.hudText.enableWordWrapping = false;
+                game.hudText.textWrappingMode = TextWrappingModes.NoWrap;
                 game.hudText.overflowMode = TextOverflowModes.Overflow;
                 EditorUtility.SetDirty(game.hudText);
             }

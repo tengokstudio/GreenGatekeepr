@@ -25,6 +25,15 @@ public class OceanRespawn : MonoBehaviour
 
     float underwaterTime;
     bool teleporting;
+    ITeleportable cachedTeleportable;
+    Rigidbody cachedBody;
+
+    void Awake()
+    {
+        cachedTeleportable = GetComponent<ITeleportable>();
+        cachedBody = GetComponent<Rigidbody>();
+        if (cachedBody == null) cachedBody = GetComponentInChildren<Rigidbody>();
+    }
 
     void Start()
     {
@@ -59,9 +68,8 @@ public class OceanRespawn : MonoBehaviour
         // SimplePlayerController punya Teleport() yang menonaktifkan CharacterController
         // saat memindahkan posisi. Memakai transform.position biasa akan dikembalikan
         // oleh controller ke posisi lama pada frame berikutnya.
-        ITeleportable teleportable = GetComponent<ITeleportable>();
-        if (teleportable != null)
-            teleportable.Teleport(SpawnPosition, SpawnRotation);
+        if (cachedTeleportable != null)
+            cachedTeleportable.Teleport(SpawnPosition, SpawnRotation);
         else
             transform.SetPositionAndRotation(SpawnPosition, SpawnRotation);
 
@@ -75,12 +83,10 @@ public class OceanRespawn : MonoBehaviour
 
     void ResetMotion()
     {
-        Rigidbody body = GetComponent<Rigidbody>();
-        if (body == null) body = GetComponentInChildren<Rigidbody>();
-        if (body != null)
+        if (cachedBody != null)
         {
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
+            cachedBody.linearVelocity = Vector3.zero;
+            cachedBody.angularVelocity = Vector3.zero;
         }
     }
 }

@@ -51,10 +51,22 @@ public class GridOverlay : MonoBehaviour
     MeshFilter invalidFilter;
     int lastHash = -1;
 
+    static readonly RaycastHit[] groundHitBuffer = new RaycastHit[16];
+
     void Awake()
     {
+        PlacementRules.ClearCache();
         Build();
         SetVisible(false);
+    }
+
+    void OnDestroy()
+    {
+        if (validFilter != null && validFilter.sharedMesh != null) Destroy(validFilter.sharedMesh);
+        if (invalidFilter != null && invalidFilter.sharedMesh != null) Destroy(invalidFilter.sharedMesh);
+        for (int i = 0; i < renderers.Count; i++)
+            if (renderers[i] != null && renderers[i].sharedMaterial != null)
+                Destroy(renderers[i].sharedMaterial);
     }
 
     public void SetVisible(bool visible)
@@ -355,32 +367,125 @@ public class GridOverlay : MonoBehaviour
         const float castDistance = 100f;
 
         Vector3 origin = new Vector3(worldPosition.x, startHeight, worldPosition.z);
-        RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, castDistance,
+        int hitCount = Physics.RaycastNonAlloc(origin, Vector3.down, groundHitBuffer, castDistance,
             ~0, QueryTriggerInteraction.Ignore);
-        if (hits == null || hits.Length == 0) return fallback;
+        if (hitCount == 0) return fallback;
 
         float namedGround = float.NaN;
         float meshGround = float.NaN;
 
-        for (int i = 0; i < hits.Length; i++)
+        for (int i = 0; i < hitCount; i++)
         {
-            Collider collider = hits[i].collider;
+            Collider collider = groundHitBuffer[i].collider;
             if (collider == null) continue;
 
             if (collider.gameObject.name == "ground_main")
             {
-                if (float.IsNaN(namedGround) || hits[i].point.y > namedGround)
-                    namedGround = hits[i].point.y;
+                if (float.IsNaN(namedGround) || groundHitBuffer[i].point.y > namedGround)
+                    namedGround = groundHitBuffer[i].point.y;
             }
             else if (collider is MeshCollider)
             {
-                if (float.IsNaN(meshGround) || hits[i].point.y > meshGround)
-                    meshGround = hits[i].point.y;
+                if (float.IsNaN(meshGround) || groundHitBuffer[i].point.y > meshGround)
+                    meshGround = groundHitBuffer[i].point.y;
             }
         }
 
         if (!float.IsNaN(namedGround)) return namedGround;
         if (!float.IsNaN(meshGround)) return meshGround;
         return fallback;
+    }
+}
+
+/// <summary>
+/// [Isometric] Aturan jarak penempatan.
+/// Semua item yang bisa di-place (bibit &amp; Lampu Matahari) harus berjarak
+/// minimal 1 sel (default 2 m) dari bangunan: toko, komposer, kolam, dan sarang hama.
+/// </summary>
+public static class PlacementRules
+{
+    public const float ClearanceInCells = 1f;
+
+    struct BuildingInfo
+    {
+        public Transform transform;
+        public float radius;
+        public string label;
+    }
+
+    static readonly List<BuildingInfo> buildings = new List<BuildingInfo>();
+    static bool cached;
+
+    public static void ClearCache()
+    {
+        buildings.Clear();
+        cached = false;
+    }
+
+    static void EnsureCache()
+    {
+        if (cached) return;
+        buildings.Clear();
+
+        AddBuildings(Object.FindObjectsByType<ShopStation>(FindObjectsSortMode.None), "toko");
+        AddBuildings(Object.FindObjectsByType<DecomposerStation>(FindObjectsSortMode.None), "komposer");
+        AddBuildings(Object.FindObjectsByType<PondRefillStation>(FindObjectsSortMode.None), "kolam");
+        AddBuildings(Object.FindObjectsByType<PestSpawner>(FindObjectsSortMode.None), "sarang");
+
+        cached = true;
+    }
+
+    static void AddBuildings(Component[] stations, string label)
+    {
+        for (int i = 0; i < stations.Length; i++)
+        {
+            if (stations[i] == null) continue;
+
+            BuildingInfo info = new BuildingInfo();
+            info.transform = stations[i].transform;
+            info.radius = FootprintRadius(stations[i].gameObject);
+            info.label = label;
+            buildings.Add(info);
+        }
+    }
+
+    static float FootprintRadius(GameObject root)
+    {
+        Renderer[] renderers = root.GetComponentsInChildren<Renderer>();
+        if (renderers == null || renderers.Length == 0) return 0f;
+
+        Bounds bounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+            if (renderers[i] != null) bounds.Encapsulate(renderers[i].bounds);
+
+        return Mathf.Max(bounds.extents.x, bounds.extents.z);
+    }
+
+    public static bool IsTooCloseToBuilding(Vector3 worldPosition, float cellSize, out string label)
+    {
+        label = "";
+
+        float clearance = Mathf.Max(0f, cellSize) * ClearanceInCells;
+        if (clearance <= 0f) return false;
+
+        EnsureCache();
+
+        for (int i = 0; i < buildings.Count; i++)
+        {
+            BuildingInfo building = buildings[i];
+            if (building.transform == null) continue;
+
+            Vector3 delta = building.transform.position - worldPosition;
+            delta.y = 0f;
+
+            float minDistance = clearance + building.radius;
+            if (delta.sqrMagnitude <= minDistance * minDistance)
+            {
+                label = building.label;
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -22,7 +22,10 @@ public class WaterSpray : MonoBehaviour
     ParticleSystem stream;
     ParticleSystem mist;
     ParticleSystem splash;
+    Texture2D dropTexture;
+    readonly System.Collections.Generic.List<Material> materials = new System.Collections.Generic.List<Material>();
     float sprayUntil;
+    bool? wasSpraying;
 
     public static WaterSpray Create()
     {
@@ -58,6 +61,8 @@ public class WaterSpray : MonoBehaviour
     void Update()
     {
         bool spraying = Time.time < sprayUntil;
+        if (wasSpraying == spraying) return;
+        wasSpraying = spraying;
 
         ParticleSystem.EmissionModule jet = stream.emission;
         jet.rateOverTime = spraying ? 650f : 0f;
@@ -65,9 +70,18 @@ public class WaterSpray : MonoBehaviour
         fog.rateOverTime = spraying ? 260f : 0f;
     }
 
+    void OnDestroy()
+    {
+        for (int i = 0; i < materials.Count; i++)
+            if (materials[i] != null) Destroy(materials[i]);
+        materials.Clear();
+        if (dropTexture != null) Destroy(dropTexture);
+    }
+
     void Build()
     {
-        Texture2D drop = DropTexture();
+        dropTexture = DropTexture();
+        Texture2D drop = dropTexture;
 
         // Pancaran utama: butiran memanjang searah gerak, jatuh karena gravitasi.
         stream = Layer("Stream", drop, new Color(0.72f, 0.87f, 1f, 0.85f), 1200);
@@ -131,6 +145,7 @@ public class WaterSpray : MonoBehaviour
         Material material = GridOverlay.CreateMaterial(color);
         material.mainTexture = texture;
         if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
+        materials.Add(material);
         child.GetComponent<ParticleSystemRenderer>().sharedMaterial = material;
 
         return system;

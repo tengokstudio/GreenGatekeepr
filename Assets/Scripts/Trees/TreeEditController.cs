@@ -96,6 +96,12 @@ public class TreeEditController : MonoBehaviour
 
     public static event System.Action<TreeDurability> OnTreePlanted;
 
+    Camera cachedCamera;
+
+    Camera MainCam => (cachedCamera != null && cachedCamera.isActiveAndEnabled)
+        ? cachedCamera
+        : (cachedCamera = Camera.main);
+
     void Awake()
     {
         Instance = this;
@@ -146,8 +152,6 @@ public class TreeEditController : MonoBehaviour
 
     void Update()
     {
-        if (switcher == null) switcher = FindFirstObjectByType<CameraSwitcher>();
-
         // Edit mode hanya untuk isometrik: pindah ke FPS otomatis menutup edit mode.
         if (editing && switcher != null && switcher.CurrentMode != CameraSwitcher.Mode.Isometric)
             ExitEditMode();
@@ -889,7 +893,7 @@ public class TreeEditController : MonoBehaviour
     {
         cell = Vector3.zero;
 
-        Camera camera = Camera.main;
+        Camera camera = MainCam;
         if (camera == null) return false;
 
         Plane ground = new Plane(Vector3.up, Vector3.zero);
@@ -918,7 +922,7 @@ public class TreeEditController : MonoBehaviour
 
     TreeDurability FindPlantedTreeByRayOrScreen(Vector2 screenPosition)
     {
-        Camera camera = Camera.main;
+        Camera camera = MainCam;
         if (camera == null) return null;
 
         Ray ray = camera.ScreenPointToRay(screenPosition);

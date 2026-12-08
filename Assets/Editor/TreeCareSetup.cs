@@ -968,15 +968,14 @@ public static class TreeCareSetup
         textObject.transform.SetParent(parent, false);
         textObject.transform.localPosition = localPosition;
 
-        TextMesh text = textObject.AddComponent<TextMesh>();
+        TextMeshPro text = textObject.AddComponent<TextMeshPro>();
         text.text = content;
-        text.font = UIFonts.WorldBold;
-        text.fontSize = fontSize;
-        text.characterSize = characterSize;
-        text.anchor = TextAnchor.MiddleCenter;
-        text.alignment = TextAlignment.Center;
-        text.fontStyle = FontStyle.Bold;
+        text.font = UIFonts.Bold;
+        text.fontSize = fontSize * characterSize;
+        text.alignment = TextAlignmentOptions.Center;
         text.color = color;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.rectTransform.sizeDelta = new Vector2(24f, 4f);
 
         MeshRenderer renderer = textObject.GetComponent<MeshRenderer>();
         if (renderer != null)
@@ -1087,7 +1086,7 @@ public static class TreeCareSetup
         text.alignment = RuntimeUI.ToAlignment(anchor);
         text.color = Color.white;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 

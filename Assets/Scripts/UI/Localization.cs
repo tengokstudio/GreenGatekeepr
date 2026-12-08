@@ -2,11 +2,10 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// [UI] Bahasa Inggris. Teks game ditulis dalam bahasa Indonesia; saat English
-/// aktif, semua Text dan TextMesh diterjemahkan setelah skrip lain memperbaruinya.
+/// aktif, semua TMP_Text diterjemahkan setelah skrip lain memperbaruinya.
 /// </summary>
 // shortcut: terjemahan frasa dari satu tabel, teks baru harus ditambahkan di sini;
 // pindah ke com.unity.localization kalau bahasanya bertambah.
@@ -152,6 +151,10 @@ public class Localization : MonoBehaviour
 
     // Teks yang sudah diganti, supaya bisa dikembalikan saat bahasa diubah.
     readonly Dictionary<Object, string[]> originals = new Dictionary<Object, string[]>();
+    static bool dirty = true;
+    float nextScanTime;
+
+    public static void MarkDirty() => dirty = true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
@@ -199,16 +202,15 @@ public class Localization : MonoBehaviour
         bool english = GameSettings.English;
         if (!english && originals.Count == 0) return;
 
+        float now = Time.unscaledTime;
+        if (!dirty && now < nextScanTime) return;
+        dirty = false;
+        nextScanTime = now + 0.35f;
+
         foreach (TMP_Text text in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
         {
             string next = Resolve(text, text.text, english);
             if (next != text.text) text.text = next;
-        }
-
-        foreach (TextMesh mesh in FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
-        {
-            string next = Resolve(mesh, mesh.text, english);
-            if (next != mesh.text) mesh.text = next;
         }
 
         // Objek nonaktif tetap menyimpan terjemahannya sampai tampil lagi.

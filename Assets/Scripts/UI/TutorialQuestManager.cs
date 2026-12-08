@@ -34,36 +34,41 @@ public class TutorialQuestManager : MonoBehaviour
     public int CurrentStep { get; private set; }
     public bool IsTutorialActive => CurrentStep < StepComplete;
 
-    // Tutorial card UI
-    GameObject cardCanvasObj;
-    RectTransform cardRect;
-    Image stepBadgeBg;
-    TextMeshProUGUI stepBadgeText;
-    TextMeshProUGUI headlineText;
-    TextMeshProUGUI bodyText;
-    Image progressBg;
-    Image progressFill;
-    Button skipButton;
+    [Header("Authored Tutorial Card UI")]
+    [SerializeField] GameObject cardCanvasObj;
+    [SerializeField] RectTransform cardRect;
+    [SerializeField] Image stepBadgeBg;
+    [SerializeField] TextMeshProUGUI stepBadgeText;
+    [SerializeField] TextMeshProUGUI headlineText;
+    [SerializeField] TextMeshProUGUI bodyText;
+    [SerializeField] LayoutElement bodyLayout;
+    [SerializeField] Image progressBg;
+    [SerializeField] Image progressFill;
+    [SerializeField] Button skipButton;
 
-    // Guided UI Coach Mark (soft rounded/circle glow + ripple + pointer callout)
-    GameObject coachCanvasObj;
-    RectTransform coachCanvasRect;
-    RectTransform coachRoot;
-    Image glowRingImage;
-    Image rippleRingImage;
-    RectTransform calloutGroup;
-    RectTransform calloutPointer;
-    TextMeshProUGUI calloutText;
+    [Header("Authored Coach Mark UI")]
+    [SerializeField] GameObject coachCanvasObj;
+    [SerializeField] RectTransform coachCanvasRect;
+    [SerializeField] RectTransform coachRoot;
+    [SerializeField] Image glowRingImage;
+    [SerializeField] Image rippleRingImage;
+    [SerializeField] RectTransform calloutGroup;
+    [SerializeField] Image calloutBg;
+    [SerializeField] RectTransform calloutPointer;
+    [SerializeField] Image calloutPointerImage;
+    [SerializeField] TextMeshProUGUI calloutText;
 
-    // Procedural anti-aliased coach mark sprites (generated once, destroyed on OnDestroy)
+    [Header("Tutorial UI Sprites (pre-baked assets)")]
+    [SerializeField] Sprite roundedRingSprite;
+    [SerializeField] Sprite circleRingSprite;
+    [SerializeField] Sprite triangleSprite;
+    [SerializeField] Sprite roundedFillSprite;
+
+    // Fallback procedural textures (only created if sprites above are null)
     Texture2D roundedRingTex;
-    Sprite roundedRingSprite;
     Texture2D circleRingTex;
-    Sprite circleRingSprite;
     Texture2D triangleTex;
-    Sprite triangleSprite;
     Texture2D roundedFillTex;
-    Sprite roundedFillSprite;
 
     // Ground directional guide arrow
     Transform arrowRoot;
@@ -75,6 +80,16 @@ public class TutorialQuestManager : MonoBehaviour
     CameraSwitcher cameraSwitcher;
     RectTransform cachedCameraBtn;
     RectTransform cachedAttackBtn;
+    DecomposerStation cachedDecomposer;
+    ShopStation cachedShop;
+    PondRefillStation cachedPond;
+    PestSpawner cachedSpawner;
+    ShopPanel cachedShopPanel;
+
+    DecomposerStation GetDecomposer() => cachedDecomposer != null ? cachedDecomposer : (cachedDecomposer = FindFirstObjectByType<DecomposerStation>());
+    ShopStation GetShop() => cachedShop != null ? cachedShop : (cachedShop = FindFirstObjectByType<ShopStation>());
+    PondRefillStation GetPond() => cachedPond != null ? cachedPond : (cachedPond = FindFirstObjectByType<PondRefillStation>());
+    PestSpawner GetSpawner() => cachedSpawner != null ? cachedSpawner : (cachedSpawner = FindFirstObjectByType<PestSpawner>());
 
     // Tutorial runtime tracking
     TreeDurability tutorialTree;
@@ -144,19 +159,15 @@ public class TutorialQuestManager : MonoBehaviour
     void OnDestroy()
     {
         if (Instance == this) Instance = null;
-        if (cardCanvasObj != null) Destroy(cardCanvasObj);
-        if (coachCanvasObj != null) Destroy(coachCanvasObj);
+        if (cardCanvasObj != null && cardCanvasObj.transform.parent != transform) Destroy(cardCanvasObj);
+        if (coachCanvasObj != null && coachCanvasObj.transform.parent != transform) Destroy(coachCanvasObj);
         if (arrowRoot != null) Destroy(arrowRoot.gameObject);
         if (arrowMesh != null) Destroy(arrowMesh);
         if (arrowMaterial != null) Destroy(arrowMaterial);
-        if (roundedRingSprite != null) Destroy(roundedRingSprite);
-        if (roundedRingTex != null) Destroy(roundedRingTex);
-        if (circleRingSprite != null) Destroy(circleRingSprite);
-        if (circleRingTex != null) Destroy(circleRingTex);
-        if (triangleSprite != null) Destroy(triangleSprite);
-        if (triangleTex != null) Destroy(triangleTex);
-        if (roundedFillSprite != null) Destroy(roundedFillSprite);
-        if (roundedFillTex != null) Destroy(roundedFillTex);
+        if (roundedRingTex != null) { if (roundedRingSprite != null) Destroy(roundedRingSprite); Destroy(roundedRingTex); }
+        if (circleRingTex != null) { if (circleRingSprite != null) Destroy(circleRingSprite); Destroy(circleRingTex); }
+        if (triangleTex != null) { if (triangleSprite != null) Destroy(triangleSprite); Destroy(triangleTex); }
+        if (roundedFillTex != null) { if (roundedFillSprite != null) Destroy(roundedFillSprite); Destroy(roundedFillTex); }
     }
 
     public void RestoreStep(int savedStep)
@@ -327,7 +338,7 @@ public class TutorialQuestManager : MonoBehaviour
 
     void SpawnSingleTutorialPest(int index)
     {
-        PestSpawner spawner = FindFirstObjectByType<PestSpawner>();
+        PestSpawner spawner = GetSpawner();
         if (spawner == null) return;
 
         if (tutorialTree == null || !tutorialTree.IsAlive)
@@ -345,16 +356,15 @@ public class TutorialQuestManager : MonoBehaviour
 
     TreeDurability FindBestTutorialTree()
     {
-        TreeGrowth newest = null;
-        foreach (TreeGrowth tg in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
-        {
-            if (tg != null && tg.tree != null && tg.tree.IsAlive && tg.tree.plantedByPlayer)
-                newest = tg;
-        }
-        if (newest != null) return newest.tree;
-
         PestDefenseGame g = PestDefenseGame.Instance;
-        if (g != null && player != null) return g.GetNearestTree(player.position);
+        if (g != null)
+        {
+            var trees = g.AllTrees;
+            for (int i = trees.Count - 1; i >= 0; i--)
+                if (trees[i] != null && trees[i].IsAlive && trees[i].plantedByPlayer)
+                    return trees[i];
+            if (player != null) return g.GetNearestTree(player.position);
+        }
         return FindFirstObjectByType<TreeDurability>();
     }
 
@@ -377,7 +387,6 @@ public class TutorialQuestManager : MonoBehaviour
     // ------------------------------------------------------------------
     // Card Typography, Copy & Right-Side Layout (Zero Overlap!)
     // ------------------------------------------------------------------
-    LayoutElement bodyLayout;
     InventoryUI cachedInvUi;
 
     void UpdateVisibility()
@@ -579,7 +588,7 @@ public class TutorialQuestManager : MonoBehaviour
 
     string GetDecomposerCopy()
     {
-        DecomposerStation station = FindFirstObjectByType<DecomposerStation>();
+        DecomposerStation station = GetDecomposer();
         bool panelOpen = DecomposerPanel.AnyOpen;
         bool hasHalfFilled = false;
         if (station != null && station.boxes != null)
@@ -960,13 +969,22 @@ public class TutorialQuestManager : MonoBehaviour
         {
             case StepWaterTree:
                 if (tutorialTree != null && tutorialTree.IsAlive) return tutorialTree.transform;
-                foreach (TreeGrowth tg in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
-                    if (tg != null && !tg.IsMature && !tg.waterApplied && !tg.IsRotten)
-                        return tg.transform;
+                if (PestDefenseGame.Instance != null)
+                {
+                    var trees = PestDefenseGame.Instance.AllTrees;
+                    for (int i = 0; i < trees.Count; i++)
+                    {
+                        var td = trees[i];
+                        if (td == null || !td.IsAlive) continue;
+                        var tg = td.GetComponent<TreeGrowth>();
+                        if (tg != null && !tg.IsMature && !tg.waterApplied && !tg.IsRotten)
+                            return td.transform;
+                    }
+                }
                 return null;
 
             case StepRefillWater:
-                PondRefillStation pond = FindFirstObjectByType<PondRefillStation>();
+                PondRefillStation pond = GetPond();
                 return pond != null ? pond.transform : null;
 
             case StepDefendPests:
@@ -979,7 +997,7 @@ public class TutorialQuestManager : MonoBehaviour
                 return null;
 
             case StepUseDecomposer:
-                DecomposerStation dec = FindFirstObjectByType<DecomposerStation>();
+                DecomposerStation dec = GetDecomposer();
                 return dec != null ? dec.transform : null;
 
             case StepApplyFertilizer:
@@ -988,7 +1006,7 @@ public class TutorialQuestManager : MonoBehaviour
                 return fallback != null ? fallback.transform : null;
 
             case StepBuyInShop:
-                ShopStation shop = FindFirstObjectByType<ShopStation>();
+                ShopStation shop = GetShop();
                 return shop != null ? shop.transform : null;
 
             default:
@@ -1017,7 +1035,7 @@ public class TutorialQuestManager : MonoBehaviour
 
     void ResolveFallbackSprites()
     {
-        ShopPanel shop = FindFirstObjectByType<ShopPanel>(FindObjectsInactive.Include);
+        ShopPanel shop = cachedShopPanel != null ? cachedShopPanel : (cachedShopPanel = FindFirstObjectByType<ShopPanel>(FindObjectsInactive.Include));
         if (shop != null)
         {
             if (headerGreenSprite == null && shop.buyTabButton != null && shop.buyTabButton.image != null)
@@ -1031,12 +1049,23 @@ public class TutorialQuestManager : MonoBehaviour
 
     static bool HasAnyWateredTree()
     {
+        if (PestDefenseGame.Instance != null)
+        {
+            var trees = PestDefenseGame.Instance.AllTrees;
+            for (int i = 0; i < trees.Count; i++)
+            {
+                if (trees[i] == null) continue;
+                var tg = trees[i].GetComponent<TreeGrowth>();
+                if (tg != null && (tg.waterApplied || tg.IsMature)) return true;
+            }
+            return false;
+        }
         foreach (TreeGrowth tg in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
             if (tg != null && (tg.waterApplied || tg.IsMature)) return true;
         return false;
     }
 
-    static int CountCompostProgress()
+    int CountCompostProgress()
     {
         int total = 0;
         InventorySystem inv = InventorySystem.Instance;
@@ -1044,7 +1073,7 @@ public class TutorialQuestManager : MonoBehaviour
             for (int i = 0; i < GameItems.CompostInputs.Length; i++)
                 total += inv.CountItem(GameItems.CompostInputs[i]);
 
-        DecomposerStation dec = FindFirstObjectByType<DecomposerStation>();
+        DecomposerStation dec = GetDecomposer();
         if (dec != null && dec.boxes != null)
             for (int i = 0; i < dec.boxes.Length; i++)
                 if (dec.boxes[i] != null) total += dec.boxes[i].storedPests;
@@ -1052,9 +1081,9 @@ public class TutorialQuestManager : MonoBehaviour
         return total;
     }
 
-    static bool HasDecomposerActivity()
+    bool HasDecomposerActivity()
     {
-        DecomposerStation dec = FindFirstObjectByType<DecomposerStation>();
+        DecomposerStation dec = GetDecomposer();
         if (dec == null || dec.boxes == null) return false;
         for (int i = 0; i < dec.boxes.Length; i++)
         {
@@ -1070,21 +1099,36 @@ public class TutorialQuestManager : MonoBehaviour
     // ------------------------------------------------------------------
     void CreateProceduralSprites()
     {
-        roundedRingTex = BuildSdfRingTexture(128, 28f, 8f, 9f, false);
-        roundedRingSprite = Sprite.Create(roundedRingTex, new Rect(0, 0, 128, 128),
-            Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, new Vector4(42, 42, 42, 42));
+        if (roundedRingSprite != null && circleRingSprite != null && triangleSprite != null && roundedFillSprite != null)
+            return;
 
-        circleRingTex = BuildSdfRingTexture(128, 52f, 8f, 9f, true);
-        circleRingSprite = Sprite.Create(circleRingTex, new Rect(0, 0, 128, 128),
-            Vector2.one * 0.5f, 100f);
+        if (roundedRingSprite == null)
+        {
+            roundedRingTex = BuildSdfRingTexture(128, 28f, 8f, 9f, false);
+            roundedRingSprite = Sprite.Create(roundedRingTex, new Rect(0, 0, 128, 128),
+                Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, new Vector4(42, 42, 42, 42));
+        }
 
-        triangleTex = BuildTriangleTexture(48);
-        triangleSprite = Sprite.Create(triangleTex, new Rect(0, 0, 48, 48),
-            Vector2.one * 0.5f, 100f);
+        if (circleRingSprite == null)
+        {
+            circleRingTex = BuildSdfRingTexture(128, 52f, 8f, 9f, true);
+            circleRingSprite = Sprite.Create(circleRingTex, new Rect(0, 0, 128, 128),
+                Vector2.one * 0.5f, 100f);
+        }
 
-        roundedFillTex = BuildRoundedFillTexture(64, 16f);
-        roundedFillSprite = Sprite.Create(roundedFillTex, new Rect(0, 0, 64, 64),
-            Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, new Vector4(20, 20, 20, 20));
+        if (triangleSprite == null)
+        {
+            triangleTex = BuildTriangleTexture(48);
+            triangleSprite = Sprite.Create(triangleTex, new Rect(0, 0, 48, 48),
+                Vector2.one * 0.5f, 100f);
+        }
+
+        if (roundedFillSprite == null)
+        {
+            roundedFillTex = BuildRoundedFillTexture(64, 16f);
+            roundedFillSprite = Sprite.Create(roundedFillTex, new Rect(0, 0, 64, 64),
+                Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, new Vector4(20, 20, 20, 20));
+        }
     }
 
     static Texture2D BuildSdfRingTexture(int size, float cornerRadius, float strokeHalf, float glowFeather, bool circle)
@@ -1184,6 +1228,40 @@ public class TutorialQuestManager : MonoBehaviour
     // ------------------------------------------------------------------
     void BuildCardUi()
     {
+        if (cardCanvasObj != null && stepBadgeText != null && headlineText != null && bodyText != null)
+        {
+            if (stepBadgeBg != null && stepBadgeBg.sprite == null)
+            {
+                stepBadgeBg.sprite = roundedFillSprite;
+                stepBadgeBg.type = Image.Type.Sliced;
+                stepBadgeBg.pixelsPerUnitMultiplier = 2f;
+            }
+            if (skipButton != null)
+            {
+                if (skipButton.image != null && skipButton.image.sprite == null)
+                {
+                    skipButton.image.sprite = roundedFillSprite;
+                    skipButton.image.type = Image.Type.Sliced;
+                    skipButton.image.pixelsPerUnitMultiplier = 2f;
+                }
+                skipButton.onClick.RemoveListener(SkipTutorial);
+                skipButton.onClick.AddListener(SkipTutorial);
+            }
+            if (progressBg != null && progressBg.sprite == null)
+            {
+                progressBg.sprite = roundedFillSprite;
+                progressBg.type = Image.Type.Sliced;
+                progressBg.pixelsPerUnitMultiplier = 2.5f;
+            }
+            if (progressFill != null && progressFill.sprite == null)
+            {
+                progressFill.sprite = roundedFillSprite;
+                progressFill.type = Image.Type.Sliced;
+                progressFill.pixelsPerUnitMultiplier = 2.5f;
+            }
+            return;
+        }
+
         cardCanvasObj = new GameObject("TutorialObjectiveCanvas");
         Canvas canvas = cardCanvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -1361,6 +1439,29 @@ public class TutorialQuestManager : MonoBehaviour
 
     void BuildCoachMarkUi()
     {
+        if (coachCanvasObj != null && coachRoot != null && glowRingImage != null && rippleRingImage != null)
+        {
+            if (rippleRingImage.sprite == null)
+            {
+                rippleRingImage.sprite = roundedRingSprite;
+                rippleRingImage.type = Image.Type.Sliced;
+            }
+            if (glowRingImage.sprite == null)
+            {
+                glowRingImage.sprite = roundedRingSprite;
+                glowRingImage.type = Image.Type.Sliced;
+            }
+            if (calloutBg != null && calloutBg.sprite == null)
+            {
+                calloutBg.sprite = headerAmberSprite != null ? headerAmberSprite : roundedFillSprite;
+                calloutBg.type = Image.Type.Sliced;
+            }
+            if (calloutPointerImage != null && calloutPointerImage.sprite == null)
+                calloutPointerImage.sprite = triangleSprite;
+            coachRoot.gameObject.SetActive(false);
+            return;
+        }
+
         coachCanvasObj = new GameObject("TutorialCoachCanvas");
         Canvas canvas = coachCanvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;

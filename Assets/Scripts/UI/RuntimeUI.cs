@@ -71,7 +71,7 @@ public static class RuntimeUI
         text.color = color;
         text.fontStyle = style;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Overflow;
         return text;
     }
@@ -141,5 +141,69 @@ public static class RuntimeUI
     public static void SetActive(Canvas canvas, bool active)
     {
         if (canvas != null) canvas.gameObject.SetActive(active);
+    }
+}
+
+/// <summary>
+/// [UI] Font game: Nunito untuk teks biasa, Lilita One untuk judul.
+/// Aset ada di Assets/Resources/Fonts supaya bisa dimuat dari script runtime
+/// maupun dari tool setup di Editor.
+/// </summary>
+public static class UIFonts
+{
+    static TMP_FontAsset body;
+    static TMP_FontAsset bold;
+    static TMP_FontAsset headline;
+
+    public static TMP_FontAsset Body
+    {
+        get
+        {
+            if (body == null) body = Load("Nunito-Regular SDF");
+            return body;
+        }
+    }
+
+    public static TMP_FontAsset Bold
+    {
+        get
+        {
+            if (bold == null) bold = Load("Nunito-Bold SDF");
+            return bold;
+        }
+    }
+
+    public static TMP_FontAsset Headline
+    {
+        get
+        {
+            if (headline == null) headline = Load("LilitaOne-Regular SDF");
+            return headline;
+        }
+    }
+
+    static TMP_FontAsset Load(string name)
+    {
+        TMP_FontAsset asset = Resources.Load<TMP_FontAsset>("Fonts/" + name);
+        if (asset == null) asset = TMP_Settings.defaultFontAsset;
+        return asset;
+    }
+}
+
+/// <summary>Spawns a fully authored world-space TMP prefab; layout lives in the prefab.</summary>
+public static class WorldTextView
+{
+    static readonly System.Collections.Generic.Dictionary<string, TextMeshPro> cache =
+        new System.Collections.Generic.Dictionary<string, TextMeshPro>();
+
+    public static TextMeshPro Spawn(string prefabName, Transform parent, Vector3 position)
+    {
+        if (!cache.TryGetValue(prefabName, out var prefab) || prefab == null)
+        {
+            prefab = Resources.Load<TextMeshPro>("UI/" + prefabName);
+            if (prefab == null) { Debug.LogError("Missing UI prefab: " + prefabName); return null; }
+            cache[prefabName] = prefab;
+        }
+        return Object.Instantiate(prefab, position, Quaternion.identity, parent);
     }
 }
