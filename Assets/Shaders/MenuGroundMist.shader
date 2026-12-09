@@ -1,6 +1,6 @@
 Shader "GreenGatekeeper/Menu/Ground Mist"
 {
-    Properties { _Opacity ("Mist opacity", Range(0,1)) = 0.42 }
+    Properties { _Opacity ("Mist opacity", Range(0,1)) = 0.42 _Center ("Mist center XZ", Vector) = (0,0,0,0) }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
@@ -15,6 +15,7 @@ Shader "GreenGatekeeper/Menu/Ground Mist"
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
             CBUFFER_START(UnityPerMaterial)
                 float _Opacity;
+                float4 _Center;
             CBUFFER_END
             Varyings Vert(float4 position : POSITION)
             {
@@ -25,7 +26,7 @@ Shader "GreenGatekeeper/Menu/Ground Mist"
             }
             half4 Frag(Varyings i) : SV_Target
             {
-                float2 p = i.positionWS.xz;
+                float2 p = i.positionWS.xz - _Center.xy;
                 float2 drift = float2(-0.09,0.04) * _Time.y;
                 float n = MenuClouds((p + drift) * float2(0.15,0.29) + i.positionWS.y * 3.6);
                 float edge = 1.0 - smoothstep(12.0,21.0,length(p));
