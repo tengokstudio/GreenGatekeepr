@@ -210,49 +210,75 @@ public class MobileAttackInput : MonoBehaviour
     {
         if (firePoint == null) return;
 
-        Vector3 direction = AimDirection();
+        Vector3 origin = SprayWeapon.GetNozzleOrigin(firePoint.position);
+        Vector3 target = AimPoint();
+        Vector3 lofted = WaterSpray.Lofted(origin, target) - origin;
+        Vector3 direction = lofted.sqrMagnitude > 0.0001f ? lofted.normalized : firePoint.forward;
+
         GameObject bullet = bulletPrefab != null
-            ? Instantiate(bulletPrefab, firePoint.position, Quaternion.LookRotation(direction))
+            ? Instantiate(bulletPrefab, origin, Quaternion.LookRotation(direction))
             : CreateFallbackBullet();
 
         if (bullet == null) return;
+
+        if (bulletPrefab == null)
+            bullet.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(direction));
 
         MobileBullet projectile = bullet.GetComponent<MobileBullet>();
         if (projectile != null)
         {
             projectile.damage = Damage;
-            // Damage sampai bersamaan dengan air, dan tidak lebih jauh dari semburan.
-            projectile.Launch(direction, transform.root, WaterSpray.StreamSpeed,
-                WaterSpray.MaxFlightTime, hitMask);
+            // Damage sampai bersamaan dengan air, dan mengikuti lengkungan WaterSpray.
+            projectile.Launch(direction * WaterSpray.StreamSpeed, transform.root,
+                WaterSpray.MaxFlightTime, hitMask, WaterSpray.StreamGravity);
         }
     }
 
     /// <summary>
-    /// FirePoint berada di samping kamera, jadi peluru diarahkan ke titik yang
-    /// ditunjuk crosshair (tengah layar), bukan sejajar dengan pandangan.
+    /// Titik bidik crosshair di ruang dunia, dengan prioritas mengunci hama hidup agar
+    /// air dan peluru menembak tepat ke badan hama meski dekat batang pohon.
     /// </summary>
     Camera cachedCamera;
-    static readonly RaycastHit[] aimHitBuffer = new RaycastHit[8];
+    static readonly RaycastHit[] aimHitBuffer = new RaycastHit[16];
 
-    Vector3 AimDirection()
+    Vector3 AimPoint()
     {
         if (cachedCamera == null || !cachedCamera.isActiveAndEnabled) cachedCamera = Camera.main;
         Camera view = cachedCamera;
-        if (view == null) return firePoint.forward;
+        if (view == null) return firePoint.position + firePoint.forward * WaterSpray.Range;
 
         Ray ray = new Ray(view.transform.position, view.transform.forward);
-        float distance = 50f;
+        float bestPestDist = float.MaxValue;
+        Vector3 bestPestPoint = Vector3.zero;
+        int sphereCount = Physics.SphereCastNonAlloc(ray, 0.14f, aimHitBuffer, WaterSpray.Range,
+            hitMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < sphereCount; i++)
+        {
+            RaycastHit hit = aimHitBuffer[i];
+            Collider col = hit.collider;
+            if (col == null || col.transform.IsChildOf(transform.root)) continue;
+            PestEnemy pest = col.GetComponentInParent<PestEnemy>();
+            if (pest == null || !pest.IsAlive) continue;
+            if (hit.distance < bestPestDist)
+            {
+                bestPestDist = hit.distance;
+                bestPestPoint = col.bounds.center;
+            }
+        }
+        if (bestPestDist < float.MaxValue) return bestPestPoint;
+
+        float distance = WaterSpray.Range;
         int hitCount = Physics.RaycastNonAlloc(ray, aimHitBuffer, distance, hitMask, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < hitCount; i++)
         {
-            if (aimHitBuffer[i].collider.transform.IsChildOf(transform.root)) continue;
+            Collider col = aimHitBuffer[i].collider;
+            if (col == null || col.transform.IsChildOf(transform.root)) continue;
+            PestEnemy pest = col.GetComponentInParent<PestEnemy>();
+            if (pest != null && !pest.IsAlive) continue;
             distance = Mathf.Min(distance, aimHitBuffer[i].distance);
         }
 
-        Vector3 toTarget = ray.GetPoint(distance) - firePoint.position;
-
-        // Target menempel atau di belakang FirePoint: tembak lurus saja.
-        return Vector3.Dot(toTarget, ray.direction) > 0.5f ? toTarget.normalized : firePoint.forward;
+        return ray.GetPoint(Mathf.Max(1.5f, distance));
     }
 
     GameObject CreateFallbackBullet()

@@ -93,6 +93,12 @@ public class InventorySystem : MonoBehaviour
         AddIfMissing(list, GameItems.Twig, "Ranting", new Color(0.55f, 0.4f, 0.22f), 40);
         AddIfMissing(list, GameItems.RottenWood, "Kayu Busuk", new Color(0.35f, 0.27f, 0.16f), 30);
 
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i] != null && list[i].icon == null && !string.IsNullOrEmpty(list[i].id))
+                list[i].icon = Resources.Load<Sprite>("ItemIcons/" + list[i].id);
+        }
+
         itemDefinitions = list.ToArray();
     }
 

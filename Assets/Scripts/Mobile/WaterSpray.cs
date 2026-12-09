@@ -7,7 +7,7 @@ using UnityEngine;
 public class WaterSpray : MonoBehaviour
 {
     public const float StreamSpeed = 18f;
-    const float StreamGravity = 0.9f;
+    public const float StreamGravity = 0.9f;
     /// <summary>Umur terlama butiran; peluru pembawa damage memakai nilai yang sama.</summary>
     public const float MaxFlightTime = 0.6f;
     public const float Range = StreamSpeed * MaxFlightTime;

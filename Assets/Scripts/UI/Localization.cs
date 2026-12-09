@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// [UI] Bahasa Inggris. Teks game ditulis dalam bahasa Indonesia; saat English
@@ -151,10 +152,43 @@ public class Localization : MonoBehaviour
 
     // Teks yang sudah diganti, supaya bisa dikembalikan saat bahasa diubah.
     readonly Dictionary<Object, string[]> originals = new Dictionary<Object, string[]>();
+    readonly List<TMP_Text> tracked = new List<TMP_Text>();
+    readonly HashSet<TMP_Text> trackedSet = new HashSet<TMP_Text>();
     static bool dirty = true;
-    float nextScanTime;
+    bool initialized;
+    float nextRescanTime;
 
     public static void MarkDirty() => dirty = true;
+
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTmpChanged);
+        dirty = true;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTmpChanged);
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode) => dirty = true;
+
+    void OnTmpChanged(Object obj)
+    {
+        if (obj is TMP_Text t && trackedSet.Add(t)) tracked.Add(t);
+    }
+
+    void RefreshTracked()
+    {
+        tracked.Clear();
+        trackedSet.Clear();
+        foreach (TMP_Text t in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (trackedSet.Add(t)) tracked.Add(t);
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
@@ -197,29 +231,44 @@ public class Localization : MonoBehaviour
         pattern = new Regex(string.Join("|", parts));
     }
 
-    void LateUpdate()
+    void LateUpdate() => ApplyNow(GameSettings.English);
+
+    public void ApplyNow(bool english)
     {
-        bool english = GameSettings.English;
         if (!english && originals.Count == 0) return;
 
         float now = Time.unscaledTime;
-        if (!dirty && now < nextScanTime) return;
-        dirty = false;
-        nextScanTime = now + 0.35f;
-
-        foreach (TMP_Text text in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
+        if (dirty || !initialized || now >= nextRescanTime)
         {
-            string next = Resolve(text, text.text, english);
-            if (next != text.text) text.text = next;
+            initialized = true;
+            dirty = false;
+            nextRescanTime = now + 1f;
+            RefreshTracked();
         }
 
-        // Objek nonaktif tetap menyimpan terjemahannya sampai tampil lagi.
-        if (originals.Count > 2000) originals.Clear();
+        for (int i = tracked.Count - 1; i >= 0; i--)
+        {
+            TMP_Text text = tracked[i];
+            if (text == null)
+            {
+                tracked.RemoveAt(i);
+                continue;
+            }
+            if (english && !text.isActiveAndEnabled) continue;
+
+            string current = text.text;
+            string next = Resolve(text, current, english);
+            if (next != current) text.text = next;
+        }
+
+        if (!english) originals.Clear();
+        else if (originals.Count > 2000) originals.Clear();
     }
 
     string Resolve(Object owner, string current, bool english)
     {
-        bool known = originals.TryGetValue(owner, out string[] pair) && pair[1] == current;
+        bool hasPair = originals.TryGetValue(owner, out string[] pair);
+        bool known = hasPair && pair[1] == current;
 
         if (!english)
         {
@@ -231,7 +280,18 @@ public class Localization : MonoBehaviour
         if (known) return current;
 
         string translated = ToEnglish(current);
-        if (translated != current) originals[owner] = new[] { current, translated };
+        if (translated != current)
+        {
+            if (hasPair)
+            {
+                pair[0] = current;
+                pair[1] = translated;
+            }
+            else
+            {
+                originals[owner] = new[] { current, translated };
+            }
+        }
         return translated;
     }
 }

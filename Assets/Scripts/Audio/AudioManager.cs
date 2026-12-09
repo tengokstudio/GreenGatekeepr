@@ -12,6 +12,7 @@ public class AudioManager : MonoBehaviour
 {
     public const string PanelOpen = "SFX_UI_PanelOpen";
     public const string PanelClose = "SFX_UI_PanelClose";
+    public const string DialogueType = "SFX_Dialogue_Type";
     public const string Error = "SFX_UI_Error";
 
     public const string TreePlant = "SFX_Tree_Plant";

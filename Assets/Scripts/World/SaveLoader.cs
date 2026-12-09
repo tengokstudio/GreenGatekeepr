@@ -20,16 +20,24 @@ public class SaveLoader : MonoBehaviour
         // membuat hutan di Start(). Tunggu keduanya selesai dulu.
         yield return null;
 
+        bool loadedSave = false;
         if (SaveSystem.PendingLoad)
         {
             SaveData data = SaveSystem.Load();
-            if (data != null) Apply(data);
+            if (data != null)
+            {
+                Apply(data);
+                loadedSave = true;
+            }
         }
 
         Time.timeScale = 1f;
 
         if (GameFlowManager.Instance != null)
             GameFlowManager.Instance.EnableAutosave();
+
+        if (!loadedSave && !DialogueBoxUI.IntroSeen)
+            DialogueBoxUI.ShowIntro();
     }
 
     void Apply(SaveData data)
@@ -87,6 +95,8 @@ public class SaveLoader : MonoBehaviour
         TutorialQuestManager tutorial = TutorialQuestManager.Instance;
         if (tutorial == null) tutorial = Object.FindFirstObjectByType<TutorialQuestManager>(FindObjectsInactive.Include);
         if (tutorial != null) tutorial.RestoreStep(data.tutorialStep);
+        if (data.introDialogueSeen || data.day > 1 || data.tutorialStep > 0)
+            DialogueBoxUI.MarkIntroSeen();
 
         if (GameFlowManager.Instance != null)
             GameFlowManager.Instance.HandleSaveLoaded(data);
@@ -233,6 +243,7 @@ public class SaveData
     public int pestsKilled;
     public int treesDestroyedByPests;
     public int tutorialStep;
+    public bool introDialogueSeen;
     public long savedAtTicks;
 
     public List<InventoryItemSave> inventory = new List<InventoryItemSave>();
@@ -300,6 +311,7 @@ public static class SaveSystem
         ShopPanel.SkipConfirm = false;
         PendingLoad = false;
         ForestGenerator.RequestNewLayout();
+        DialogueBoxUI.ResetSessionState();
     }
 
     public static SaveData Load()
@@ -456,6 +468,7 @@ public static class SaveSystem
         TutorialQuestManager tutorial = TutorialQuestManager.Instance;
         if (tutorial == null) tutorial = Object.FindFirstObjectByType<TutorialQuestManager>(FindObjectsInactive.Include);
         if (tutorial != null) data.tutorialStep = tutorial.CurrentStep;
+        data.introDialogueSeen = DialogueBoxUI.IntroSeen;
 
         return data;
     }
