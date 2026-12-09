@@ -2134,8 +2134,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EndGamePanelUI
   canvas: {fileID: 30381737}
   panelImage: {fileID: 411192284}
-  winFrame: {fileID: 0}
-  lossFrame: {fileID: 0}
+  winFrame: {fileID: -1185948119364565788, guid: 57adbe1e26e4e43498d2ff08bc04487c, type: 3}
+  lossFrame: {fileID: -6607926063081910820, guid: 57adbe1e26e4e43498d2ff08bc04487c, type: 3}
   accentImage: {fileID: 1687273119}
   titleText: {fileID: 787135972}
   subtitleText: {fileID: 665458828}
@@ -3488,13 +3488,13 @@ MonoBehaviour:
   minTreeSpacing: 1.8
   minDistanceFromPlayer: 2
   hintDuration: 2.5
-  actionBarRoot: {fileID: 0}
-  confirmButton: {fileID: 0}
-  confirmLabel: {fileID: 0}
-  moveButton: {fileID: 0}
-  rotateButton: {fileID: 0}
-  removeButton: {fileID: 0}
-  cancelButton: {fileID: 0}
+  actionBarRoot: {fileID: 1009997899}
+  confirmButton: {fileID: 593352069}
+  confirmLabel: {fileID: 1959897034}
+  moveButton: {fileID: 1873469174}
+  rotateButton: {fileID: 1555488943}
+  removeButton: {fileID: 1340919936}
+  cancelButton: {fileID: 1703126411}
 --- !u!4 &341282858
 Transform:
   m_ObjectHideFlags: 0
@@ -23196,10 +23196,10 @@ MonoBehaviour:
   pestParent: {fileID: 1924490589}
   pestPrefab: {fileID: 1332997969060886857, guid: b3e44d8217d8b0543bc45b8c5deeb67c, type: 3}
   hudText: {fileID: 986853782}
-  clockText: {fileID: 0}
-  treesText: {fileID: 0}
-  coinsText: {fileID: 0}
-  waterText: {fileID: 0}
+  clockText: {fileID: 351033205}
+  treesText: {fileID: 1000476377}
+  coinsText: {fileID: 493365447}
+  waterText: {fileID: 694802131}
   roundDuration: 60
 --- !u!4 &1497399625
 Transform:
@@ -31529,7 +31529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeAttackIndicator
   game: {fileID: 1497399624}
-  screenArrow: {fileID: 0}
+  screenArrow: {fileID: 309052492}
   ringInnerRadius: 0.72
   ringOuterRadius: 0.9
   ringSegments: 48

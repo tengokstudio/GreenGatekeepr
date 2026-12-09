@@ -70,13 +70,18 @@ public static class AuthoredUIValidation
                 if (behaviour == null) continue;
                 if (!(behaviour is EndGamePanelUI || behaviour is PestWarningUI || behaviour is SettingsPanelUI ||
                     behaviour is InventoryUI || behaviour is ShopPanel || behaviour is DecomposerPanel ||
-                    behaviour is DayTransitionOverlay || behaviour is TutorialQuestManager)) continue;
+                    behaviour is DayTransitionOverlay || behaviour is TutorialQuestManager ||
+                    behaviour is TreeEditController || behaviour is PestDefenseGame ||
+                    behaviour is TreeAttackIndicator)) continue;
                 var so = new SerializedObject(behaviour);
                 var p = so.GetIterator();
                 while (p.NextVisible(true))
                 {
                     if (p.propertyType != SerializedPropertyType.ObjectReference || p.objectReferenceValue != null) continue;
                     bool check = p.type.Contains("Text") || p.type.Contains("Button") || p.type.Contains("Canvas") || p.type.Contains("CanvasGroup") ||
+                        (behaviour is EndGamePanelUI && p.propertyPath.EndsWith("Frame")) ||
+                        (behaviour is TreeEditController && p.propertyPath == "actionBarRoot") ||
+                        (behaviour is TreeAttackIndicator && p.propertyPath == "screenArrow") ||
                         (behaviour is TutorialQuestManager && (p.propertyPath.Contains("Canvas") || p.propertyPath.Contains("Rect") ||
                          p.propertyPath.Contains("Bg") || p.propertyPath.Contains("Fill") || p.propertyPath.Contains("Image") ||
                          p.propertyPath.Contains("Root") || p.propertyPath.Contains("Group") || p.propertyPath.Contains("Pointer") ||
