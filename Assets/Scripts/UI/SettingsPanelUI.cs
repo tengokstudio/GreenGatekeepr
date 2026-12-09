@@ -6,11 +6,9 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class SettingsPanelUI : MonoBehaviour
 {
-    [SerializeField] Button languageButton;
     [SerializeField] Button sensitivityButton;
     [SerializeField] Button skinButton;
     [SerializeField] Button closeButton;
-    [SerializeField] TMP_Text languageLabel;
     [SerializeField] TMP_Text sensitivityLabel;
     [SerializeField] TMP_Text skinLabel;
 
@@ -41,7 +39,6 @@ public class SettingsPanelUI : MonoBehaviour
 
     void Awake()
     {
-        languageButton.onClick.AddListener(() => Change(() => GameSettings.English = !GameSettings.English));
         sensitivityButton.onClick.AddListener(() => Change(() => GameSettings.Sensitivity =
             (GameSettings.Sensitivity + 1) % GameSettings.SensitivityNames.Length));
         skinButton.onClick.AddListener(() => Change(() => GameSettings.Skin =
@@ -70,14 +67,13 @@ public class SettingsPanelUI : MonoBehaviour
 
     void Refresh()
     {
-        if (languageLabel != null) languageLabel.text = "Bahasa: " + (GameSettings.English ? "English" : "Indonesia");
         if (sensitivityLabel != null) sensitivityLabel.text = "Sensitivitas kamera: " + GameSettings.SensitivityNames[GameSettings.Sensitivity];
         if (skinLabel != null) skinLabel.text = "Skin semprotan: " + GameSettings.SkinNames[GameSettings.Skin];
     }
 }
 
 /// <summary>
-/// [General] Pengaturan pemain (PlayerPrefs): bahasa, sensitivitas kamera, skin alat.
+/// [General] Pengaturan pemain (PlayerPrefs): sensitivitas kamera, skin alat.
 /// </summary>
 public static class GameSettings
 {
@@ -92,16 +88,6 @@ public static class GameSettings
         new Color(1f, 0.8f, 0.2f),
         new Color(0.4f, 0.65f, 1f)
     };
-
-    public static bool English
-    {
-        get => PlayerPrefs.GetInt("GG.English", 1) == 1;
-        set
-        {
-            Save("GG.English", value ? 1 : 0);
-            Localization.MarkDirty();
-        }
-    }
 
     public static int Sensitivity
     {
