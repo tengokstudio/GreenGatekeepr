@@ -5,8 +5,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// [UI] Bahasa Inggris. Teks game ditulis dalam bahasa Indonesia; saat English
-/// aktif, semua TMP_Text diterjemahkan setelah skrip lain memperbaruinya.
+/// [UI] Teks game ditulis dalam bahasa Indonesia lalu selalu ditampilkan dalam
+/// bahasa Inggris. Terjemahan dijalankan tiap frame setelah skrip lain menulis,
+/// supaya teks tidak sempat tampil dalam bahasa Indonesia (flicker).
 /// </summary>
 // shortcut: terjemahan frasa dari satu tabel, teks baru harus ditambahkan di sini;
 // pindah ke com.unity.localization kalau bahasanya bertambah.
@@ -150,15 +151,11 @@ public class Localization : MonoBehaviour
     static readonly Dictionary<string, string> lookup = new Dictionary<string, string>();
     static readonly Dictionary<string, string> cache = new Dictionary<string, string>();
 
-    // Teks yang sudah diganti, supaya bisa dikembalikan saat bahasa diubah.
-    readonly Dictionary<Object, string[]> originals = new Dictionary<Object, string[]>();
     readonly List<TMP_Text> tracked = new List<TMP_Text>();
     readonly HashSet<TMP_Text> trackedSet = new HashSet<TMP_Text>();
     static bool dirty = true;
     bool initialized;
     float nextRescanTime;
-
-    public static void MarkDirty() => dirty = true;
 
     void OnEnable()
     {
@@ -189,7 +186,6 @@ public class Localization : MonoBehaviour
             if (trackedSet.Add(t)) tracked.Add(t);
         }
     }
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
     {
@@ -231,12 +227,12 @@ public class Localization : MonoBehaviour
         pattern = new Regex(string.Join("|", parts));
     }
 
-    void LateUpdate() => ApplyNow(GameSettings.English);
+    void LateUpdate() => ApplyNow();
 
-    public void ApplyNow(bool english)
+    public void ApplyNow()
     {
-        if (!english && originals.Count == 0) return;
-
+        // Setiap frame: skrip lain menulis teks Indonesia di Update/LateUpdate,
+        // lalu di sini langsung diterjemahkan sebelum render.
         float now = Time.unscaledTime;
         if (dirty || !initialized || now >= nextRescanTime)
         {
@@ -254,44 +250,11 @@ public class Localization : MonoBehaviour
                 tracked.RemoveAt(i);
                 continue;
             }
-            if (english && !text.isActiveAndEnabled) continue;
+            if (!text.isActiveAndEnabled) continue;
 
             string current = text.text;
-            string next = Resolve(text, current, english);
+            string next = ToEnglish(current);
             if (next != current) text.text = next;
         }
-
-        if (!english) originals.Clear();
-        else if (originals.Count > 2000) originals.Clear();
-    }
-
-    string Resolve(Object owner, string current, bool english)
-    {
-        bool hasPair = originals.TryGetValue(owner, out string[] pair);
-        bool known = hasPair && pair[1] == current;
-
-        if (!english)
-        {
-            if (!known) return current;
-            originals.Remove(owner);
-            return pair[0];
-        }
-
-        if (known) return current;
-
-        string translated = ToEnglish(current);
-        if (translated != current)
-        {
-            if (hasPair)
-            {
-                pair[0] = current;
-                pair[1] = translated;
-            }
-            else
-            {
-                originals[owner] = new[] { current, translated };
-            }
-        }
-        return translated;
     }
 }

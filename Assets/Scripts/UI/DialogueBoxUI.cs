@@ -182,9 +182,6 @@ public class DialogueBoxUI : MonoBehaviour
     {
         if (!isOpen) return;
 
-        if (GameSettings.English != renderedEnglish)
-            RefreshLanguage(keepProgress: true);
-
         if (lines == null || lineIndex >= lines.Length || bodyText == null) return;
 
         string current = lines[lineIndex];
@@ -252,7 +249,7 @@ public class DialogueBoxUI : MonoBehaviour
 
     void RefreshLanguage(bool keepProgress)
     {
-        renderedEnglish = GameSettings.English;
+        renderedEnglish = true;
         lines = isDayEndMode
             ? GetDayEndLines(activeDay, renderedEnglish)
             : GetIntroLines(renderedEnglish);

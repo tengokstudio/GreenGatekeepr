@@ -59,7 +59,7 @@ public class GreenGatekeeperEditModeTests
     }
 
     [Test]
-    public void Localization_ApplyNow_NoBlinkOnPerFrameWritesAndRevertsInactive()
+    public void Localization_ApplyNow_NoBlinkOnPerFrameWrites()
     {
         var loc = SpawnComponent<Localization>("TestLocalization");
         var tmp = SpawnComponent<TextMeshProUGUI>("TestLocalizedText");
@@ -67,13 +67,9 @@ public class GreenGatekeeperEditModeTests
         for (int frame = 0; frame < 3; frame++)
         {
             tmp.text = "PERINGATAN HAMA";
-            loc.ApplyNow(true);
+            loc.ApplyNow();
             Assert.AreEqual("PEST WARNING", tmp.text, "Frame " + frame);
         }
-
-        tmp.gameObject.SetActive(false);
-        loc.ApplyNow(false);
-        Assert.AreEqual("PERINGATAN HAMA", tmp.text);
     }
 
     [Test]

@@ -65,17 +65,6 @@ D3D12DeviceFilterLists:
     processorCountComparator: 3
     processorCount: 4
     deviceType: 0
-  - vendorName: ^Intel$
-    deviceName: 
-    driverVersionComparator: 0
-    driverVersion: 
-    featureLevelComparator: 0
-    featureLevel: 
-    graphicsMemoryComparator: 0
-    graphicsMemory: 
-    processorCountComparator: 0
-    processorCount: 
-    deviceType: 2
   - vendorName: ^AMD$
     deviceName: 
     driverVersionComparator: 0
