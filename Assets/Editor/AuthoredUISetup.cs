@@ -89,7 +89,7 @@ public static class AuthoredUISetup
             text.alignment = TextAlignmentOptions.Center;
             text.text = sample;
             text.color = color;
-            text.enableWordWrapping = false;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
             text.rectTransform.sizeDelta = new Vector2(24f, 4f);
             var renderer = text.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

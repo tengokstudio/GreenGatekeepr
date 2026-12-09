@@ -163,7 +163,7 @@ public static class TreeEditSetup
         TextMeshProUGUI hintText = CreateText("Text", hintRect,
             "Pilih bibit di inventory, lalu tap tengah sel grid untuk menanam. Tap pohon dewasa untuk menghapus.",
             26, TextAnchor.MiddleCenter);
-        hintText.enableWordWrapping = true;
+        hintText.textWrappingMode = TextWrappingModes.Normal;
         RectTransform hintTextRect = hintText.rectTransform;
         hintTextRect.anchorMin = Vector2.zero;
         hintTextRect.anchorMax = Vector2.one;
@@ -255,7 +255,7 @@ public static class TreeEditSetup
         text.alignment = RuntimeUI.ToAlignment(anchor);
         text.color = Color.white;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 

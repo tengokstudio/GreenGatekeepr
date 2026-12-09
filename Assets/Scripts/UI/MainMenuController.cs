@@ -46,6 +46,11 @@ public class MainMenuController : MonoBehaviour
 
     void Awake()
     {
+        if (Application.isMobilePlatform)
+        {
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+        }
         Time.timeScale = 1f;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;

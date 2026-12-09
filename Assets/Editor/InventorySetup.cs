@@ -325,7 +325,7 @@ public static class InventorySetup
         text.alignment = RuntimeUI.ToAlignment(anchor);
         text.color = Color.white;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 

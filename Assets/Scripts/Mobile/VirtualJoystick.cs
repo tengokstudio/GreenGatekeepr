@@ -22,7 +22,6 @@ public class VirtualJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler,
     [Tooltip("Seberapa jauh knob boleh bergeser dari pusat (fraksi radius background).")]
     [Range(0.2f, 1f)] public float handleRange = 0.72f;
 
-    /// <summary>Input saat ini, x = horizontal, y = vertikal, magnitudo 0..1.</summary>
     public Vector2 Value { get; private set; }
 
     public bool IsPressed => pointerId >= 0;

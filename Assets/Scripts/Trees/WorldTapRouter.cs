@@ -21,6 +21,7 @@ public class WorldTapRouter : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
     CameraSwitcher switcher;
     Transform player;
+    Camera cachedCamera;
     int pointerId = -1;
     Vector2 startPosition;
     float startTime;
@@ -62,7 +63,8 @@ public class WorldTapRouter : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
         if (player == null) ResolvePlayer();
 
-        Camera camera = Camera.main;
+        if (cachedCamera == null || !cachedCamera.gameObject.activeInHierarchy) cachedCamera = Camera.main;
+        Camera camera = cachedCamera;
         Vector2 position = eventData.position;
 
         // [Isometric] Edit mode: tap hanya untuk tanam/hapus. Collider bangunan dan
@@ -89,5 +91,29 @@ public class WorldTapRouter : MonoBehaviour, IPointerDownHandler, IPointerUpHand
         {
             PestPickupController.TryPickupFromScreen(position, camera, switcher);
         }
+    }
+}
+
+/// <summary>
+/// [FPS] Mengambil mayat hama lewat tap di layar.
+/// Raycast dari kamera; hanya mayat yang benar-benar terlihat (tidak terhalang)
+/// yang bisa diambil. Jarak &amp; syarat lain dicek oleh <see cref="PestEnemy.TryPickup"/>.
+/// </summary>
+public static class PestPickupController
+{
+    public static bool TryPickupFromScreen(Vector2 screenPosition, Camera camera, CameraSwitcher switcher)
+    {
+        if (switcher == null || switcher.CurrentMode != CameraSwitcher.Mode.FirstPerson) return false;
+
+        if (camera == null) camera = Camera.main;
+        if (camera == null) return false;
+
+        Ray ray = camera.ScreenPointToRay(screenPosition);
+        if (!Physics.Raycast(ray, out RaycastHit hit, 40f, ~0, QueryTriggerInteraction.Ignore)) return false;
+
+        PestEnemy pest = hit.collider.GetComponentInParent<PestEnemy>();
+        if (pest == null || !pest.IsCorpse) return false;
+
+        return pest.TryPickup();
     }
 }

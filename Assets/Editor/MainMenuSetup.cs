@@ -233,7 +233,7 @@ public static class MainMenuSetup
         text.fontSize = size;
         text.color = color;
         text.alignment = alignment;
-        text.enableWordWrapping = true;
+        text.textWrappingMode = TextWrappingModes.Normal;
         text.overflowMode = TextOverflowModes.Overflow;
         text.raycastTarget = false;
         return text;

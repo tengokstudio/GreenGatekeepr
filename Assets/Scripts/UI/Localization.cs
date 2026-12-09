@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
-/// [UI] Bahasa Inggris. Teks game ditulis dalam bahasa Indonesia; saat English
-/// aktif, semua Text dan TextMesh diterjemahkan setelah skrip lain memperbaruinya.
+/// [UI] Teks game ditulis dalam bahasa Indonesia lalu selalu ditampilkan dalam
+/// bahasa Inggris. Terjemahan dijalankan tiap frame setelah skrip lain menulis,
+/// supaya teks tidak sempat tampil dalam bahasa Indonesia (flicker).
 /// </summary>
 // shortcut: terjemahan frasa dari satu tabel, teks baru harus ditambahkan di sini;
 // pindah ke com.unity.localization kalau bahasanya bertambah.
@@ -150,9 +150,6 @@ public class Localization : MonoBehaviour
     static readonly Dictionary<string, string> lookup = new Dictionary<string, string>();
     static readonly Dictionary<string, string> cache = new Dictionary<string, string>();
 
-    // Teks yang sudah diganti, supaya bisa dikembalikan saat bahasa diubah.
-    readonly Dictionary<Object, string[]> originals = new Dictionary<Object, string[]>();
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
     {
@@ -196,40 +193,12 @@ public class Localization : MonoBehaviour
 
     void LateUpdate()
     {
-        bool english = GameSettings.English;
-        if (!english && originals.Count == 0) return;
-
+        // Setiap frame: skrip lain menulis teks Indonesia di Update/LateUpdate,
+        // lalu di sini langsung diterjemahkan sebelum render.
         foreach (TMP_Text text in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
         {
-            string next = Resolve(text, text.text, english);
+            string next = ToEnglish(text.text);
             if (next != text.text) text.text = next;
         }
-
-        foreach (TextMesh mesh in FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
-        {
-            string next = Resolve(mesh, mesh.text, english);
-            if (next != mesh.text) mesh.text = next;
-        }
-
-        // Objek nonaktif tetap menyimpan terjemahannya sampai tampil lagi.
-        if (originals.Count > 2000) originals.Clear();
-    }
-
-    string Resolve(Object owner, string current, bool english)
-    {
-        bool known = originals.TryGetValue(owner, out string[] pair) && pair[1] == current;
-
-        if (!english)
-        {
-            if (!known) return current;
-            originals.Remove(owner);
-            return pair[0];
-        }
-
-        if (known) return current;
-
-        string translated = ToEnglish(current);
-        if (translated != current) originals[owner] = new[] { current, translated };
-        return translated;
     }
 }

@@ -30,8 +30,10 @@ public class InteractableIndicator : MonoBehaviour
     TextMeshPro label;
 
     Transform player;
+    Camera cachedCamera;
     DecomposerStation decomposer;
     float nextRefresh;
+    bool cachedUrgent;
 
     static readonly Color ShopColor = new Color(1f, 0.84f, 0.36f, 1f);
     static readonly Color DecomposerIdle = new Color(0.74f, 0.90f, 0.62f, 1f);
@@ -55,7 +57,11 @@ public class InteractableIndicator : MonoBehaviour
     void Start()
     {
         decomposer = GetComponent<DecomposerStation>();
+        GameObject p = GameObject.FindWithTag("Player");
+        if (p != null) player = p.transform;
+        cachedCamera = Camera.main;
         BuildVisuals();
+        cachedUrgent = IsUrgent();
         RefreshContent(false);
     }
 
@@ -70,7 +76,8 @@ public class InteractableIndicator : MonoBehaviour
     {
         if (root == null) return;
 
-        Camera cam = Camera.main;
+        if (cachedCamera == null || !cachedCamera.isActiveAndEnabled) cachedCamera = Camera.main;
+        Camera cam = cachedCamera;
         if (cam == null) return;
 
         if (player == null)
@@ -88,17 +95,28 @@ public class InteractableIndicator : MonoBehaviour
             return;
         }
 
-        float dist = player != null
-            ? Vector2.Distance(new Vector2(transform.position.x, transform.position.z),
-                               new Vector2(player.position.x, player.position.z))
-            : 0f;
+        float distSqr = 0f;
+        if (player != null)
+        {
+            float dx = transform.position.x - player.position.x;
+            float dz = transform.position.z - player.position.z;
+            distSqr = dx * dx + dz * dz;
+        }
 
-        bool visible = dist <= maxVisibleDistance;
+        bool visible = distSqr <= maxVisibleDistance * maxVisibleDistance;
         if (root.gameObject.activeSelf != visible) root.gameObject.SetActive(visible);
         if (!visible) return;
 
-        bool isNear = dist <= Mathf.Max(2f, interactRadius);
-        bool urgent = IsUrgent();
+        float nearR = Mathf.Max(2f, interactRadius);
+        bool isNear = distSqr <= nearR * nearR;
+
+        if (Time.unscaledTime >= nextRefresh)
+        {
+            nextRefresh = Time.unscaledTime + 0.25f;
+            cachedUrgent = IsUrgent();
+            RefreshContent(isNear);
+        }
+        bool urgent = cachedUrgent;
 
         float bobSpeed = urgent ? 5.2f : 2.8f;
         float bobAmp = urgent ? 0.24f : 0.14f;
@@ -123,12 +141,6 @@ public class InteractableIndicator : MonoBehaviour
         float camDist = Vector3.Distance(cam.transform.position, root.position);
         float scale = Mathf.Clamp(camDist * 0.055f, 0.72f, 2.15f);
         label.transform.localScale = Vector3.one * scale;
-
-        if (Time.unscaledTime >= nextRefresh)
-        {
-            nextRefresh = Time.unscaledTime + 0.25f;
-            RefreshContent(isNear);
-        }
     }
 
     bool IsUrgent()

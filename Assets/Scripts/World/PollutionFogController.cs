@@ -47,6 +47,8 @@ public class PollutionFogController : MonoBehaviour
 
     float targetProgress;
     float nextCountUpdate;
+    float lastAppliedProgress = -1f;
+    float lastAppliedDaylight = -1f;
 
     void Start()
     {
@@ -79,11 +81,17 @@ public class PollutionFogController : MonoBehaviour
 
         // Transisi kontinu tiap frame supaya perubahan cahaya & kabut mulus.
         Progress = Mathf.MoveTowards(Progress, targetProgress, Time.deltaTime * 0.18f);
-        Apply(Progress);
+        if (Mathf.Abs(Progress - lastAppliedProgress) > 0.0005f ||
+            Mathf.Abs(daylight - lastAppliedDaylight) > 0.0005f)
+        {
+            Apply(Progress);
+        }
     }
 
     void Apply(float t)
     {
+        lastAppliedProgress = t;
+        lastAppliedDaylight = daylight;
         float light = Mathf.Lerp(0.35f, 1f, daylight);
 
         float density = Mathf.Lerp(pollutedDensity, clearDensity, t);

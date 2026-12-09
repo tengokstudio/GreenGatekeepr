@@ -67,7 +67,6 @@ public class MobileAttackInput : MonoBehaviour
     public int NextUpgradePrice => CanUpgrade ? UpgradePrices[Level - 1] : 0;
     public int NextMagazine => CanUpgrade ? LevelMagazine[Level] : magazineSize;
 
-    /// <summary>Dipakai toko (upgrade) dan SaveLoader. Magasin langsung terisi penuh.</summary>
     public void SetLevel(int level)
     {
         weaponLevel = Mathf.Clamp(level, 1, MaxLevel);
@@ -232,18 +231,22 @@ public class MobileAttackInput : MonoBehaviour
     /// FirePoint berada di samping kamera, jadi peluru diarahkan ke titik yang
     /// ditunjuk crosshair (tengah layar), bukan sejajar dengan pandangan.
     /// </summary>
+    Camera cachedCamera;
+    static readonly RaycastHit[] aimHitBuffer = new RaycastHit[8];
+
     Vector3 AimDirection()
     {
-        Camera view = Camera.main;
+        if (cachedCamera == null || !cachedCamera.isActiveAndEnabled) cachedCamera = Camera.main;
+        Camera view = cachedCamera;
         if (view == null) return firePoint.forward;
 
         Ray ray = new Ray(view.transform.position, view.transform.forward);
         float distance = 50f;
-        RaycastHit[] hits = Physics.RaycastAll(ray, distance, hitMask, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < hits.Length; i++)
+        int hitCount = Physics.RaycastNonAlloc(ray, aimHitBuffer, distance, hitMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < hitCount; i++)
         {
-            if (hits[i].collider.transform.IsChildOf(transform.root)) continue;
-            distance = Mathf.Min(distance, hits[i].distance);
+            if (aimHitBuffer[i].collider.transform.IsChildOf(transform.root)) continue;
+            distance = Mathf.Min(distance, aimHitBuffer[i].distance);
         }
 
         Vector3 toTarget = ray.GetPoint(distance) - firePoint.position;
