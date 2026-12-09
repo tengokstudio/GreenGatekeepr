@@ -118,6 +118,8 @@ public class SprayWeapon : MonoBehaviour
         foreach (RaycastHit hit in Physics.RaycastAll(ray, distance, ~0, QueryTriggerInteraction.Ignore))
         {
             if (self != null && hit.collider.transform.IsChildOf(self)) continue;
+            PestEnemy pest = hit.collider.GetComponentInParent<PestEnemy>();
+            if (pest != null && !pest.IsAlive) continue;
             distance = Mathf.Min(distance, hit.distance);
         }
 
@@ -151,6 +153,14 @@ public class SprayWeapon : MonoBehaviour
         // Blok null mengembalikan warna material asli.
         foreach (Renderer part in viewModel.GetComponentsInChildren<Renderer>(true))
             if (!(part is ParticleSystemRenderer)) part.SetPropertyBlock(block);
+    }
+
+    /// <summary>Posisi ujung nozzle semprotan aktif di dunia (atau fallback jika FPS viewmodel nonaktif).</summary>
+    public static Vector3 GetNozzleOrigin(Vector3 fallback)
+    {
+        return (active != null && active.viewModel != null && active.viewModel.activeInHierarchy)
+            ? active.viewModel.transform.TransformPoint(NozzleTip)
+            : fallback;
     }
 
     /// <summary>Percikan air di titik yang kena semprotan.</summary>

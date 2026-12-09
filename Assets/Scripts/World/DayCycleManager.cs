@@ -115,8 +115,21 @@ public class DayCycleManager : MonoBehaviour
     void BeginNextDayTransition()
     {
         IsTransitioning = true;
-        AudioManager.Play(AudioManager.DayTransition, 0.78f, 0.02f, 1f);
+        int completedDay = currentDay;
         int nextDay = currentDay + 1;
+
+        if (completedDay >= 1 && completedDay <= 4 && DialogueBoxUI.CanShow)
+        {
+            DialogueBoxUI.ShowDayEnd(completedDay, () => RunNightFade(nextDay));
+            return;
+        }
+
+        RunNightFade(nextDay);
+    }
+
+    void RunNightFade(int nextDay)
+    {
+        AudioManager.Play(AudioManager.DayTransition, 0.78f, 0.02f, 1f);
 
         DayTransitionOverlay overlay = DayTransitionOverlay.Ensure();
         if (overlay == null)

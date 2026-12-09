@@ -397,7 +397,7 @@ public class TutorialQuestManager : MonoBehaviour
         bool transitioning = DayTransitionOverlay.Instance != null && DayTransitionOverlay.Instance.IsPlaying;
         bool paused = Time.timeScale <= 0.001f && !transitioning;
         bool hideShop = ShopPanel.AnyOpen && CurrentStep != StepBuyInShop;
-        bool hideCard = ended || transitioning || paused || hideShop;
+        bool hideCard = ended || transitioning || paused || hideShop || DialogueBoxUI.IsOpen;
 
         if (cardCanvasObj.activeSelf == hideCard) cardCanvasObj.SetActive(!hideCard);
         if (hideCard || cardRect == null) return;
@@ -634,6 +634,7 @@ public class TutorialQuestManager : MonoBehaviour
         bool blocked = !IsTutorialActive || Time.unscaledTime < flashUntil ||
                        (GameFlowManager.Instance != null && GameFlowManager.Instance.ended) ||
                        (DayTransitionOverlay.Instance != null && DayTransitionOverlay.Instance.IsPlaying) ||
+                       DialogueBoxUI.IsOpen ||
                        Time.timeScale <= 0.001f || hideShop;
 
         if (blocked)
@@ -924,6 +925,7 @@ public class TutorialQuestManager : MonoBehaviour
         bool hide = !IsTutorialActive ||
                     ShopPanel.AnyOpen || DecomposerPanel.AnyOpen || TreeCarePanel.AnyOpen ||
                     (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) ||
+                    DialogueBoxUI.IsOpen ||
                     (GameFlowManager.Instance != null && GameFlowManager.Instance.ended);
 
         if (hide)

@@ -16,7 +16,7 @@ using UnityEngine.Rendering;
 public class SunLampPlacer : MonoBehaviour
 {
     public const float DefaultRadius = 10f;
-    public const float DefaultModelScale = 1.65f;
+    public const float DefaultModelScale = 1.5f;
 
     public static SunLampPlacer Instance { get; private set; }
 
@@ -45,12 +45,10 @@ public class SunLampPlacer : MonoBehaviour
     readonly List<GameObject> visuals = new List<GameObject>();
     readonly List<GameObject> plantGrids = new List<GameObject>();
     readonly List<GameObject> lightPools = new List<GameObject>();
-    readonly List<GameObject> halos = new List<GameObject>();
     readonly List<Light> lights = new List<Light>();
 
     Material plantGridMaterial;
     Material lightPoolMaterial;
-    Material haloMaterial;
     Texture2D radialTexture;
     CameraSwitcher cachedSwitcher;
     int highlightedLampIndex = -1;
@@ -75,7 +73,6 @@ public class SunLampPlacer : MonoBehaviour
     {
         if (plantGridMaterial != null) Destroy(plantGridMaterial);
         if (lightPoolMaterial != null) Destroy(lightPoolMaterial);
-        if (haloMaterial != null) Destroy(haloMaterial);
         if (radialTexture != null) Destroy(radialTexture);
         if (Instance == this) Instance = null;
     }
@@ -85,7 +82,6 @@ public class SunLampPlacer : MonoBehaviour
         if (radialTexture == null) radialTexture = CreateRadialTexture(64);
         if (plantGridMaterial == null) plantGridMaterial = CreatePlantGridMaterial(plantGridColor);
         if (lightPoolMaterial == null) lightPoolMaterial = CreateLightPoolMaterial(lightPoolColor, radialTexture);
-        if (haloMaterial == null) haloMaterial = CreateHaloMaterial();
         if (glowMaterial == null) glowMaterial = plantGridMaterial;
     }
 
@@ -181,12 +177,6 @@ public class SunLampPlacer : MonoBehaviour
         float lightWave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * pulseSpeed + 0.6f);
         for (int i = 0; i < lights.Count; i++)
             if (lights[i] != null) lights[i].intensity = Mathf.Lerp(2.6f, 3.4f, lightWave);
-
-        if (haloMaterial != null)
-        {
-            Color halo = new Color(1f, 0.90f, 0.58f, Mathf.Lerp(0.12f, 0.24f, lightWave));
-            SetMaterialColor(haloMaterial, halo);
-        }
     }
 
     /// <summary>Sel berada dalam jangkauan lampu mana pun?</summary>
@@ -272,12 +262,10 @@ public class SunLampPlacer : MonoBehaviour
         if (visuals.Count > index && visuals[index] != null) Destroy(visuals[index]);
         if (plantGrids.Count > index && plantGrids[index] != null) Destroy(plantGrids[index]);
         if (lightPools.Count > index && lightPools[index] != null) Destroy(lightPools[index]);
-        if (halos.Count > index && halos[index] != null) Destroy(halos[index]);
 
         if (visuals.Count > index) visuals.RemoveAt(index);
         if (plantGrids.Count > index) plantGrids.RemoveAt(index);
         if (lightPools.Count > index) lightPools.RemoveAt(index);
-        if (halos.Count > index) halos.RemoveAt(index);
         if (index < lights.Count) lights.RemoveAt(index);
         if (index < yaws.Count) yaws.RemoveAt(index);
         lamps.RemoveAt(index);
@@ -311,9 +299,6 @@ public class SunLampPlacer : MonoBehaviour
 
         if (index < lightPools.Count && lightPools[index] != null)
             UpdateLightPoolObject(lightPools[index], newSnappedCell);
-
-        if (index < halos.Count && halos[index] != null)
-            halos[index].transform.position = headPos;
 
         if (index < lights.Count && lights[index] != null)
             lights[index].transform.position = headPos + Vector3.up * 0.25f;
@@ -371,14 +356,12 @@ public class SunLampPlacer : MonoBehaviour
         for (int i = 0; i < visuals.Count; i++) if (visuals[i] != null) Destroy(visuals[i]);
         for (int i = 0; i < plantGrids.Count; i++) if (plantGrids[i] != null) Destroy(plantGrids[i]);
         for (int i = 0; i < lightPools.Count; i++) if (lightPools[i] != null) Destroy(lightPools[i]);
-        for (int i = 0; i < halos.Count; i++) if (halos[i] != null) Destroy(halos[i]);
 
         lamps.Clear();
         yaws.Clear();
         visuals.Clear();
         plantGrids.Clear();
         lightPools.Clear();
-        halos.Clear();
         lights.Clear();
         highlightedLampIndex = -1;
 
@@ -454,20 +437,6 @@ public class SunLampPlacer : MonoBehaviour
         pointLight.range = Mathf.Max(11f, radius * 1.4f);
         pointLight.shadows = LightShadows.None;
 
-        // Emisi lembut pada badan lampu agar tampak menyala hangat.
-        Renderer[] lampRenderers = lamp.GetComponentsInChildren<Renderer>(true);
-        for (int i = 0; i < lampRenderers.Length; i++)
-        {
-            if (lampRenderers[i] == null) continue;
-            Material material = lampRenderers[i].material;
-            if (material == null) continue;
-            if (material.HasProperty("_EmissionColor"))
-            {
-                material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", new Color(0.65f, 0.56f, 0.28f));
-            }
-        }
-
         Collider[] colliders = lamp.GetComponentsInChildren<Collider>(true);
         for (int i = 0; i < colliders.Length; i++) colliders[i].enabled = false;
 
@@ -475,41 +444,13 @@ public class SunLampPlacer : MonoBehaviour
         // Sembunyikan grid hijau secara default; muncul hanya saat Sun Lamp diklik di mode isometrik.
         plantGrid.SetActive(false);
         GameObject lightPool = CreateLightPoolObject(visualParent, snappedCell);
-        GameObject halo = CreateSoftHalo("LampGlowHalo", headPos, 0.62f, haloMaterial);
 
         lamps.Add(snappedCell);
         yaws.Add(yaw);
         visuals.Add(lamp);
         plantGrids.Add(plantGrid);
         lightPools.Add(lightPool);
-        halos.Add(halo);
         lights.Add(pointLight);
-    }
-
-    GameObject CreateSoftHalo(string name, Vector3 worldPosition, float diameter, Material material)
-    {
-        GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        sphere.name = name;
-        sphere.transform.SetParent(visualParent, false);
-        sphere.transform.position = worldPosition;
-        sphere.transform.localScale = Vector3.one * diameter;
-
-        Collider collider = sphere.GetComponent<Collider>();
-        if (collider != null)
-        {
-            collider.enabled = false;
-            Destroy(collider);
-        }
-
-        MeshRenderer renderer = sphere.GetComponent<MeshRenderer>();
-        if (renderer != null)
-        {
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-        }
-
-        return sphere;
     }
 
     // ------------------------------------------------------------------
@@ -775,27 +716,6 @@ public class SunLampPlacer : MonoBehaviour
         material.mainTexture = radialTex;
         if (material.HasProperty("_Cull")) material.SetFloat("_Cull", (float)CullMode.Off);
         material.renderQueue = 3090;
-        return material;
-    }
-
-    static Material CreateHaloMaterial()
-    {
-        Shader shader = Shader.Find("GreenGatekeeper/UnlitNoFogTransparent");
-        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) return null;
-
-        Material material = new Material(shader);
-        material.hideFlags = HideFlags.DontSave;
-        Color color = new Color(1f, 0.90f, 0.58f, 0.18f);
-        SetMaterialColor(material, color);
-        material.SetFloat("_Surface", 1f);
-        material.SetFloat("_Blend", 0f);
-        material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-        material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-        material.SetFloat("_ZWrite", 0f);
-        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        material.SetOverrideTag("RenderType", "Transparent");
-        material.renderQueue = 3100;
         return material;
     }
 

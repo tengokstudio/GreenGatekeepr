@@ -496,7 +496,7 @@ public class TreeGrowth : MonoBehaviour
             CapsuleCollider capsule = GetComponent<CapsuleCollider>();
             if (capsule != null)
             {
-                capsule.radius = Mathf.Max(0.35f, height * 0.18f);
+                capsule.radius = Mathf.Clamp(height * 0.10f, 0.30f, 0.45f);
                 capsule.height = Mathf.Max(1f, height);
                 capsule.center = new Vector3(0f, capsule.height * 0.5f, 0f);
             }

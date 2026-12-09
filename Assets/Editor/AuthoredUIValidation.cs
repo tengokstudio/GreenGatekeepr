@@ -71,6 +71,7 @@ public static class AuthoredUIValidation
                 if (!(behaviour is EndGamePanelUI || behaviour is PestWarningUI || behaviour is SettingsPanelUI ||
                     behaviour is InventoryUI || behaviour is ShopPanel || behaviour is DecomposerPanel ||
                     behaviour is DayTransitionOverlay || behaviour is TutorialQuestManager ||
+                    behaviour is DialogueBoxUI ||
                     behaviour is TreeEditController || behaviour is PestDefenseGame ||
                     behaviour is TreeAttackIndicator)) continue;
                 var so = new SerializedObject(behaviour);
