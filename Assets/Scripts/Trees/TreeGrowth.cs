@@ -362,16 +362,31 @@ public class TreeGrowth : MonoBehaviour
 
         TreeGrowth victim = null;
         float best = ContagionRadius * ContagionRadius;
-        foreach (TreeGrowth other in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
+        if (PestDefenseGame.Instance != null)
         {
-            if (other == this || other.tree == null || !other.tree.IsAlive) continue;
-            if (other.tree.rotten || other.tree.IsImmune) continue;
+            var trees = PestDefenseGame.Instance.AllTrees;
+            for (int i = 0; i < trees.Count; i++)
+            {
+                TreeDurability td = trees[i];
+                if (td == null || !td.IsAlive || td.rotten || td.IsImmune) continue;
+                if (!td.TryGetComponent<TreeGrowth>(out var other) || other == this) continue;
+                float distance = (other.transform.position - transform.position).sqrMagnitude;
+                if (distance <= best) { best = distance; victim = other; }
+            }
+        }
+        else
+        {
+            foreach (TreeGrowth other in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
+            {
+                if (other == this || other.tree == null || !other.tree.IsAlive) continue;
+                if (other.tree.rotten || other.tree.IsImmune) continue;
 
-            float distance = (other.transform.position - transform.position).sqrMagnitude;
-            if (distance > best) continue;
+                float distance = (other.transform.position - transform.position).sqrMagnitude;
+                if (distance > best) continue;
 
-            best = distance;
-            victim = other;
+                best = distance;
+                victim = other;
+            }
         }
 
         if (victim != null) victim.Rot();

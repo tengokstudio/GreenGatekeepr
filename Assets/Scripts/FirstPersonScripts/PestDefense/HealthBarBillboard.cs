@@ -11,7 +11,7 @@ public class HealthBarBillboard : MonoBehaviour
 
     void LateUpdate()
     {
-        if (targetCamera == null) targetCamera = Camera.main;
+        if (targetCamera == null || !targetCamera.isActiveAndEnabled) targetCamera = Camera.main;
         if (targetCamera == null) return;
 
         Vector3 direction = transform.position - targetCamera.transform.position;

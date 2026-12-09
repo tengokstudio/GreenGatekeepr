@@ -17,9 +17,10 @@ public class DayTransitionOverlay : MonoBehaviour
     public float fadeDuration = 0.6f;
     public float holdDuration = 1.6f;
 
-    CanvasGroup canvasGroup;
-    TextMeshProUGUI dayTitle;
-    TextMeshProUGUI subtitle;
+    [Header("Authored UI")]
+    [SerializeField] CanvasGroup canvasGroup;
+    [SerializeField] TextMeshProUGUI dayTitle;
+    [SerializeField] TextMeshProUGUI subtitle;
     bool playing;
 
     public bool IsPlaying => playing;
@@ -33,8 +34,14 @@ public class DayTransitionOverlay : MonoBehaviour
         }
 
         Instance = this;
-        BuildUi();
-        SetAlpha(0f);
+        if (canvasGroup == null || dayTitle == null || subtitle == null)
+            BuildUi();
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 0f;
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+        }
     }
 
     void OnDestroy()

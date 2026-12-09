@@ -20,6 +20,7 @@ public class WeatherSystem : MonoBehaviour
     ParticleSystem rain;
     Material sky;
     Material originalSky;
+    Material rainMaterial;
     float skyExposure = 1f;
     float rainLeft;
     float rainAt;
@@ -61,6 +62,8 @@ public class WeatherSystem : MonoBehaviour
     void OnDestroy()
     {
         if (sky != null && RenderSettings.skybox == sky) RenderSettings.skybox = originalSky;
+        if (sky != null) Destroy(sky);
+        if (rainMaterial != null) Destroy(rainMaterial);
         if (Instance == this) Instance = null;
     }
 
@@ -114,8 +117,20 @@ public class WeatherSystem : MonoBehaviour
         if (nextWatering <= 0f)
         {
             nextWatering = 1f;
-            foreach (TreeGrowth tree in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
-                tree.WaterByRain();
+            if (PestDefenseGame.Instance != null)
+            {
+                var trees = PestDefenseGame.Instance.AllTrees;
+                for (int i = 0; i < trees.Count; i++)
+                {
+                    if (trees[i] != null && trees[i].TryGetComponent<TreeGrowth>(out var tg))
+                        tg.WaterByRain();
+                }
+            }
+            else
+            {
+                foreach (TreeGrowth tree in FindObjectsByType<TreeGrowth>(FindObjectsSortMode.None))
+                    tree.WaterByRain();
+            }
         }
 
         if (rainLeft <= 0f && rain != null) rain.Stop();
@@ -153,6 +168,7 @@ public class WeatherSystem : MonoBehaviour
         ParticleSystemRenderer view = drops.GetComponent<ParticleSystemRenderer>();
         view.renderMode = ParticleSystemRenderMode.Stretch;
         view.lengthScale = 9f;
-        view.sharedMaterial = GridOverlay.CreateMaterial(new Color(0.65f, 0.78f, 1f, 0.55f));
+        rainMaterial = GridOverlay.CreateMaterial(new Color(0.65f, 0.78f, 1f, 0.55f));
+        view.sharedMaterial = rainMaterial;
     }
 }

@@ -42,6 +42,7 @@ public class TreeAttackIndicator : MonoBehaviour
     Mesh arrowMesh;
     Material ringMaterial;
     Material arrowMaterial;
+    Camera cachedCamera;
 
     void Awake()
     {
@@ -97,7 +98,8 @@ public class TreeAttackIndicator : MonoBehaviour
         if (screenArrow != null && switcher != null && switcher.CurrentMode == CameraSwitcher.Mode.FirstPerson)
         {
             SetVisible(false);
-            Camera camera = Camera.main;
+            if (cachedCamera == null || !cachedCamera.isActiveAndEnabled) cachedCamera = Camera.main;
+            Camera camera = cachedCamera;
             if (camera == null)
             {
                 SetScreenArrowVisible(false);

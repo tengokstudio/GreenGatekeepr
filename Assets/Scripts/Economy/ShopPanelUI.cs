@@ -98,6 +98,10 @@ public class ShopPanel : MonoBehaviour
 
     void BuyUpgrade(Row row)
     {
+        if (currency == null) currency = CurrencySystem.Instance;
+        if (currency == null) return;
+        if (row.itemId == AmmoUpgradeId && Weapon == null) return;
+
         int price = UpgradePrice(row);
         if (price <= 0) return;
         if (!currency.TrySpend(price))
@@ -156,18 +160,25 @@ public class ShopPanel : MonoBehaviour
     float messageUntil;
     float nextRefresh;
 
-    // Confirmation card (runtime modal inside ShopPanel)
-    GameObject confirmOverlay;
-    TextMeshProUGUI confirmTitle;
-    TextMeshProUGUI confirmBody;
-    TextMeshProUGUI confirmYesLabel;
-    Image confirmYesImage;
-    Image dontAskBoxImage;
-    TextMeshProUGUI dontAskMark;
-    Button resetConfirmButton;
+    [Header("Confirmation (Authored UI)")]
+    [SerializeField] GameObject confirmOverlay;
+    [SerializeField] Button confirmDimButton;
+    [SerializeField] TextMeshProUGUI confirmTitle;
+    [SerializeField] TextMeshProUGUI confirmBody;
+    [SerializeField] Button dontAskToggleButton;
+    [SerializeField] Image dontAskBoxImage;
+    [SerializeField] TextMeshProUGUI dontAskMark;
+    [SerializeField] Button confirmCancelButton;
+    [SerializeField] Button confirmYesButton;
+    [SerializeField] Image confirmYesImage;
+    [SerializeField] TextMeshProUGUI confirmYesLabel;
+    [SerializeField] Button resetConfirmButton;
+
     Row pendingRow;
     int pendingSaleQuantity;
     bool dontAskChecked;
+    bool confirmListenersWired;
+    bool resetListenerWired;
 
     void Awake()
     {
@@ -742,7 +753,12 @@ public class ShopPanel : MonoBehaviour
 
     void EnsureConfirmCard()
     {
-        if (confirmOverlay != null || root == null) return;
+        if (confirmOverlay != null)
+        {
+            WireConfirmListeners();
+            return;
+        }
+        if (root == null) return;
 
         Transform parent = root.transform.parent != null ? root.transform.parent : root.transform;
         confirmOverlay = new GameObject("ShopConfirmOverlay", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -755,6 +771,7 @@ public class ShopPanel : MonoBehaviour
         dim.color = new Color(0f, 0f, 0f, 0.62f);
         Button dimBtn = confirmOverlay.GetComponent<Button>();
         dimBtn.transition = Selectable.Transition.None;
+        confirmDimButton = dimBtn;
         dimBtn.onClick.AddListener(CloseConfirm);
 
         // Card container (game-themed FrameCream 9-slice)
@@ -816,6 +833,7 @@ public class ShopPanel : MonoBehaviour
         toggleBg.color = new Color(0.14f, 0.18f, 0.22f, 0.10f);
         Button toggleBtn = toggleRect.gameObject.AddComponent<Button>();
         toggleBtn.transition = Selectable.Transition.ColorTint;
+        dontAskToggleButton = toggleBtn;
         toggleBtn.onClick.AddListener(ToggleDontAsk);
 
         RectTransform boxRect = MakeRect("CheckBox", toggleRect);
@@ -851,18 +869,29 @@ public class ShopPanel : MonoBehaviour
 
         // Cancel button
         Sprite redSprite = closeButton != null && closeButton.image != null ? closeButton.image.sprite : null;
-        CreateConfirmButton(cardRect, "CancelButton", "CANCEL", new Vector2(-146f, 48f),
+        confirmCancelButton = CreateConfirmButton(cardRect, "CancelButton", "CANCEL", new Vector2(-146f, 48f),
             redSprite, new Color(0.62f, 0.22f, 0.22f, 1f), CloseConfirm, out _, out _);
 
         // Confirm button
         Sprite greenSprite = buyTabButton != null && buyTabButton.image != null ? buyTabButton.image.sprite : null;
-        CreateConfirmButton(cardRect, "ConfirmButton", "YES, BUY", new Vector2(146f, 48f),
+        confirmYesButton = CreateConfirmButton(cardRect, "ConfirmButton", "YES, BUY", new Vector2(146f, 48f),
             greenSprite, BuyColor, ConfirmPending, out confirmYesImage, out confirmYesLabel);
 
+        confirmListenersWired = true;
         confirmOverlay.SetActive(false);
     }
 
-    void CreateConfirmButton(Transform parent, string name, string text, Vector2 pos,
+    void WireConfirmListeners()
+    {
+        if (confirmListenersWired) return;
+        confirmListenersWired = true;
+        if (confirmDimButton != null) confirmDimButton.onClick.AddListener(CloseConfirm);
+        if (dontAskToggleButton != null) dontAskToggleButton.onClick.AddListener(ToggleDontAsk);
+        if (confirmCancelButton != null) confirmCancelButton.onClick.AddListener(CloseConfirm);
+        if (confirmYesButton != null) confirmYesButton.onClick.AddListener(ConfirmPending);
+    }
+
+    Button CreateConfirmButton(Transform parent, string name, string text, Vector2 pos,
         Sprite sprite, Color fallbackColor, UnityEngine.Events.UnityAction onClick,
         out Image imgOut, out TextMeshProUGUI labelOut)
     {
@@ -896,15 +925,22 @@ public class ShopPanel : MonoBehaviour
         labelOut.color = Color.white;
         labelOut.text = text;
         labelOut.raycastTarget = false;
+        return btn;
     }
 
     void EnsureResetConfirmButton()
     {
-        if (resetConfirmButton != null || root == null)
+        if (resetConfirmButton != null)
         {
+            if (!resetListenerWired)
+            {
+                resetListenerWired = true;
+                resetConfirmButton.onClick.AddListener(HandleResetConfirm);
+            }
             RefreshResetConfirmButton();
             return;
         }
+        if (root == null) return;
 
         RectTransform rect = MakeRect("ResetConfirmButton", root.transform);
         rect.anchorMin = new Vector2(1f, 0f);
@@ -922,12 +958,8 @@ public class ShopPanel : MonoBehaviour
 
         resetConfirmButton = rect.gameObject.AddComponent<Button>();
         resetConfirmButton.targetGraphic = bg;
-        resetConfirmButton.onClick.AddListener(() =>
-        {
-            SkipConfirm = false;
-            RefreshResetConfirmButton();
-            ShowMessage("Buy/sell confirmation re-enabled.", new Color(0.13f, 0.30f, 0.46f, 1f));
-        });
+        resetListenerWired = true;
+        resetConfirmButton.onClick.AddListener(HandleResetConfirm);
 
         RectTransform lblRect = MakeRect("Label", rect);
         lblRect.anchorMin = Vector2.zero;
@@ -943,6 +975,13 @@ public class ShopPanel : MonoBehaviour
         lbl.raycastTarget = false;
 
         RefreshResetConfirmButton();
+    }
+
+    void HandleResetConfirm()
+    {
+        SkipConfirm = false;
+        RefreshResetConfirmButton();
+        ShowMessage("Buy/sell confirmation re-enabled.", new Color(0.13f, 0.30f, 0.46f, 1f));
     }
 
     void RefreshResetConfirmButton()

@@ -30,6 +30,8 @@ public class DecomposerBox : MonoBehaviour
     TMPro.TextMeshPro label;
     GameObject labelObject;
     MaterialPropertyBlock block;
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    static readonly int ColorId = Shader.PropertyToID("_Color");
 
     public bool IsBusy => processing;
     public bool IsReady => readyFertilizer > 0;
@@ -192,8 +194,8 @@ public class DecomposerBox : MonoBehaviour
 
         if (block == null) block = new MaterialPropertyBlock();
         boxRenderer.GetPropertyBlock(block);
-        block.SetColor(Shader.PropertyToID("_BaseColor"), color);
-        block.SetColor(Shader.PropertyToID("_Color"), color);
+        block.SetColor(BaseColorId, color);
+        block.SetColor(ColorId, color);
         boxRenderer.SetPropertyBlock(block);
     }
 

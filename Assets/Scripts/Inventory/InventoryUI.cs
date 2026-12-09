@@ -338,7 +338,7 @@ public class InventoryUI : MonoBehaviour
         view.itemName.fontSize = 16;
         view.itemName.color = new Color(0.92f, 0.94f, 0.96f);
         view.itemName.alignment = TextAlignmentOptions.Center;
-        view.itemName.enableWordWrapping = true;
+        view.itemName.textWrappingMode = TextWrappingModes.Normal;
         view.itemName.overflowMode = TextOverflowModes.Truncate;
         view.itemName.raycastTarget = false;
         view.itemName.text = "";

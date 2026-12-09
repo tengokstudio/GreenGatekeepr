@@ -269,7 +269,7 @@ public static class PestDefenseSetup
         text.fontStyle = FontStyles.Normal;
         text.color = Color.white;
         text.alignment = TextAlignmentOptions.Left;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Overflow;
         text.raycastTarget = false;
         text.text = "POHON 4/4   |   HAMA 0   |   KILL 0   |   00:00 / 01:00";

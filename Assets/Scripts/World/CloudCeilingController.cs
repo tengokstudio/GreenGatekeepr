@@ -19,10 +19,10 @@ public class CloudCeilingController : MonoBehaviour
     public float coverSize = 130f;
 
     [Tooltip("Jumlah ubin awan per sisi.")]
-    public int tiles = 7;
+    public int tiles = 5;
 
     [Tooltip("Diameter tiap ubin awan (meter).")]
-    public float puffDiameter = 38f;
+    public float puffDiameter = 48f;
 
     [Tooltip("Ketebalan tiap ubin awan (meter).")]
     public float puffThickness = 4.2f;
@@ -38,12 +38,20 @@ public class CloudCeilingController : MonoBehaviour
     Material material;
     PollutionFogController pollution;
     CameraSwitcher switcher;
+    float lastAlpha = -1f;
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     void Awake()
     {
         if (switcher == null) switcher = FindFirstObjectByType<CameraSwitcher>();
+        if (pollution == null) pollution = FindFirstObjectByType<PollutionFogController>();
         Build();
         if (showInMenu) enabled = false;
+    }
+
+    void OnDestroy()
+    {
+        if (material != null) Destroy(material);
     }
 
     void Build()
@@ -108,17 +116,15 @@ public class CloudCeilingController : MonoBehaviour
 
     void Update()
     {
-        if (switcher == null) switcher = FindFirstObjectByType<CameraSwitcher>();
-        if (pollution == null) pollution = FindFirstObjectByType<PollutionFogController>();
-
         float progress = pollution != null ? pollution.Progress : 0f;
         float alpha = Mathf.Lerp(pollutedAlpha, clearAlpha, Mathf.Clamp01(progress));
 
-        if (material != null)
+        if (material != null && Mathf.Abs(alpha - lastAlpha) > 0.002f)
         {
+            lastAlpha = alpha;
             Color color = pollutedColor;
             color.a = alpha;
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+            if (material.HasProperty(BaseColorId)) material.SetColor(BaseColorId, color);
             material.color = color;
         }
 

@@ -33,6 +33,7 @@ public class NestBeacon : MonoBehaviour
     Material glowMaterial;
     Transform glowOrb;
     Transform glowBeam;
+    bool wasIdle;
 
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
@@ -54,7 +55,7 @@ public class NestBeacon : MonoBehaviour
         {
             Renderer renderer = found[i];
             if (renderer == null) continue;
-            if (renderer.GetComponent<TextMesh>() != null || renderer.GetComponent<TMPro.TMP_Text>() != null) continue;
+            if (renderer.GetComponent<TMPro.TMP_Text>() != null) continue;
 
             Material material = renderer.material;
             if (material == null) continue;
@@ -148,9 +149,14 @@ public class NestBeacon : MonoBehaviour
 
         if (!warning && !active)
         {
-            Apply(Color.black, 0f, false, false);
+            if (!wasIdle)
+            {
+                Apply(Color.black, 0f, false, false);
+                wasIdle = true;
+            }
             return;
         }
+        wasIdle = false;
 
         float t = Time.unscaledTime;
 
@@ -231,5 +237,8 @@ public class NestBeacon : MonoBehaviour
     void OnDestroy()
     {
         if (glowMaterial != null) Destroy(glowMaterial);
+        for (int i = 0; i < materials.Count; i++)
+            if (materials[i] != null) Destroy(materials[i]);
+        materials.Clear();
     }
 }

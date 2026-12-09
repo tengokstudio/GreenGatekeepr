@@ -111,7 +111,7 @@ public class TreeDurability : MonoBehaviour, IDamageable
     /// </summary>
     public void ApplyDamage(float amount, Vector3 hitPoint, bool allowLoot)
     {
-        if (destroyed || amount <= 0f || IsImmune) return;
+        if (destroyed || float.IsNaN(amount) || amount <= 0f || IsImmune) return;
 
         currentHealth = Mathf.Max(0f, currentHealth - amount);
         RefreshVisuals();
@@ -218,4 +218,13 @@ public class TreeDurability : MonoBehaviour, IDamageable
         yield return new WaitForSeconds(Mathf.Max(0f, destroyedLifetime - fallDuration));
         Destroy(gameObject);
     }
+}
+
+/// <summary>
+/// Kontrak sederhana untuk semua objek yang bisa menerima damage
+/// (pohon, hama, nanti bisa player/enemy lain).
+/// </summary>
+public interface IDamageable
+{
+    void ApplyDamage(float amount, Vector3 hitPoint);
 }

@@ -33,8 +33,10 @@ public class CurrencySystem : MonoBehaviour
     {
         if (amount <= 0) return;
 
-        coins += amount;
-        if (maxCoins > 0) coins = Mathf.Min(coins, maxCoins);
+        long total = (long)coins + amount;
+        if (maxCoins > 0 && total > maxCoins) total = maxCoins;
+        if (total > int.MaxValue) total = int.MaxValue;
+        coins = (int)total;
         OnChanged?.Invoke();
     }
 

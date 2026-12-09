@@ -42,6 +42,7 @@ public class SprayWeapon : MonoBehaviour
 
     MobileCameraRig rig;
     WaterSpray water;
+    Camera cachedCamera;
     float recoil;
 
     void Awake()
@@ -93,7 +94,8 @@ public class SprayWeapon : MonoBehaviour
     void LateUpdate()
     {
         // Kamera yang dipakai pemain (hasil Cinemachine), bukan transform vcam.
-        Camera view = Camera.main;
+        if (cachedCamera == null || !cachedCamera.isActiveAndEnabled) cachedCamera = Camera.main;
+        Camera view = cachedCamera;
         if (view == null || viewModel == null || !viewModel.activeInHierarchy) return;
 
         Transform bottle = viewModel.transform;
