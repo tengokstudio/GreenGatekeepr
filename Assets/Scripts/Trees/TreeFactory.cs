@@ -52,7 +52,7 @@ public static class TreeFactory
                 healthyColor = foliageRenderers[0].sharedMaterial.GetColor(BaseColorId);
             }
 
-            AddTreeCollider(root, modelHeight, Mathf.Max(0.35f, modelHeight * 0.18f));
+            AddTreeCollider(root, modelHeight, Mathf.Clamp(modelHeight * 0.10f, 0.30f, 0.45f));
         }
         else
         {

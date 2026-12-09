@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// [UI] Teks game ditulis dalam bahasa Indonesia lalu selalu ditampilkan dalam
@@ -150,6 +151,41 @@ public class Localization : MonoBehaviour
     static readonly Dictionary<string, string> lookup = new Dictionary<string, string>();
     static readonly Dictionary<string, string> cache = new Dictionary<string, string>();
 
+    readonly List<TMP_Text> tracked = new List<TMP_Text>();
+    readonly HashSet<TMP_Text> trackedSet = new HashSet<TMP_Text>();
+    static bool dirty = true;
+    bool initialized;
+    float nextRescanTime;
+
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTmpChanged);
+        dirty = true;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTmpChanged);
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode) => dirty = true;
+
+    void OnTmpChanged(Object obj)
+    {
+        if (obj is TMP_Text t && trackedSet.Add(t)) tracked.Add(t);
+    }
+
+    void RefreshTracked()
+    {
+        tracked.Clear();
+        trackedSet.Clear();
+        foreach (TMP_Text t in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (trackedSet.Add(t)) tracked.Add(t);
+        }
+    }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
     {
@@ -191,14 +227,34 @@ public class Localization : MonoBehaviour
         pattern = new Regex(string.Join("|", parts));
     }
 
-    void LateUpdate()
+    void LateUpdate() => ApplyNow();
+
+    public void ApplyNow()
     {
         // Setiap frame: skrip lain menulis teks Indonesia di Update/LateUpdate,
         // lalu di sini langsung diterjemahkan sebelum render.
-        foreach (TMP_Text text in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
+        float now = Time.unscaledTime;
+        if (dirty || !initialized || now >= nextRescanTime)
         {
-            string next = ToEnglish(text.text);
-            if (next != text.text) text.text = next;
+            initialized = true;
+            dirty = false;
+            nextRescanTime = now + 1f;
+            RefreshTracked();
+        }
+
+        for (int i = tracked.Count - 1; i >= 0; i--)
+        {
+            TMP_Text text = tracked[i];
+            if (text == null)
+            {
+                tracked.RemoveAt(i);
+                continue;
+            }
+            if (!text.isActiveAndEnabled) continue;
+
+            string current = text.text;
+            string next = ToEnglish(current);
+            if (next != current) text.text = next;
         }
     }
 }
