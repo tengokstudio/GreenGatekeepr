@@ -76,6 +76,7 @@ public class ShopPanel : MonoBehaviour
         public TextMeshProUGUI name;
         public TextMeshProUGUI detail;
         public TextMeshProUGUI buttonLabel;
+        public GameObject coin;
         public Button button;
         public Image accent;
     }
@@ -140,6 +141,7 @@ public class ShopPanel : MonoBehaviour
                 : "Kapasitas maksimum: " + current;
         if (row.buttonLabel != null)
             row.buttonLabel.text = can ? "BELI " + price : "MAKS";
+        if (row.coin != null) row.coin.SetActive(can);
         if (row.button != null)
             row.button.interactable = can && currency != null &&
                                       currency.CanAfford(price);
@@ -409,6 +411,7 @@ public class ShopPanel : MonoBehaviour
             detail = go.transform.Find("Detail").GetComponent<TextMeshProUGUI>(),
             button = go.transform.Find("Action").GetComponent<Button>(),
             buttonLabel = go.transform.Find("Action/Label").GetComponent<TextMeshProUGUI>(),
+            coin = go.transform.Find("Action/Coin").gameObject,
             accent = go.transform.Find("Accent").GetComponent<Image>() };
         row.accent.color = ItemColor(itemId);
         var icon = go.transform.Find("Icon").GetComponent<Image>();
@@ -418,6 +421,7 @@ public class ShopPanel : MonoBehaviour
         if (!buy && sellButtonSprite != null) row.button.image.sprite = sellButtonSprite;
         row.button.image.color = row.button.image.sprite != null ? Color.white : (buy ? BuyColor : SellColor);
         row.buttonLabel.text = (buy ? "BELI " : "JUAL ") + price;
+        if (row.coin != null) row.coin.SetActive(price > 0);
         row.button.onClick.AddListener(() => HandleRow(row));
         rows.Add(row);
         return row;
@@ -534,13 +538,47 @@ public class ShopPanel : MonoBehaviour
         row.buttonLabel.fontStyle = FontStyles.Normal;
         row.buttonLabel.alignment = TextAlignmentOptions.Center;
         row.buttonLabel.color = Color.white;
+        row.buttonLabel.margin = new Vector4(60f, 0f, 0f, 0f);
         row.buttonLabel.raycastTarget = false;
+
+        RectTransform coinRect = MakeRect("Coin", buttonObject.transform);
+        coinRect.SetSiblingIndex(0);
+        coinRect.anchorMin = new Vector2(0f, 0.5f);
+        coinRect.anchorMax = new Vector2(0f, 0.5f);
+        coinRect.pivot = new Vector2(0f, 0.5f);
+        coinRect.anchoredPosition = new Vector2(12f, 0f);
+        coinRect.sizeDelta = new Vector2(40f, 40f);
+
+        Image coinImage = coinRect.gameObject.AddComponent<Image>();
+        coinImage.sprite = CoinSprite();
+        coinImage.color = new Color(1f, 0.8627451f, 0.43529412f, 1f);
+        coinImage.raycastTarget = false;
+        coinImage.gameObject.SetActive(price > 0);
+        row.coin = coinImage.gameObject;
 
         Row captured = row;
         row.button.onClick.AddListener(() => HandleRow(captured));
 
         rows.Add(row);
         return row;
+    }
+
+    static Sprite coinSprite;
+
+    /// <summary>Sprite koin emas: CircleRed dari sheet button.png (sama seperti ikon koin HUD).</summary>
+    static Sprite CoinSprite()
+    {
+        if (coinSprite != null) return coinSprite;
+
+        UnityEngine.Object[] assets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/2dAssets/button.png");
+        for (int i = 0; i < assets.Length; i++)
+            if (assets[i] is Sprite sprite && sprite.name == "CircleRed")
+            {
+                coinSprite = sprite;
+                break;
+            }
+
+        return coinSprite;
     }
 
     // ------------------------------------------------------------------

@@ -13,6 +13,11 @@ public class PollutionFogController : MonoBehaviour
     public int targetTrees = 20;
     public float updateInterval = 0.5f;
 
+    [Header("Override jumlah pohon (scene menu)")]
+    [Tooltip("Kalau aktif, jumlah pohon dewasa diisi manual, bukan dari PestDefenseGame.")]
+    public bool manualTreeCount;
+    [Min(0)] public int manualCount;
+
     [Header("Kabut tebal (awal)")]
     public float pollutedDensity = 0.022f;
     public Color pollutedColor = new Color(0.45f, 0.45f, 0.40f, 1f);
@@ -66,8 +71,29 @@ public class PollutionFogController : MonoBehaviour
         }
 
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        Apply(0f);
+        RefreshTarget();
+        Progress = manualTreeCount ? targetProgress : 0f;
+        Apply(Progress);
         nextCountUpdate = Time.time;
+    }
+
+    /// <summary>Dipakai scene menu: jumlah pohon diisi manual dan langsung diterapkan.</summary>
+    public void SetManualTreeCount(int adults, int clearAtTrees)
+    {
+        manualTreeCount = true;
+        manualCount = Mathf.Max(0, adults);
+        targetTrees = Mathf.Max(1, clearAtTrees);
+        RefreshTarget();
+        Progress = targetProgress;
+        Apply(Progress);
+    }
+
+    void RefreshTarget()
+    {
+        int adults = manualTreeCount
+            ? manualCount
+            : (PestDefenseGame.Instance != null ? PestDefenseGame.Instance.PlantedAlive : 0);
+        targetProgress = Mathf.Clamp01(adults / (float)Mathf.Max(1, targetTrees));
     }
 
     void Update()
@@ -75,8 +101,7 @@ public class PollutionFogController : MonoBehaviour
         if (Time.time >= nextCountUpdate)
         {
             nextCountUpdate = Time.time + Mathf.Max(0.1f, updateInterval);
-            int adults = PestDefenseGame.Instance != null ? PestDefenseGame.Instance.PlantedAlive : 0;
-            targetProgress = Mathf.Clamp01(adults / (float)Mathf.Max(1, targetTrees));
+            RefreshTarget();
         }
 
         // Transisi kontinu tiap frame supaya perubahan cahaya & kabut mulus.
