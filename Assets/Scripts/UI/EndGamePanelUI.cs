@@ -15,7 +15,6 @@ public class EndGamePanelUI : MonoBehaviour
     [SerializeField] Image panelImage;
     [SerializeField] Sprite winFrame;
     [SerializeField] Sprite lossFrame;
-    [SerializeField] Image accentImage;
     [SerializeField] TextMeshProUGUI titleText;
     [SerializeField] TextMeshProUGUI subtitleText;
     [SerializeField] TextMeshProUGUI statsText;
@@ -63,10 +62,6 @@ public class EndGamePanelUI : MonoBehaviour
         panelImage.color = new Color(0.055f, 0.075f, 0.070f, 0.985f);
         panelImage.raycastTarget = true;
 
-        accentImage = RuntimeUI.CreateImage(panel, "Accent", new Color(0.30f, 0.82f, 0.42f, 1f));
-        RuntimeUI.SetRect(accentImage.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-            new Vector2(0.5f, 1f), new Vector2(0f, 8f), Vector2.zero);
-
         titleText = RuntimeUI.CreateText(panel, "Title", "SELAMAT!", 52,
             new Color(0.72f, 1f, 0.78f), TextAnchor.MiddleCenter);
         titleText.font = UIFonts.Headline;
@@ -107,7 +102,7 @@ public class EndGamePanelUI : MonoBehaviour
         secondaryLabel = secondaryButton.GetComponentInChildren<TextMeshProUGUI>();
         secondaryButton.onClick.AddListener(HandleSecondary);
 
-        footerText = RuntimeUI.CreateText(panel, "Footer", "", 19,
+        footerText = RuntimeUI.CreateText(panel, "Footer", "", 20,
             new Color(0.62f, 0.70f, 0.66f), TextAnchor.MiddleCenter);
         RuntimeUI.SetRect(footerText.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f),
             new Vector2(0.5f, 0f), new Vector2(-120f, 30f), new Vector2(0f, 58f));
@@ -121,10 +116,6 @@ public class EndGamePanelUI : MonoBehaviour
     {
         EnsureBuilt();
 
-        Color accent = win ? new Color(0.30f, 0.86f, 0.44f, 1f)
-                           : new Color(0.88f, 0.28f, 0.22f, 1f);
-
-        if (accentImage != null) accentImage.color = accent;
         if (panelImage != null)
         {
             panelImage.sprite = win ? winFrame : lossFrame;
