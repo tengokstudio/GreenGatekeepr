@@ -15,7 +15,7 @@ public class ShopStation : MonoBehaviour
     public float interactRadius = 8f;
 
     [Header("Placement Grid")]
-    [SerializeField] internal Vector2Int footprintCells = new Vector2Int(3, 1);
+    [SerializeField] internal Vector2Int footprintCells = new Vector2Int(2, 4);
     [SerializeField, Tooltip("Footprint center offset in world X/Z meters.")]
     internal Vector2 footprintOffset;
 

@@ -337,7 +337,8 @@ public static class EnvironmentRedesignGenerator
     // =========================================================================
     // PAINTED GROUND TEXTURE
     // =========================================================================
-    static Texture2D GenerateGroundPaintedTexture(int size)
+    internal static Texture2D GenerateGroundPaintedTexture(int size,
+        Rect[] stationBounds = null, string outputPath = null)
     {
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
         tex.name = "Ground_Painted";
@@ -388,6 +389,19 @@ public static class EnvironmentRedesignGenerator
                                  * SmoothStep(-27.5f, -24.5f, z)
                                  * (1f - SmoothStep(-19.5f, -15.0f, z));
                 float dirtMask = Mathf.Clamp01(Mathf.Max(plazaDirt * 0.82f, pathToGrid * 0.55f));
+                if (stationBounds != null)
+                {
+                    dirtMask = 0f;
+                    foreach (Rect bounds in stationBounds)
+                    {
+                        float localX = (x - bounds.center.x) / (bounds.width * 0.5f + 0.6f);
+                        float localZ = (z - bounds.center.y) / (bounds.height * 0.5f + 0.6f);
+                        float distance = Mathf.Sqrt(localX * localX + localZ * localZ);
+                        float roughness = (n2 - 0.5f) * 0.30f + (dapple - 0.5f) * 0.12f;
+                        dirtMask = Mathf.Max(dirtMask,
+                            (1f - SmoothStep(0.55f, 1.20f, distance + roughness)) * 0.82f);
+                    }
+                }
                 Color dirtCol = Color.Lerp(cDirt, cDirtLight, dapple);
                 col = Color.Lerp(col, dirtCol, dirtMask);
 
@@ -417,7 +431,7 @@ public static class EnvironmentRedesignGenerator
         tex.SetPixels(pixels);
         tex.Apply(true);
 
-        string path = OutputTexDir + "/Ground_Painted.png";
+        string path = outputPath ?? OutputTexDir + "/Ground_Painted.png";
         File.WriteAllBytes(path, tex.EncodeToPNG());
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
 

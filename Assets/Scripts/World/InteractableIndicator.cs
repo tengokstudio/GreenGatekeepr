@@ -30,7 +30,6 @@ public class InteractableIndicator : MonoBehaviour
     TextMeshPro label;
 
     Transform player;
-    Camera cachedCamera;
     DecomposerStation decomposer;
     float nextRefresh;
     bool cachedUrgent;
@@ -59,7 +58,6 @@ public class InteractableIndicator : MonoBehaviour
         decomposer = GetComponent<DecomposerStation>();
         GameObject p = GameObject.FindWithTag("Player");
         if (p != null) player = p.transform;
-        cachedCamera = Camera.main;
         BuildVisuals();
         cachedUrgent = IsUrgent();
         RefreshContent(false);
@@ -76,8 +74,7 @@ public class InteractableIndicator : MonoBehaviour
     {
         if (root == null) return;
 
-        if (cachedCamera == null || !cachedCamera.isActiveAndEnabled) cachedCamera = Camera.main;
-        Camera cam = cachedCamera;
+        Camera cam = Camera.main;
         if (cam == null) return;
 
         if (player == null)
@@ -125,9 +122,7 @@ public class InteractableIndicator : MonoBehaviour
         root.position = transform.position + Vector3.up * (heightOffset + bob);
 
         // Billboard label toward active camera (works in both FPS and Isometric)
-        Vector3 lookDir = root.position - cam.transform.position;
-        if (lookDir.sqrMagnitude > 0.001f)
-            label.transform.rotation = Quaternion.LookRotation(lookDir.normalized, Vector3.up);
+        label.transform.rotation = cam.transform.rotation;
 
         // Gently spin downward 3D pointer chevron
         if (arrowTransform != null)

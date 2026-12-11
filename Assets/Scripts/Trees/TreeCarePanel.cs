@@ -217,7 +217,11 @@ public class TreeCarePanel : MonoBehaviour
     static void SetButton(Button button, TMP_Text label, string baseLabel, bool applied, bool locked)
     {
         if (label != null) label.text = applied ? baseLabel + " (OK)" : baseLabel;
-        if (button != null) button.interactable = !applied && !locked;
+        if (button == null) return;
+        button.interactable = !applied && !locked;
+        Transform icon = button.transform.Find("Image");
+        if (icon != null && icon.TryGetComponent(out Image image))
+            image.canvasRenderer.SetColor(button.interactable ? Color.white : button.colors.disabledColor);
     }
 
     void ShowMessage(string message, Color color)

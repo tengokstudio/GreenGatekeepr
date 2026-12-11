@@ -18,7 +18,7 @@ public class PondRefillStation : MonoBehaviour
     public float tapHeight = 1.4f;
 
     [Header("Placement Grid")]
-    [SerializeField] internal Vector2Int footprintCells = new Vector2Int(2, 1);
+    [SerializeField] internal Vector2Int footprintCells = new Vector2Int(3, 3);
     [SerializeField, Tooltip("Footprint center offset in world X/Z meters.")]
     internal Vector2 footprintOffset;
 

@@ -42,7 +42,7 @@ public class TreeGrowth : MonoBehaviour
     public const float FertilizerHealthFactor = 1.25f;
     public const float ImmunityDuration = 90f;
     /// <summary>Detik tanpa air / cahaya sebelum pohon yang tumbuh membusuk.</summary>
-    public const float NeglectLimit = 210f;
+    public const float NeglectLimit = 180f;
     public const float ContagionInterval = 30f;
     public const float ContagionRadius = 3f;
 
@@ -92,6 +92,22 @@ public class TreeGrowth : MonoBehaviour
     float nextLabelRefresh;
     float matureAt = -1f;
     float baseMaxHealth;
+    float unshadedMaxHealth;
+
+    public float SaveHealthRatio => unshadedMaxHealth > 0f
+        ? tree.HealthRatio * tree.maxHealth / unshadedMaxHealth
+        : tree.HealthRatio;
+
+    bool HasSunLamp => SunLampPlacer.Instance != null &&
+                       SunLampPlacer.Instance.IsIlluminated(transform.position);
+
+    void ApplyHealthLimit(bool illuminated, bool refill = false)
+    {
+        if (unshadedMaxHealth <= 0f) return;
+        float limit = Mathf.Max(1f, unshadedMaxHealth * (illuminated ? 1f : 0.7f));
+        if (refill || tree.maxHealth != limit)
+            tree.SetMaxHealth(limit, refill);
+    }
 
     public bool IsMature => stageIndex >= MatureStage;
     public bool IsGrowing => waterApplied && !IsMature;
@@ -128,6 +144,9 @@ public class TreeGrowth : MonoBehaviour
         // Edit mode menghentikan waktu: tumbuh dan panen ikut berhenti.
         if (PestDefenseGame.Instance != null && PestDefenseGame.Instance.EditMode) return;
 
+        bool illuminated = HasSunLamp;
+        ApplyHealthLimit(illuminated);
+
         if (tree.rotten)
         {
             SpreadRot();
@@ -138,7 +157,7 @@ public class TreeGrowth : MonoBehaviour
         // Diabaikan (tidak disiram saat tumbuh) -> lama-lama busuk.
         if (!IsMature && !waterApplied)
         {
-            neglectTimer += Time.deltaTime;
+            neglectTimer += Time.deltaTime * (illuminated ? 1f : 2f);
             if (neglectTimer >= NeglectLimit)
             {
                 Rot();
@@ -221,7 +240,10 @@ public class TreeGrowth : MonoBehaviour
         ApplyStageVisuals();
 
         if (fertilizerApplied && tree != null)
-            tree.SetMaxHealth(baseMaxHealth * FertilizerHealthFactor, true);
+        {
+            unshadedMaxHealth = baseMaxHealth * FertilizerHealthFactor;
+            ApplyHealthLimit(HasSunLamp, true);
+        }
 
         if (IsMature)
         {
@@ -235,8 +257,9 @@ public class TreeGrowth : MonoBehaviour
             RefreshLabel();
         }
 
-        if (tree != null && savedHealthRatio > 0f && savedHealthRatio < 0.999f)
-            tree.RestoreHealth(savedHealthRatio);
+        if (tree != null && savedHealthRatio > 0f && savedHealthRatio < 1f)
+            tree.RestoreHealth(Mathf.Clamp01(savedHealthRatio *
+                (unshadedMaxHealth > 0f ? unshadedMaxHealth : tree.maxHealth) / tree.maxHealth));
     }
 
     public static event System.Action<TreeGrowth, TreeCareType> OnTreeCared;
@@ -281,7 +304,8 @@ public class TreeGrowth : MonoBehaviour
                 }
 
                 fertilizerApplied = true;
-                tree.SetMaxHealth(baseMaxHealth * FertilizerHealthFactor, true);
+                unshadedMaxHealth = baseMaxHealth * FertilizerHealthFactor;
+                ApplyHealthLimit(HasSunLamp, true);
                 RefreshLabel();
                 OnTreeCared?.Invoke(this, TreeCareType.Fertilizer);
                 return new TreeCareResult(true, immune + " Tumbuh 30% lebih cepat, " +
@@ -511,7 +535,8 @@ public class TreeGrowth : MonoBehaviour
         if (tree != null && variant != null)
         {
             float ratio = stageHealthRatio[Mathf.Clamp(stageIndex, 0, stageHealthRatio.Length - 1)];
-            tree.SetMaxHealth(variant.maxHealth * ratio, true);
+            unshadedMaxHealth = variant.maxHealth * ratio;
+            ApplyHealthLimit(HasSunLamp, true);
         }
     }
 
