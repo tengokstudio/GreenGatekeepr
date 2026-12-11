@@ -136,8 +136,7 @@ public class GridOverlay : MonoBehaviour
     {
         Vector3 world = transform.TransformPoint(localCell);
 
-        // Jarak minimal 1 kotak dari toko / komposer / kolam berlaku untuk
-        // semua item, termasuk saat memasang lampu.
+        // Sel bangunan ditutup untuk semua item, termasuk lampu.
         string building;
         if (PlacementRules.IsTooCloseToBuilding(world, cellSize, out building)) return false;
 
@@ -398,18 +397,16 @@ public class GridOverlay : MonoBehaviour
 }
 
 /// <summary>
-/// [Isometric] Aturan jarak penempatan.
-/// Semua item yang bisa di-place (bibit &amp; Lampu Matahari) harus berjarak
-/// minimal 1 sel (default 2 m) dari bangunan: toko, komposer, kolam, dan sarang hama.
+/// [Isometric] Sel yang diblokir toko, komposer, kolam, dan sarang hama
+/// untuk penempatan bibit dan Lampu Matahari.
 /// </summary>
 public static class PlacementRules
 {
-    public const float ClearanceInCells = 1f;
-
     struct BuildingInfo
     {
         public Transform transform;
-        public float radius;
+        public Vector2Int cells;
+        public Vector2 offset;
         public string label;
     }
 
@@ -427,46 +424,36 @@ public static class PlacementRules
         if (cached) return;
         buildings.Clear();
 
-        AddBuildings(Object.FindObjectsByType<ShopStation>(FindObjectsSortMode.None), "toko");
-        AddBuildings(Object.FindObjectsByType<DecomposerStation>(FindObjectsSortMode.None), "komposer");
-        AddBuildings(Object.FindObjectsByType<PondRefillStation>(FindObjectsSortMode.None), "kolam");
-        AddBuildings(Object.FindObjectsByType<PestSpawner>(FindObjectsSortMode.None), "sarang");
+        AddBuildings<ShopStation>("toko", station => (station.footprintCells, station.footprintOffset));
+        AddBuildings<DecomposerStation>("komposer", station => (station.footprintCells, station.footprintOffset));
+        AddBuildings<PondRefillStation>("kolam", station => (station.footprintCells, station.footprintOffset));
+        AddBuildings<PestSpawner>("sarang", station => (station.footprintCells, Vector2.zero));
 
         cached = true;
     }
 
-    static void AddBuildings(Component[] stations, string label)
+    static void AddBuildings<T>(string label, System.Func<T, (Vector2Int cells, Vector2 offset)> footprint)
+        where T : Component
     {
-        for (int i = 0; i < stations.Length; i++)
+        foreach (T station in Object.FindObjectsByType<T>(FindObjectsSortMode.None))
         {
-            if (stations[i] == null) continue;
-
-            BuildingInfo info = new BuildingInfo();
-            info.transform = stations[i].transform;
-            info.radius = FootprintRadius(stations[i].gameObject);
-            info.label = label;
-            buildings.Add(info);
+            var (cells, offset) = footprint(station);
+            buildings.Add(new BuildingInfo { transform = station.transform, cells = cells, offset = offset, label = label });
         }
     }
 
-    static float FootprintRadius(GameObject root)
+    static float SnapFootprintCenter(float position, float cellSize, int cells)
     {
-        Renderer[] renderers = root.GetComponentsInChildren<Renderer>();
-        if (renderers == null || renderers.Length == 0) return 0f;
-
-        Bounds bounds = renderers[0].bounds;
-        for (int i = 1; i < renderers.Length; i++)
-            if (renderers[i] != null) bounds.Encapsulate(renderers[i].bounds);
-
-        return Mathf.Max(bounds.extents.x, bounds.extents.z);
+        // Jumlah sel genap berpusat di garis grid; jumlah ganjil di tengah sel.
+        float index = position / cellSize;
+        return (cells % 2 == 0 ? Mathf.Round(index) : Mathf.Floor(index) + 0.5f) * cellSize;
     }
 
     public static bool IsTooCloseToBuilding(Vector3 worldPosition, float cellSize, out string label)
     {
         label = "";
 
-        float clearance = Mathf.Max(0f, cellSize) * ClearanceInCells;
-        if (clearance <= 0f) return false;
+        if (cellSize <= 0f) return false;
 
         EnsureCache();
 
@@ -475,11 +462,12 @@ public static class PlacementRules
             BuildingInfo building = buildings[i];
             if (building.transform == null) continue;
 
-            Vector3 delta = building.transform.position - worldPosition;
-            delta.y = 0f;
-
-            float minDistance = clearance + building.radius;
-            if (delta.sqrMagnitude <= minDistance * minDistance)
+            Vector3 position = building.transform.position;
+            float centerX = SnapFootprintCenter(position.x + building.offset.x, cellSize, building.cells.x);
+            float centerZ = SnapFootprintCenter(position.z + building.offset.y, cellSize, building.cells.y);
+            float halfCell = cellSize * 0.5f;
+            if (Mathf.Abs(worldPosition.x - centerX) < building.cells.x * halfCell &&
+                Mathf.Abs(worldPosition.z - centerZ) < building.cells.y * halfCell)
             {
                 label = building.label;
                 return true;

@@ -58,6 +58,9 @@ public class PestSpawner : MonoBehaviour
     public Transform pestParent;
     public PestDefenseGame game;
 
+    [Header("Placement Grid")]
+    [SerializeField] internal Vector2Int footprintCells = new Vector2Int(4, 4);
+
     [Header("Jadwal Hari")]
     [Tooltip("Hari pertama sarang ini aktif. 0 = aktif sejak hari 1.")]
     public int activeFromDay = 1;

@@ -10574,10 +10574,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1186935583}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 224, y: -120}
+  m_SizeDelta: {x: 448, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &431042882
 CanvasRenderer:
@@ -11008,10 +11008,10 @@ RectTransform:
   - {fileID: 1873052460}
   m_Father: {fileID: 1186935583}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 224, y: -19}
+  m_SizeDelta: {x: 448, y: 38}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &432115440
 MonoBehaviour:
@@ -13962,6 +13962,8 @@ MonoBehaviour:
   panel: {fileID: 1744240925}
   stationName: Dekomposer Hama
   interactRadius: 8
+  footprintCells: {x: 2, y: 1}
+  footprintOffset: {x: 0.5, y: 4.5}
 --- !u!4 &618695883
 Transform:
   m_ObjectHideFlags: 0
@@ -14552,6 +14554,8 @@ MonoBehaviour:
   panel: {fileID: 1533123716}
   stationName: Toko
   interactRadius: 8
+  footprintCells: {x: 3, y: 1}
+  footprintOffset: {x: 0.5, y: 5}
 --- !u!4 &658099306
 Transform:
   m_ObjectHideFlags: 0
@@ -17046,10 +17050,10 @@ RectTransform:
   - {fileID: 2263507}
   m_Father: {fileID: 1186935583}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 224, y: -167}
+  m_SizeDelta: {x: 448, y: 14}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &828558203
 MonoBehaviour:
@@ -22888,6 +22892,7 @@ MonoBehaviour:
   pestPrefab: {fileID: 1332997969060886857, guid: b3e44d8217d8b0543bc45b8c5deeb67c, type: 3}
   pestParent: {fileID: 1924490589}
   game: {fileID: 1497399624}
+  footprintCells: {x: 4, y: 4}
   activeFromDay: 2
   warningDuration: 10
   spawnDuration: 90
@@ -22939,7 +22944,7 @@ Transform:
   m_GameObject: {fileID: 1338546389}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.8746621, z: -0, w: -0.48473325}
-  m_LocalPosition: {x: 12, y: 0.04, z: 7.5}
+  m_LocalPosition: {x: 12, y: 0.04, z: 8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -23770,10 +23775,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1186935583}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 224, y: -62}
+  m_SizeDelta: {x: 448, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1380404383
 MonoBehaviour:
@@ -25171,6 +25176,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PondRefillStation
   interactRadius: 0
   tapHeight: 1.4
+  footprintCells: {x: 2, y: 1}
+  footprintOffset: {x: 0, y: 4.5}
 --- !u!1 &1544077796
 GameObject:
   m_ObjectHideFlags: 0
@@ -31977,7 +31984,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 12}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &2041724499
 MonoBehaviour:
@@ -32286,7 +32293,7 @@ Transform:
   m_GameObject: {fileID: 2098855461}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.49833643, z: -0, w: 0.8669837}
-  m_LocalPosition: {x: -12, y: -0.05, z: -6.99}
+  m_LocalPosition: {x: -12, y: -0.05, z: -6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -32311,6 +32318,7 @@ MonoBehaviour:
   pestPrefab: {fileID: 1332997969060886857, guid: b3e44d8217d8b0543bc45b8c5deeb67c, type: 3}
   pestParent: {fileID: 1924490589}
   game: {fileID: 1497399624}
+  footprintCells: {x: 4, y: 4}
   activeFromDay: 4
   warningDuration: 10
   spawnDuration: 90
