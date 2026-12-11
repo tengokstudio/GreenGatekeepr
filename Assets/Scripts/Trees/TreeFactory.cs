@@ -52,7 +52,7 @@ public static class TreeFactory
                 healthyColor = foliageRenderers[0].sharedMaterial.GetColor(BaseColorId);
             }
 
-            AddTreeCollider(root, modelHeight, Mathf.Clamp(modelHeight * 0.10f, 0.30f, 0.45f));
+            AddTreeCollider(root, modelHeight, ModelColliderRadius(modelHeight));
         }
         else
         {
@@ -106,13 +106,15 @@ public static class TreeFactory
 
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
+    internal static float ModelColliderRadius(float height) => Mathf.Clamp(height * 0.06f, 0.22f, 0.28f);
+
     /// <summary>Collider tab/klik &amp; damage. Ditambahkan di root supaya mudah dimatikan saat pohon tumbang.</summary>
     static void AddTreeCollider(GameObject root, float height, float radius)
     {
         CapsuleCollider collider = root.AddComponent<CapsuleCollider>();
         collider.center = new Vector3(0f, height * 0.5f, 0f);
         collider.height = Mathf.Max(1f, height);
-        collider.radius = Mathf.Max(0.25f, radius);
+        collider.radius = radius;
         collider.direction = 1;
     }
 

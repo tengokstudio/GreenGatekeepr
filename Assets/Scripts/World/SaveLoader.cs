@@ -424,7 +424,7 @@ public static class SaveSystem
                     stageTimer = growth != null ? growth.stageTimer : 0f,
                     watered = growth != null && growth.waterApplied,
                     fertilized = growth != null && growth.fertilizerApplied,
-                    healthRatio = tree.HealthRatio,
+                    healthRatio = growth != null ? growth.SaveHealthRatio : tree.HealthRatio,
                     immuneTimer = tree.immuneTimer,
                     rotten = tree.rotten,
                     neglectTimer = growth != null ? growth.neglectTimer : 0f,

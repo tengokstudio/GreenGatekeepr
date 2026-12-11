@@ -17,6 +17,11 @@ public class PondRefillStation : MonoBehaviour
     [Tooltip("Tinggi titik tap (meter di atas pivot kolam).")]
     public float tapHeight = 1.4f;
 
+    [Header("Placement Grid")]
+    [SerializeField] internal Vector2Int footprintCells = new Vector2Int(3, 3);
+    [SerializeField, Tooltip("Footprint center offset in world X/Z meters.")]
+    internal Vector2 footprintOffset;
+
     public static event System.Action OnPondTapped;
 
     void Awake()

@@ -335,7 +335,7 @@ public class InventoryUI : MonoBehaviour
 
         view.itemName = nameObject.GetComponent<TextMeshProUGUI>();
         view.itemName.font = UIFonts.Body;
-        view.itemName.fontSize = 16;
+        view.itemName.fontSize = 20;
         view.itemName.color = new Color(0.92f, 0.94f, 0.96f);
         view.itemName.alignment = TextAlignmentOptions.Center;
         view.itemName.textWrappingMode = TextWrappingModes.Normal;
@@ -356,7 +356,7 @@ public class InventoryUI : MonoBehaviour
 
         view.count = countObject.GetComponent<TextMeshProUGUI>();
         view.count.font = UIFonts.Bold;
-        view.count.fontSize = 18;
+        view.count.fontSize = 20;
         view.count.fontStyle = FontStyles.Normal;
         view.count.color = new Color(1f, 0.86f, 0.35f);
         view.count.alignment = TextAlignmentOptions.Right;

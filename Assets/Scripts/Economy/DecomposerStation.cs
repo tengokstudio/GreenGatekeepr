@@ -15,6 +15,11 @@ public class DecomposerStation : MonoBehaviour
     public string stationName = "Dekomposer Hama";
     public float interactRadius = 8f;
 
+    [Header("Placement Grid")]
+    [SerializeField] internal Vector2Int footprintCells = new Vector2Int(3, 3);
+    [SerializeField, Tooltip("Footprint center offset in world X/Z meters.")]
+    internal Vector2 footprintOffset;
+
     void Awake()
     {
         if (boxes == null || boxes.Length == 0)

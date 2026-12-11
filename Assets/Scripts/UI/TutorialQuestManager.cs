@@ -113,7 +113,7 @@ public class TutorialQuestManager : MonoBehaviour
     static readonly Color ProgressGreen = new Color(0.26f, 0.68f, 0.30f, 1f);
     static readonly Color CoachGlowGold = new Color(1f, 0.80f, 0.18f, 1f);
     static readonly Color CoachPointerAmber = new Color(0.95f, 0.62f, 0.05f, 1f);
-    static readonly Color GuideArrowColor = new Color(0.22f, 0.92f, 0.84f, 0.92f);
+    static readonly Color GuideArrowColor = new Color(2f, 2f, 2f, 1f);
 
     void Awake()
     {
