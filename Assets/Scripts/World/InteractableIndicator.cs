@@ -34,6 +34,8 @@ public class InteractableIndicator : MonoBehaviour
     float nextRefresh;
     bool cachedUrgent;
 
+    const float LabelFontSize = 28f;
+
     static readonly Color ShopColor = new Color(1f, 0.84f, 0.36f, 1f);
     static readonly Color DecomposerIdle = new Color(0.74f, 0.90f, 0.62f, 1f);
     static readonly Color DecomposerUrgent = new Color(0.32f, 1f, 0.48f, 1f);
@@ -135,7 +137,7 @@ public class InteractableIndicator : MonoBehaviour
         // Scale label slightly with camera distance so it stays readable in Isometric & FPS
         float camDist = Vector3.Distance(cam.transform.position, root.position);
         float scale = Mathf.Clamp(camDist * 0.055f, 0.72f, 2.15f);
-        label.transform.localScale = Vector3.one * scale;
+        label.transform.localScale = Vector3.one * (scale * 4.2f / LabelFontSize);
     }
 
     bool IsUrgent()
@@ -272,7 +274,7 @@ public class InteractableIndicator : MonoBehaviour
 
         label = textObj.GetComponent<TextMeshPro>();
         label.font = UIFonts.Bold != null ? UIFonts.Bold : UIFonts.Body;
-        label.fontSize = 4.2f;
+        label.fontSize = LabelFontSize;
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         if (label.fontSharedMaterial != null)

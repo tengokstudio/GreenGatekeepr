@@ -88,6 +88,9 @@ public class TreeEditController : MonoBehaviour
     [SerializeField] Button rotateButton;
     [SerializeField] Button removeButton;
     [SerializeField] Button cancelButton;
+    public GameObject removeConfirmation;
+    public Button confirmRemoveButton;
+    public Button cancelRemoveButton;
 
     public bool IsEditing => editing;
     public Button ConfirmButton => confirmButton;
@@ -144,6 +147,8 @@ public class TreeEditController : MonoBehaviour
         if (rotateButton != null) rotateButton.onClick.AddListener(RotateActive);
         if (removeButton != null) removeButton.onClick.AddListener(RemoveSelected);
         if (cancelButton != null) cancelButton.onClick.AddListener(CancelCurrentAction);
+        if (confirmRemoveButton != null) confirmRemoveButton.onClick.AddListener(ConfirmTreeRemoval);
+        if (cancelRemoveButton != null) cancelRemoveButton.onClick.AddListener(CloseRemoveConfirmation);
 
         SetHintVisible(false);
         UpdateButtonLabel();
@@ -575,11 +580,20 @@ public class TreeEditController : MonoBehaviour
     {
         if (action == EditAction.SelectedTree && selectedTree != null)
         {
-            TreeDurability target = selectedTree;
-            ClearAction();
-            AudioManager.Play(AudioManager.TreeChop, 0.8f);
-            TapPlantedTree(target);
-            if (grid != null) grid.RefreshValidity(true);
+            if (selectedTree.TryGetComponent(out TreeGrowth growth) && growth.IsRotten)
+            {
+                ShowHint(growth.Cut(), 3f);
+                if (!selectedTree.gameObject.activeSelf) ClearAction();
+                if (grid != null) grid.RefreshValidity(true);
+            }
+            else if (growth != null && !growth.IsMature)
+            {
+                ShowHint("You can move or rotate this tree. It can be removed once mature.", 2.8f);
+            }
+            else if (removeConfirmation != null)
+            {
+                removeConfirmation.SetActive(true);
+            }
             return;
         }
 
@@ -591,6 +605,38 @@ public class TreeEditController : MonoBehaviour
             ClearAction();
             if (grid != null) grid.RefreshValidity(true);
         }
+    }
+
+    void CloseRemoveConfirmation()
+    {
+        if (removeConfirmation != null) removeConfirmation.SetActive(false);
+    }
+
+    void ConfirmTreeRemoval()
+    {
+        CloseRemoveConfirmation();
+        if (!editing || action != EditAction.SelectedTree || selectedTree == null ||
+            !selectedTree.IsAlive || selectedTree.rotten) return;
+
+        TreeDurability tree = selectedTree;
+        string seedId = !string.IsNullOrEmpty(tree.seedItemId) ? tree.seedItemId : tree.lootItemId;
+        if (inventory == null) inventory = InventorySystem.Instance;
+        if (inventory == null || !inventory.TryAddOneOfEach(GameItems.Wood, GameItems.Twig, seedId))
+        {
+            AudioManager.PlayError();
+            ShowHint("Inventory full. The tree is still standing.", 3f);
+            return;
+        }
+
+        ClearAction();
+        if (game == null) game = PestDefenseGame.Instance;
+        if (game != null) game.UnregisterTree(tree);
+        if (RunStats.Instance != null) RunStats.Instance.UnregisterPlant(tree);
+        AudioManager.Play(AudioManager.TreeChop, 0.8f);
+        string seedName = inventory.GetDefinition(seedId).displayName;
+        ShowHint("Tree removed: +1 Wood, +1 Twig, +1 " + seedName + ".", 3f);
+        StartCoroutine(ShrinkAndRemove(tree));
+        if (grid != null) grid.RefreshValidity(true);
     }
 
     void CancelCurrentAction()
@@ -616,6 +662,7 @@ public class TreeEditController : MonoBehaviour
 
     void ClearAction()
     {
+        CloseRemoveConfirmation();
         action = EditAction.None;
         previewItemId = null;
         selectedTree = null;
@@ -938,27 +985,6 @@ public class TreeEditController : MonoBehaviour
         return tree;
     }
 
-    bool TapPlantedTree(TreeDurability tree)
-    {
-        TreeGrowth growth = tree.GetComponent<TreeGrowth>();
-
-        if (growth != null && growth.IsRotten)
-        {
-            ShowHint(growth.Cut(), 3f);
-            return true;
-        }
-
-        if (growth != null && !growth.IsMature)
-        {
-            ShowHint("Tree is still " + growth.StageName +
-                     ". You can move or rotate it, or wait until mature to remove.", 2.8f);
-            return true;
-        }
-
-        RemovePlantedTree(tree);
-        return true;
-    }
-
     static float MaxPickPixels(Camera camera)
     {
         if (camera != null && camera.orthographic)
@@ -997,30 +1023,6 @@ public class TreeEditController : MonoBehaviour
         }
 
         return best;
-    }
-
-    void RemovePlantedTree(TreeDurability tree)
-    {
-        string itemId = !string.IsNullOrEmpty(tree.seedItemId) ? tree.seedItemId : tree.lootItemId;
-
-        if (game == null) game = PestDefenseGame.Instance;
-        if (game != null) game.UnregisterTree(tree);
-
-        if (RunStats.Instance != null) RunStats.Instance.UnregisterPlant(tree);
-
-        if (!string.IsNullOrEmpty(itemId))
-        {
-            if (inventory == null) inventory = InventorySystem.Instance;
-            if (inventory != null) inventory.AddItem(itemId, 1);
-        }
-
-        if (catalog == null) catalog = FindFirstObjectByType<TreeCatalog>();
-        TreeVariant variant = catalog != null ? catalog.GetBySeed(itemId) : null;
-        string label = variant != null ? variant.displayName : itemId;
-
-        ShowHint("Removed: " + label + " (seed returned to inventory).", 2f);
-
-        StartCoroutine(ShrinkAndRemove(tree));
     }
 
     IEnumerator ShrinkAndRemove(TreeDurability tree)
@@ -1134,11 +1136,8 @@ public class TreeEditController : MonoBehaviour
         if (!IsPlaceableItem(itemId))
         {
             CancelCurrentAction();
-            ShowHint("That is not a seed. Pick a seed or a Sun Lamp.", 2.5f);
             return;
         }
-
-        if (inventoryUI != null && inventoryUI.IsOpen) inventoryUI.Close();
 
         Vector3 startPoint = rig != null ? rig.FocusPoint : (player != null ? player.position : Vector3.zero);
         StartPlacingNew(itemId, SnapToGrid(startPoint));

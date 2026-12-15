@@ -1,0 +1,1082 @@
+{
+  ".vscode/extensions.json": {
+    "mtime": 1790834665.3006155,
+    "seen": 1797161228.109099,
+    "ast_hash": "a9819ba4d76ccd81cf1f7b18e06c77d0",
+    "semantic_hash": "a9819ba4d76ccd81cf1f7b18e06c77d0"
+  },
+  ".vscode/launch.json": {
+    "mtime": 1790834665.3006155,
+    "seen": 1797161228.109099,
+    "ast_hash": "b939dea735cf9d32842d6a2c44474427",
+    "semantic_hash": "b939dea735cf9d32842d6a2c44474427"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1790834665.3006155,
+    "seen": 1797161228.109099,
+    "ast_hash": "310e55e3ca83f2c6e49712ee769a6cd5",
+    "semantic_hash": "310e55e3ca83f2c6e49712ee769a6cd5"
+  },
+  "Assets/Editor/AuthoredUISetup.cs": {
+    "mtime": 1797187170.742757,
+    "seen": 1797187486.8396218,
+    "ast_hash": "73961005f7033704c2c3378220e381f4",
+    "semantic_hash": "73961005f7033704c2c3378220e381f4"
+  },
+  "Assets/Editor/AuthoredUIValidation.cs": {
+    "mtime": 1796844252.052166,
+    "seen": 1797161228.109099,
+    "ast_hash": "4a47ff6bbe50095cd1272c5b4bc580d4",
+    "semantic_hash": "4a47ff6bbe50095cd1272c5b4bc580d4"
+  },
+  "Assets/Editor/DialogueAvatarBaker.cs": {
+    "mtime": 1796844252.053673,
+    "seen": 1797161228.109099,
+    "ast_hash": "3154e8c640fb9fa5dc88a02db1ccbe3b",
+    "semantic_hash": "3154e8c640fb9fa5dc88a02db1ccbe3b"
+  },
+  "Assets/Editor/EnvironmentRedesignGenerator.cs": {
+    "mtime": 1797025256.6671183,
+    "seen": 1797161228.109099,
+    "ast_hash": "09072c96870cfc89fc3132218201b3ed",
+    "semantic_hash": "09072c96870cfc89fc3132218201b3ed"
+  },
+  "Assets/Editor/EnvironmentSetup.cs": {
+    "mtime": 1795628500.1106007,
+    "seen": 1797161228.109099,
+    "ast_hash": "87e156db520356830118b4cf66109729",
+    "semantic_hash": "87e156db520356830118b4cf66109729"
+  },
+  "Assets/Editor/GameplayUISkinSetup.cs": {
+    "mtime": 1797266846.0079432,
+    "seen": 1797266953.099658,
+    "ast_hash": "cba6b5660af70b4bda075fb9b0d9ca60",
+    "semantic_hash": "cba6b5660af70b4bda075fb9b0d9ca60"
+  },
+  "Assets/Editor/GameplayV2Setup.cs": {
+    "mtime": 1796829186.7619145,
+    "seen": 1797161228.109099,
+    "ast_hash": "69de9e4f4e990aaa60f042a7d6961229",
+    "semantic_hash": "69de9e4f4e990aaa60f042a7d6961229"
+  },
+  "Assets/Editor/InventorySetup.cs": {
+    "mtime": 1796829186.769165,
+    "seen": 1797161228.109099,
+    "ast_hash": "16157a35595aa8580909d3dd33f38b54",
+    "semantic_hash": "16157a35595aa8580909d3dd33f38b54"
+  },
+  "Assets/Editor/MainMenuSetup.cs": {
+    "mtime": 1796829186.7762105,
+    "seen": 1797161228.109099,
+    "ast_hash": "26a6ba112a9738727c0e2dab225f619b",
+    "semantic_hash": "26a6ba112a9738727c0e2dab225f619b"
+  },
+  "Assets/Editor/MenuForestBreezeSetup.cs": {
+    "mtime": 1796230871.6099021,
+    "seen": 1797161228.109099,
+    "ast_hash": "59bf021b58e4ea54606fabe230d9dfe7",
+    "semantic_hash": "59bf021b58e4ea54606fabe230d9dfe7"
+  },
+  "Assets/Editor/MobileSetup.cs": {
+    "mtime": 1796230871.6230938,
+    "seen": 1797161228.109099,
+    "ast_hash": "1bc27edcce62c08d0cd947e19210c78d",
+    "semantic_hash": "1bc27edcce62c08d0cd947e19210c78d"
+  },
+  "Assets/Editor/ModelSetup.cs": {
+    "mtime": 1795628500.1853693,
+    "seen": 1797161228.109099,
+    "ast_hash": "07218469a9f0a7964e651cc358719ade",
+    "semantic_hash": "07218469a9f0a7964e651cc358719ade"
+  },
+  "Assets/Editor/PestDefenseSetup.cs": {
+    "mtime": 1796829186.7835293,
+    "seen": 1797161228.109099,
+    "ast_hash": "23fc567e9d1c29f8c14371e9a290cf41",
+    "semantic_hash": "23fc567e9d1c29f8c14371e9a290cf41"
+  },
+  "Assets/Editor/SunLampPrefabPatcher.cs": {
+    "mtime": 1796844252.053673,
+    "seen": 1797161228.109099,
+    "ast_hash": "4f468bb3839540b23b7c9964f8b56fd5",
+    "semantic_hash": "4f468bb3839540b23b7c9964f8b56fd5"
+  },
+  "Assets/Editor/Tests/GreenGatekeeperEditModeTests.cs": {
+    "mtime": 1796844252.0546808,
+    "seen": 1797161228.109099,
+    "ast_hash": "6b3b2a93b9af686f5b642e33c0b33153",
+    "semantic_hash": "6b3b2a93b9af686f5b642e33c0b33153"
+  },
+  "Assets/Editor/TreeCareSetup.cs": {
+    "mtime": 1796829186.8124259,
+    "seen": 1797161228.109099,
+    "ast_hash": "6748c6b77eb5d43f89419e6c9ff1c0c1",
+    "semantic_hash": "6748c6b77eb5d43f89419e6c9ff1c0c1"
+  },
+  "Assets/Editor/TreeEditSetup.cs": {
+    "mtime": 1796829186.8196926,
+    "seen": 1797161228.109099,
+    "ast_hash": "e29f8e55d2c6eb1597d802dd601e56b1",
+    "semantic_hash": "e29f8e55d2c6eb1597d802dd601e56b1"
+  },
+  "Assets/Samples/Cinemachine/3.1.7/Shared Assets/Scripts/PerspectiveToOrthoCustomBlender.cs": {
+    "mtime": 1796722665.779,
+    "seen": 1797161228.109099,
+    "ast_hash": "0aff2b2706eb5b9ea68007f978ebe4b1",
+    "semantic_hash": "0aff2b2706eb5b9ea68007f978ebe4b1"
+  },
+  "Assets/Samples/Cinemachine/3.1.7/Shared Assets/Scripts/SimplePlayerAnimator.cs": {
+    "mtime": 1796722665.755,
+    "seen": 1797161228.109099,
+    "ast_hash": "b72c7f3740ec1fc245b9074ec3a7e878",
+    "semantic_hash": "b72c7f3740ec1fc245b9074ec3a7e878"
+  },
+  "Assets/Samples/Cinemachine/3.1.7/Shared Assets/Scripts/SimplePlayerController.cs": {
+    "mtime": 1796722665.678,
+    "seen": 1797161228.109099,
+    "ast_hash": "8fdccbf84ddfd54ea0204e8ca18944c5",
+    "semantic_hash": "8fdccbf84ddfd54ea0204e8ca18944c5"
+  },
+  "Assets/Samples/Cinemachine/3.1.7/Shared Assets/Scripts/Teleporter.cs": {
+    "mtime": 1796722665.734,
+    "seen": 1797161228.109099,
+    "ast_hash": "303567c68b12b341cec32dc35a7b7a70",
+    "semantic_hash": "303567c68b12b341cec32dc35a7b7a70"
+  },
+  "Assets/Scripts/Audio/AudioManager.cs": {
+    "mtime": 1796844252.1585302,
+    "seen": 1797161228.109099,
+    "ast_hash": "5dd88bed9e520489e7f87d5116308a11",
+    "semantic_hash": "5dd88bed9e520489e7f87d5116308a11"
+  },
+  "Assets/Scripts/CameraSwitcher.cs": {
+    "mtime": 1793242424.7509437,
+    "seen": 1797161228.109099,
+    "ast_hash": "20c0fa0a54a78f9621a1fb36144b1391",
+    "semantic_hash": "20c0fa0a54a78f9621a1fb36144b1391"
+  },
+  "Assets/Scripts/Economy/CurrencySystem.cs": {
+    "mtime": 1796829186.907493,
+    "seen": 1797161228.109099,
+    "ast_hash": "a3c0a73aae93e871c98764f4822764c5",
+    "semantic_hash": "a3c0a73aae93e871c98764f4822764c5"
+  },
+  "Assets/Scripts/Economy/DecomposerBox.cs": {
+    "mtime": 1796829186.9145908,
+    "seen": 1797161228.109099,
+    "ast_hash": "d4351ec60d813038cbc097c2ad8bae31",
+    "semantic_hash": "d4351ec60d813038cbc097c2ad8bae31"
+  },
+  "Assets/Scripts/Economy/DecomposerPanel.cs": {
+    "mtime": 1796528718.5346463,
+    "seen": 1797161228.109099,
+    "ast_hash": "9d95cb0edca7dfe92985ea67df3db7fd",
+    "semantic_hash": "9d95cb0edca7dfe92985ea67df3db7fd"
+  },
+  "Assets/Scripts/Economy/DecomposerStation.cs": {
+    "mtime": 1797024323.638258,
+    "seen": 1797161228.109099,
+    "ast_hash": "3b4a102ec079f429e83dd4e1d72e1a8c",
+    "semantic_hash": "3b4a102ec079f429e83dd4e1d72e1a8c"
+  },
+  "Assets/Scripts/Economy/GameItems.cs": {
+    "mtime": 1797241311.0427701,
+    "seen": 1797243786.8874593,
+    "ast_hash": "0e087456707eb2b5f9111168510831eb",
+    "semantic_hash": "0e087456707eb2b5f9111168510831eb"
+  },
+  "Assets/Scripts/Economy/ShopPanel.cs": {
+    "mtime": 1797241334.6164403,
+    "seen": 1797243786.8874593,
+    "ast_hash": "297a24c7ebaaa584adc786f87a5df265",
+    "semantic_hash": "297a24c7ebaaa584adc786f87a5df265"
+  },
+  "Assets/Scripts/Economy/ShopStation.cs": {
+    "mtime": 1797185682.5644937,
+    "seen": 1797187486.8396218,
+    "ast_hash": "2bea38b8696f07ccdb72aea149617a13",
+    "semantic_hash": "2bea38b8696f07ccdb72aea149617a13"
+  },
+  "Assets/Scripts/FirstPersonScripts/PestDefense/HealthBarBillboard.cs": {
+    "mtime": 1796829186.926945,
+    "seen": 1797161228.109099,
+    "ast_hash": "fdbf3da7a1f9384cd9a9d0c183f6dbe9",
+    "semantic_hash": "fdbf3da7a1f9384cd9a9d0c183f6dbe9"
+  },
+  "Assets/Scripts/FirstPersonScripts/PestDefense/PestDefenseGame.cs": {
+    "mtime": 1796586331.5521505,
+    "seen": 1797161228.109099,
+    "ast_hash": "4f8f0554c0074d41e09b37eee98cd29c",
+    "semantic_hash": "4f8f0554c0074d41e09b37eee98cd29c"
+  },
+  "Assets/Scripts/FirstPersonScripts/PestDefense/PestEnemy.cs": {
+    "mtime": 1797184408.0807233,
+    "seen": 1797187486.8396218,
+    "ast_hash": "faa9f18682434426c198b7f5b583a272",
+    "semantic_hash": "faa9f18682434426c198b7f5b583a272"
+  },
+  "Assets/Scripts/FirstPersonScripts/PestDefense/PestSpawner.cs": {
+    "mtime": 1797184384.096475,
+    "seen": 1797187486.8396218,
+    "ast_hash": "c3b72846686ebef8c799f3e14ce79a3a",
+    "semantic_hash": "c3b72846686ebef8c799f3e14ce79a3a"
+  },
+  "Assets/Scripts/FirstPersonScripts/PestDefense/TreeAttackIndicator.cs": {
+    "mtime": 1796829186.932635,
+    "seen": 1797161228.109099,
+    "ast_hash": "065bdde6f8d3f97ee99cc865ff2afc61",
+    "semantic_hash": "065bdde6f8d3f97ee99cc865ff2afc61"
+  },
+  "Assets/Scripts/FirstPersonScripts/PestDefense/TreeDurability.cs": {
+    "mtime": 1796829186.938843,
+    "seen": 1797161228.109099,
+    "ast_hash": "7fbacade1ff26dd890ccee590aedc2ad",
+    "semantic_hash": "7fbacade1ff26dd890ccee590aedc2ad"
+  },
+  "Assets/Scripts/Inventory/InventorySystem.cs": {
+    "mtime": 1797243646.4539018,
+    "seen": 1797243786.8874593,
+    "ast_hash": "b1b3dc43260edfde98f3abb424853000",
+    "semantic_hash": "b1b3dc43260edfde98f3abb424853000"
+  },
+  "Assets/Scripts/Inventory/InventoryUI.cs": {
+    "mtime": 1797243646.455446,
+    "seen": 1797243786.8874593,
+    "ast_hash": "2f27873b2ae0c2f8522974b23ab7db7e",
+    "semantic_hash": "2f27873b2ae0c2f8522974b23ab7db7e"
+  },
+  "Assets/Scripts/Mobile/HoldAttackButton.cs": {
+    "mtime": 1796586985.252082,
+    "seen": 1797161228.109099,
+    "ast_hash": "1cd581a55769460efcb583281f63852b",
+    "semantic_hash": "1cd581a55769460efcb583281f63852b"
+  },
+  "Assets/Scripts/Mobile/MobileAttackInput.cs": {
+    "mtime": 1796844252.1595354,
+    "seen": 1797161228.109099,
+    "ast_hash": "cd14395ab9d0a3e9fa5a13c72efe2218",
+    "semantic_hash": "cd14395ab9d0a3e9fa5a13c72efe2218"
+  },
+  "Assets/Scripts/Mobile/MobileBullet.cs": {
+    "mtime": 1796844252.1605306,
+    "seen": 1797161228.109099,
+    "ast_hash": "a3aec4b3a488db655362e5c5c37c4934",
+    "semantic_hash": "a3aec4b3a488db655362e5c5c37c4934"
+  },
+  "Assets/Scripts/Mobile/MobileCameraRig.cs": {
+    "mtime": 1796528718.5381618,
+    "seen": 1797161228.109099,
+    "ast_hash": "41b01e77e3007d84e27b8f37113e4e74",
+    "semantic_hash": "41b01e77e3007d84e27b8f37113e4e74"
+  },
+  "Assets/Scripts/Mobile/MobilePlayerInput.cs": {
+    "mtime": 1796829186.9626002,
+    "seen": 1797161228.109099,
+    "ast_hash": "1dd99b8e6e08747ac4864a10d37bee0d",
+    "semantic_hash": "1dd99b8e6e08747ac4864a10d37bee0d"
+  },
+  "Assets/Scripts/Mobile/SafeAreaFitter.cs": {
+    "mtime": 1796528718.53917,
+    "seen": 1797161228.109099,
+    "ast_hash": "7ad303f22adf71e3b2b7d14f76b4f11b",
+    "semantic_hash": "7ad303f22adf71e3b2b7d14f76b4f11b"
+  },
+  "Assets/Scripts/Mobile/SprayWeapon.cs": {
+    "mtime": 1796844252.1605306,
+    "seen": 1797161228.109099,
+    "ast_hash": "9fb50d7f89db3edf214366e5003151bb",
+    "semantic_hash": "9fb50d7f89db3edf214366e5003151bb"
+  },
+  "Assets/Scripts/Mobile/TouchSwipeArea.cs": {
+    "mtime": 1793241963.3760462,
+    "seen": 1797161228.109099,
+    "ast_hash": "afc3bb8772f00f9422a76bc4e2e66a9c",
+    "semantic_hash": "afc3bb8772f00f9422a76bc4e2e66a9c"
+  },
+  "Assets/Scripts/Mobile/VirtualJoystick.cs": {
+    "mtime": 1796829186.9747655,
+    "seen": 1797161228.109099,
+    "ast_hash": "5d3b7d105c3aea861e98d863cfe0a71b",
+    "semantic_hash": "5d3b7d105c3aea861e98d863cfe0a71b"
+  },
+  "Assets/Scripts/Mobile/WaterSpray.cs": {
+    "mtime": 1796844252.1605306,
+    "seen": 1797161228.109099,
+    "ast_hash": "a77e9b727f185cf65fe8d0e45ed36493",
+    "semantic_hash": "a77e9b727f185cf65fe8d0e45ed36493"
+  },
+  "Assets/Scripts/Models/ModelLibrary.cs": {
+    "mtime": 1795628501.0244315,
+    "seen": 1797161228.109099,
+    "ast_hash": "fa9ebf62e55ca80505ab57d1a5b613f4",
+    "semantic_hash": "fa9ebf62e55ca80505ab57d1a5b613f4"
+  },
+  "Assets/Scripts/Trees/ForestGenerator.cs": {
+    "mtime": 1796262388.7052252,
+    "seen": 1797161228.109099,
+    "ast_hash": "3988f1d3ba80c9c3b7e60a3067e1c22a",
+    "semantic_hash": "3988f1d3ba80c9c3b7e60a3067e1c22a"
+  },
+  "Assets/Scripts/Trees/GridOverlay.cs": {
+    "mtime": 1796999581.105463,
+    "seen": 1797161228.109099,
+    "ast_hash": "84f9f50c92bdd461ba0dc1fbad8d405e",
+    "semantic_hash": "84f9f50c92bdd461ba0dc1fbad8d405e"
+  },
+  "Assets/Scripts/Trees/PondRefillStation.cs": {
+    "mtime": 1797024323.6397772,
+    "seen": 1797161228.109099,
+    "ast_hash": "adcf0eda969c96190baf3cf453baf693",
+    "semantic_hash": "adcf0eda969c96190baf3cf453baf693"
+  },
+  "Assets/Scripts/Trees/SunLampPlacer.cs": {
+    "mtime": 1796844252.1615307,
+    "seen": 1797161228.109099,
+    "ast_hash": "a0759e13bef4efce2a3519862a24cfa8",
+    "semantic_hash": "a0759e13bef4efce2a3519862a24cfa8"
+  },
+  "Assets/Scripts/Trees/TreeCareController.cs": {
+    "mtime": 1796230871.879657,
+    "seen": 1797161228.109099,
+    "ast_hash": "f5964c967bfb81b0a0057bb9a8f4eb35",
+    "semantic_hash": "f5964c967bfb81b0a0057bb9a8f4eb35"
+  },
+  "Assets/Scripts/Trees/TreeCarePanel.cs": {
+    "mtime": 1797184488.5511272,
+    "seen": 1797187486.8396218,
+    "ast_hash": "ceadcedcc3e5290aaf543df026d7ead1",
+    "semantic_hash": "ceadcedcc3e5290aaf543df026d7ead1"
+  },
+  "Assets/Scripts/Trees/TreeCatalog.cs": {
+    "mtime": 1795435022.8797438,
+    "seen": 1797161228.109099,
+    "ast_hash": "a058febf6e0d377c93b92f0cc3a9c2a6",
+    "semantic_hash": "a058febf6e0d377c93b92f0cc3a9c2a6"
+  },
+  "Assets/Scripts/Trees/TreeEditController.cs": {
+    "mtime": 1797184546.7088265,
+    "seen": 1797187486.8396218,
+    "ast_hash": "d557655396ca7474813bed7eaafc53fd",
+    "semantic_hash": "d557655396ca7474813bed7eaafc53fd"
+  },
+  "Assets/Scripts/Trees/TreeFactory.cs": {
+    "mtime": 1796999581.1064703,
+    "seen": 1797161228.109099,
+    "ast_hash": "f3be4ccc3a4d3105c6099c4d7cf825c6",
+    "semantic_hash": "f3be4ccc3a4d3105c6099c4d7cf825c6"
+  },
+  "Assets/Scripts/Trees/TreeGrowth.cs": {
+    "mtime": 1797184488.5457437,
+    "seen": 1797187486.8396218,
+    "ast_hash": "e3cc5ea06ac9dde89eed7cb8bcb027d9",
+    "semantic_hash": "e3cc5ea06ac9dde89eed7cb8bcb027d9"
+  },
+  "Assets/Scripts/Trees/TreeModelStages.cs": {
+    "mtime": 1796230871.884727,
+    "seen": 1797161228.109099,
+    "ast_hash": "535300e168bb328a7a087f5dc1460c7f",
+    "semantic_hash": "535300e168bb328a7a087f5dc1460c7f"
+  },
+  "Assets/Scripts/Trees/TreeVariant.cs": {
+    "mtime": 1796587205.5648625,
+    "seen": 1797161228.109099,
+    "ast_hash": "c35c8b268ab4fe5f27d4c03569d71c6e",
+    "semantic_hash": "c35c8b268ab4fe5f27d4c03569d71c6e"
+  },
+  "Assets/Scripts/Trees/WateringCanSupply.cs": {
+    "mtime": 1796586127.1740725,
+    "seen": 1797161228.109099,
+    "ast_hash": "28c84ee0eeb7574570259ca3d3334089",
+    "semantic_hash": "28c84ee0eeb7574570259ca3d3334089"
+  },
+  "Assets/Scripts/Trees/WorldTapRouter.cs": {
+    "mtime": 1796829187.0074687,
+    "seen": 1797161228.109099,
+    "ast_hash": "5f667dbc71611dc554c5a788b7120334",
+    "semantic_hash": "5f667dbc71611dc554c5a788b7120334"
+  },
+  "Assets/Scripts/UI/DialogueBoxUI.cs": {
+    "mtime": 1796844252.1625302,
+    "seen": 1797161228.109099,
+    "ast_hash": "1459b02cb4b78d117d83a6461361af77",
+    "semantic_hash": "1459b02cb4b78d117d83a6461361af77"
+  },
+  "Assets/Scripts/UI/EndGamePanelUI.cs": {
+    "mtime": 1797159273.09792,
+    "seen": 1797161228.109099,
+    "ast_hash": "4d9e15cf4fbb385a3cbd7ba6a89c87a8",
+    "semantic_hash": "4d9e15cf4fbb385a3cbd7ba6a89c87a8"
+  },
+  "Assets/Scripts/UI/Localization.cs": {
+    "mtime": 1797266846.006943,
+    "seen": 1797266953.099658,
+    "ast_hash": "dfff66a9ed0431d844eb116baee4751d",
+    "semantic_hash": "dfff66a9ed0431d844eb116baee4751d"
+  },
+  "Assets/Scripts/UI/MainMenuController.cs": {
+    "mtime": 1796829187.0151215,
+    "seen": 1797161228.109099,
+    "ast_hash": "e26b709a79e69c732bfc93017908fe7d",
+    "semantic_hash": "e26b709a79e69c732bfc93017908fe7d"
+  },
+  "Assets/Scripts/UI/MenuButtonPress.cs": {
+    "mtime": 1796230871.891378,
+    "seen": 1797161228.109099,
+    "ast_hash": "5c5b62439c4ad2cc0eba4335b98ae5a9",
+    "semantic_hash": "5c5b62439c4ad2cc0eba4335b98ae5a9"
+  },
+  "Assets/Scripts/UI/MenuCharacterIdle.cs": {
+    "mtime": 1796292368.227051,
+    "seen": 1797161228.109099,
+    "ast_hash": "aa37dcb8dae171bd4506704a45d5e889",
+    "semantic_hash": "aa37dcb8dae171bd4506704a45d5e889"
+  },
+  "Assets/Scripts/UI/MenuFogTransition.cs": {
+    "mtime": 1796230871.928713,
+    "seen": 1797161228.109099,
+    "ast_hash": "da0d6b70b2bd7ee058d501e257dec5d4",
+    "semantic_hash": "da0d6b70b2bd7ee058d501e257dec5d4"
+  },
+  "Assets/Scripts/UI/MenuHat.cs": {
+    "mtime": 1796230871.9498186,
+    "seen": 1797161228.109099,
+    "ast_hash": "3956e3becdedf9968d182d62425cdb9e",
+    "semantic_hash": "3956e3becdedf9968d182d62425cdb9e"
+  },
+  "Assets/Scripts/UI/MenuWorldPreview.cs": {
+    "mtime": 1796844263.185159,
+    "seen": 1797161228.109099,
+    "ast_hash": "c0cebd7556b26dcbda9033196985b8dc",
+    "semantic_hash": "c0cebd7556b26dcbda9033196985b8dc"
+  },
+  "Assets/Scripts/UI/PauseMenuUI.cs": {
+    "mtime": 1796528718.5401702,
+    "seen": 1797161228.109099,
+    "ast_hash": "22c6c44f7e5296f887c8d3be51b214f0",
+    "semantic_hash": "22c6c44f7e5296f887c8d3be51b214f0"
+  },
+  "Assets/Scripts/UI/PestWarningUI.cs": {
+    "mtime": 1796586406.4291694,
+    "seen": 1797161228.109099,
+    "ast_hash": "ac801873640852bd06e9e39cfc4962ea",
+    "semantic_hash": "ac801873640852bd06e9e39cfc4962ea"
+  },
+  "Assets/Scripts/UI/RuntimeUI.cs": {
+    "mtime": 1796829187.0202518,
+    "seen": 1797161228.109099,
+    "ast_hash": "38eb601284ad964ec6e101a262f2e37e",
+    "semantic_hash": "38eb601284ad964ec6e101a262f2e37e"
+  },
+  "Assets/Scripts/UI/SettingsPanelUI.cs": {
+    "mtime": 1796829187.0217571,
+    "seen": 1797161228.109099,
+    "ast_hash": "53c7664177e867906c6578fce05e04f5",
+    "semantic_hash": "53c7664177e867906c6578fce05e04f5"
+  },
+  "Assets/Scripts/UI/SimplePressButton.cs": {
+    "mtime": 1796881157.2580743,
+    "seen": 1797161228.109099,
+    "ast_hash": "c9ac4849c1730e4a763acf22f5fb6cc6",
+    "semantic_hash": "c9ac4849c1730e4a763acf22f5fb6cc6"
+  },
+  "Assets/Scripts/UI/TutorialQuestManager.cs": {
+    "mtime": 1797187170.742757,
+    "seen": 1797187486.8396218,
+    "ast_hash": "f3204d18f94e7915f291e0c6d9154637",
+    "semantic_hash": "f3204d18f94e7915f291e0c6d9154637"
+  },
+  "Assets/Scripts/World/CharacterDetails.cs": {
+    "mtime": 1796230871.9715593,
+    "seen": 1797161228.109099,
+    "ast_hash": "217a02e223250dbbd6daffcb2cce5e6a",
+    "semantic_hash": "217a02e223250dbbd6daffcb2cce5e6a"
+  },
+  "Assets/Scripts/World/CharacterSpeedAnimator.cs": {
+    "mtime": 1796230871.972082,
+    "seen": 1797161228.109099,
+    "ast_hash": "255812eadc4050c84ad25d9b40637240",
+    "semantic_hash": "255812eadc4050c84ad25d9b40637240"
+  },
+  "Assets/Scripts/World/CloudCeilingController.cs": {
+    "mtime": 1796829187.0340593,
+    "seen": 1797161228.109099,
+    "ast_hash": "dcece5a3f36b2ba5626bea5dfd3d4d4a",
+    "semantic_hash": "dcece5a3f36b2ba5626bea5dfd3d4d4a"
+  },
+  "Assets/Scripts/World/DayCycleManager.cs": {
+    "mtime": 1796844252.1655326,
+    "seen": 1797161228.109099,
+    "ast_hash": "3204ef4747123b34330b342b02ba88aa",
+    "semantic_hash": "3204ef4747123b34330b342b02ba88aa"
+  },
+  "Assets/Scripts/World/DayTransitionOverlay.cs": {
+    "mtime": 1797158980.7558472,
+    "seen": 1797161228.109099,
+    "ast_hash": "2b1b7afb4c56302cdc367b3eceeb79eb",
+    "semantic_hash": "2b1b7afb4c56302cdc367b3eceeb79eb"
+  },
+  "Assets/Scripts/World/GameFlowManager.cs": {
+    "mtime": 1796829187.0449939,
+    "seen": 1797161228.109099,
+    "ast_hash": "82a465482d040e64379f5028aa63471c",
+    "semantic_hash": "82a465482d040e64379f5028aa63471c"
+  },
+  "Assets/Scripts/World/InteractableIndicator.cs": {
+    "mtime": 1797187170.741774,
+    "seen": 1797187486.8396218,
+    "ast_hash": "54c7f328315ec8fc9f9e6e13552a636b",
+    "semantic_hash": "54c7f328315ec8fc9f9e6e13552a636b"
+  },
+  "Assets/Scripts/World/MenuForestBreeze.cs": {
+    "mtime": 1796230871.9887571,
+    "seen": 1797161228.109099,
+    "ast_hash": "414018dab8acf5260f5c7f495e9766d3",
+    "semantic_hash": "414018dab8acf5260f5c7f495e9766d3"
+  },
+  "Assets/Scripts/World/NestBeacon.cs": {
+    "mtime": 1796829187.0571897,
+    "seen": 1797161228.109099,
+    "ast_hash": "04b679187f45f02bbf6c1ba88a8bf3e1",
+    "semantic_hash": "04b679187f45f02bbf6c1ba88a8bf3e1"
+  },
+  "Assets/Scripts/World/OceanRespawn.cs": {
+    "mtime": 1796829187.061698,
+    "seen": 1797161228.109099,
+    "ast_hash": "bf449893337ac358ccea1231e057a073",
+    "semantic_hash": "bf449893337ac358ccea1231e057a073"
+  },
+  "Assets/Scripts/World/PollutionFogController.cs": {
+    "mtime": 1796844263.186159,
+    "seen": 1797161228.109099,
+    "ast_hash": "1427faa22b2b6b8c668374c3bac34a13",
+    "semantic_hash": "1427faa22b2b6b8c668374c3bac34a13"
+  },
+  "Assets/Scripts/World/RenderingDebugHotkey.cs": {
+    "mtime": 1796586279.9321303,
+    "seen": 1797161228.109099,
+    "ast_hash": "07fffc00e080e1f62ed6d27d749fdaf0",
+    "semantic_hash": "07fffc00e080e1f62ed6d27d749fdaf0"
+  },
+  "Assets/Scripts/World/RunStats.cs": {
+    "mtime": 1797184546.7113752,
+    "seen": 1797187486.8396218,
+    "ast_hash": "3679b24da7c65024f092f39a72901b05",
+    "semantic_hash": "3679b24da7c65024f092f39a72901b05"
+  },
+  "Assets/Scripts/World/SaveLoader.cs": {
+    "mtime": 1797241311.0442853,
+    "seen": 1797243786.8874593,
+    "ast_hash": "5701e100cc86b5aec0720b3b94fad6d0",
+    "semantic_hash": "5701e100cc86b5aec0720b3b94fad6d0"
+  },
+  "Assets/Scripts/World/WeatherSystem.cs": {
+    "mtime": 1796829187.0786128,
+    "seen": 1797161228.109099,
+    "ast_hash": "7266ae5ac14f5a8cae7ebe125be2b64d",
+    "semantic_hash": "7266ae5ac14f5a8cae7ebe125be2b64d"
+  },
+  "Assets/TextMesh Pro/Sprites/EmojiOne.json": {
+    "mtime": 1796230872.1050873,
+    "seen": 1797161228.109099,
+    "ast_hash": "53408097aa38738c15b17ca34e13882a",
+    "semantic_hash": "53408097aa38738c15b17ca34e13882a"
+  },
+  "GreenGatekeepr.slnx": {
+    "mtime": 1796230872.1121733,
+    "seen": 1797161228.109099,
+    "ast_hash": "3721e7138e250f7349f31f9d55437c2c",
+    "semantic_hash": "3721e7138e250f7349f31f9d55437c2c"
+  },
+  "ProjectSettings/SceneTemplateSettings.json": {
+    "mtime": 1790834982.6048656,
+    "seen": 1797161228.109099,
+    "ast_hash": "eeb26e313b89cd9334b828428a4847ef",
+    "semantic_hash": "eeb26e313b89cd9334b828428a4847ef"
+  },
+  "Assets/Resources/Fonts/Lilita_One-OFL.txt": {
+    "mtime": 1796230871.6502552,
+    "seen": 1797161228.109099,
+    "ast_hash": "be164db61195f00bfe413216fff28ff0",
+    "semantic_hash": "be164db61195f00bfe413216fff28ff0"
+  },
+  "Assets/Resources/Fonts/Nunito-OFL.txt": {
+    "mtime": 1796230871.6622171,
+    "seen": 1797161228.109099,
+    "ast_hash": "dd1b38b4e8da56044ee38a8dd1473188",
+    "semantic_hash": "dd1b38b4e8da56044ee38a8dd1473188"
+  },
+  "Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt": {
+    "mtime": 1796230872.018627,
+    "seen": 1797161228.109099,
+    "ast_hash": "a0631122fee5a71a264609ff53bf5a23",
+    "semantic_hash": "a0631122fee5a71a264609ff53bf5a23"
+  },
+  "Assets/TextMesh Pro/Resources/LineBreaking Following Characters.txt": {
+    "mtime": 1796230872.050025,
+    "seen": 1797161228.109099,
+    "ast_hash": "345c77ed32179f5f982dcf8e2b1d92af",
+    "semantic_hash": "345c77ed32179f5f982dcf8e2b1d92af"
+  },
+  "Assets/TextMesh Pro/Resources/LineBreaking Leading Characters.txt": {
+    "mtime": 1796230872.0541303,
+    "seen": 1797161228.109099,
+    "ast_hash": "d52dd40acd32a62df3bc764b1e783ddf",
+    "semantic_hash": "d52dd40acd32a62df3bc764b1e783ddf"
+  },
+  "Assets/TextMesh Pro/Sprites/EmojiOne Attribution.txt": {
+    "mtime": 1796230872.1050873,
+    "seen": 1797161228.109099,
+    "ast_hash": "759264906d349d566518f06e38d06772",
+    "semantic_hash": "759264906d349d566518f06e38d06772"
+  },
+  "ProjectSettings/ProjectVersion.txt": {
+    "mtime": 1790834628.1638942,
+    "seen": 1797161228.109099,
+    "ast_hash": "d665ed0b8eb924e8bd62f3a70208c1c2",
+    "semantic_hash": "d665ed0b8eb924e8bd62f3a70208c1c2"
+  },
+  "Assets/2dAssets/MenuUI/ButtonLeaf.png": {
+    "mtime": 1796230870.2834625,
+    "seen": 1797161228.109099,
+    "ast_hash": "776d63ba6d52b8ea92506e7365f2d098",
+    "semantic_hash": "776d63ba6d52b8ea92506e7365f2d098"
+  },
+  "Assets/2dAssets/MenuUI/ButtonOutline.png": {
+    "mtime": 1796230870.2870138,
+    "seen": 1797161228.109099,
+    "ast_hash": "6e4b092d0466971b90caa3b5e9455931",
+    "semantic_hash": "6e4b092d0466971b90caa3b5e9455931"
+  },
+  "Assets/2dAssets/MenuUI/Green_Gatekeeper_Logo.png": {
+    "mtime": 1797062542.850872,
+    "seen": 1797161228.109099,
+    "ast_hash": "3dc139052bcc4600d94b546a79988ba9",
+    "semantic_hash": "3dc139052bcc4600d94b546a79988ba9"
+  },
+  "Assets/2dAssets/MenuUI/tengok-01n.png": {
+    "mtime": 1797032249.952567,
+    "seen": 1797161228.109099,
+    "ast_hash": "19207ffc363f8fc6b46d23e1dc1f4fe5",
+    "semantic_hash": "19207ffc363f8fc6b46d23e1dc1f4fe5"
+  },
+  "Assets/2dAssets/Tutorial/CircleRing.png": {
+    "mtime": 1796829186.6622741,
+    "seen": 1797161228.109099,
+    "ast_hash": "168bfb8d6a531fad5fee4f3a107b6a78",
+    "semantic_hash": "168bfb8d6a531fad5fee4f3a107b6a78"
+  },
+  "Assets/2dAssets/Tutorial/RoundedFill.png": {
+    "mtime": 1796829186.700983,
+    "seen": 1797161228.109099,
+    "ast_hash": "64cdee3bdd43e75da28662d8768413f6",
+    "semantic_hash": "64cdee3bdd43e75da28662d8768413f6"
+  },
+  "Assets/2dAssets/Tutorial/RoundedRing.png": {
+    "mtime": 1796829186.7209427,
+    "seen": 1797161228.109099,
+    "ast_hash": "ed29e076e3cb91b78bd7e29ab01f87c2",
+    "semantic_hash": "ed29e076e3cb91b78bd7e29ab01f87c2"
+  },
+  "Assets/2dAssets/Tutorial/TrianglePointer.png": {
+    "mtime": 1796829186.7357574,
+    "seen": 1797161228.109099,
+    "ast_hash": "fa7df326c4f015b8361a8ee705caa54f",
+    "semantic_hash": "fa7df326c4f015b8361a8ee705caa54f"
+  },
+  "Assets/2dAssets/button.png": {
+    "mtime": 1796231698.5717573,
+    "seen": 1797161228.109099,
+    "ast_hash": "a1f21a41653f23443988616d714cd0d1",
+    "semantic_hash": "a1f21a41653f23443988616d714cd0d1"
+  },
+  "Assets/2dAssets/buttoninv.png": {
+    "mtime": 1796231661.2115276,
+    "seen": 1797161228.109099,
+    "ast_hash": "0fd17721c814580c7cc474af97cb0fa7",
+    "semantic_hash": "0fd17721c814580c7cc474af97cb0fa7"
+  },
+  "Assets/2dAssets/camSw-icon-r.png": {
+    "mtime": 1796877328.8874302,
+    "seen": 1797161228.109099,
+    "ast_hash": "2e66e0ab1c5b1c700f0105cc0d2c521f",
+    "semantic_hash": "2e66e0ab1c5b1c700f0105cc0d2c521f"
+  },
+  "Assets/3dAssets/HAMA/Kumbang_Penggerek_Bara_Atlas.png": {
+    "mtime": 1796230870.3700647,
+    "seen": 1797161228.109099,
+    "ast_hash": "a8f9a79a29a88979e3f55a392609e48d",
+    "semantic_hash": "a8f9a79a29a88979e3f55a392609e48d"
+  },
+  "Assets/3dAssets/KARAKKTER/Chibi_Blink_InGame.png": {
+    "mtime": 1796230870.418713,
+    "seen": 1797161228.109099,
+    "ast_hash": "6dce962dc346b00bb9227a6a9781df0f",
+    "semantic_hash": "6dce962dc346b00bb9227a6a9781df0f"
+  },
+  "Assets/3dAssets/KARAKKTER/Main menu/Chibi_Idle_Blink.png": {
+    "mtime": 1796230870.5415056,
+    "seen": 1797161228.109099,
+    "ast_hash": "5de49c7140116060fa62966c080858a3",
+    "semantic_hash": "5de49c7140116060fa62966c080858a3"
+  },
+  "Assets/3dAssets/KARAKKTER/Main menu/Chibi_MainMenu_MetallicSmoothness.png": {
+    "mtime": 1796230870.5788465,
+    "seen": 1797161228.109099,
+    "ast_hash": "cf035fc5afa6e336f8a08b5234e0106f",
+    "semantic_hash": "cf035fc5afa6e336f8a08b5234e0106f"
+  },
+  "Assets/3dAssets/KARAKKTER/Main menu/Meshy_AI_chibi_akimbo_20k_remesh_20261201_texture_remesh_quad.png": {
+    "mtime": 1796230870.6876285,
+    "seen": 1797161228.109099,
+    "ast_hash": "58f336565ccc07121d1df0029030076d",
+    "semantic_hash": "58f336565ccc07121d1df0029030076d"
+  },
+  "Assets/3dAssets/KARAKKTER/Main menu/Meshy_AI_chibi_akimbo_20k_remesh_20261201_texture_remesh_quad_normal.png": {
+    "mtime": 1796230870.7262013,
+    "seen": 1797161228.109099,
+    "ast_hash": "1a0e63541050bce59b2f08c35a35c2f7",
+    "semantic_hash": "1a0e63541050bce59b2f08c35a35c2f7"
+  },
+  "Assets/3dAssets/KARAKKTER/Main menu/topi/Meshy_AI_cat_ear_sunhat_2k_poly_20261202_texture_remesh_tri.png": {
+    "mtime": 1796230870.7887356,
+    "seen": 1797161228.109099,
+    "ast_hash": "696d1a9993c0993458042c88730f12aa",
+    "semantic_hash": "696d1a9993c0993458042c88730f12aa"
+  },
+  "Assets/3dAssets/KARAKKTER/Main menu/topi/Meshy_AI_cat_ear_sunhat_2k_poly_20261202_texture_remesh_tri_normal.png": {
+    "mtime": 1796230870.8778584,
+    "seen": 1797161228.109099,
+    "ast_hash": "06ff1ca0ef624e17e6e363e510449c38",
+    "semantic_hash": "06ff1ca0ef624e17e6e363e510449c38"
+  },
+  "Assets/3dAssets/KARAKKTER/Main menu/topi/Topi_MetallicSmoothness.png": {
+    "mtime": 1796230870.9767928,
+    "seen": 1797161228.109099,
+    "ast_hash": "cd681af13e4eaba21da786ca3fdad2c1",
+    "semantic_hash": "cd681af13e4eaba21da786ca3fdad2c1"
+  },
+  "Assets/3dAssets/assets main menu/Textures/NaturePackLite_Texture_01.png": {
+    "mtime": 1796230871.159597,
+    "seen": 1797161228.109099,
+    "ast_hash": "3e143f2e45d342d282dcf2a89359a2fb",
+    "semantic_hash": "3e143f2e45d342d282dcf2a89359a2fb"
+  },
+  "Assets/3dAssets/environment/game_texture_atlas_palette.png": {
+    "mtime": 1795631429.7270806,
+    "seen": 1797161228.109099,
+    "ast_hash": "f1675af13ca1c1f372e50d46ae26a13f",
+    "semantic_hash": "f1675af13ca1c1f372e50d46ae26a13f"
+  },
+  "Assets/3dAssets/equipment/game_texture_atlas_palette.png": {
+    "mtime": 1795631430.3438463,
+    "seen": 1797161228.109099,
+    "ast_hash": "f1675af13ca1c1f372e50d46ae26a13f",
+    "semantic_hash": "f1675af13ca1c1f372e50d46ae26a13f"
+  },
+  "Assets/3dAssets/ground/game_texture_atlas_palette.png": {
+    "mtime": 1795631430.8246307,
+    "seen": 1797161228.109099,
+    "ast_hash": "f1675af13ca1c1f372e50d46ae26a13f",
+    "semantic_hash": "f1675af13ca1c1f372e50d46ae26a13f"
+  },
+  "Assets/3dAssets/pohon/game_texture_atlas_palette.png": {
+    "mtime": 1795631431.1800952,
+    "seen": 1797161228.109099,
+    "ast_hash": "f1675af13ca1c1f372e50d46ae26a13f",
+    "semantic_hash": "f1675af13ca1c1f372e50d46ae26a13f"
+  },
+  "Assets/Materials/Ground_StationFootprints.png": {
+    "mtime": 1797025704.5951767,
+    "seen": 1797161228.109099,
+    "ast_hash": "1e1c2336e600c01707f2113164799067",
+    "semantic_hash": "1e1c2336e600c01707f2113164799067"
+  },
+  "Assets/Resources/ItemIcons/getah_pinus.png": {
+    "mtime": 1796844252.1293478,
+    "seen": 1797161228.109099,
+    "ast_hash": "2be281872c5fc09d9dfbd6c56f56c996",
+    "semantic_hash": "2be281872c5fc09d9dfbd6c56f56c996"
+  },
+  "Assets/Resources/ItemIcons/getah_pohon.png": {
+    "mtime": 1796844252.1304436,
+    "seen": 1797161228.109099,
+    "ast_hash": "bb3fb14574d473f6ea87fe86baf38252",
+    "semantic_hash": "bb3fb14574d473f6ea87fe86baf38252"
+  },
+  "Assets/Resources/ItemIcons/nira_sawit.png": {
+    "mtime": 1796844252.1319532,
+    "seen": 1797161228.109099,
+    "ast_hash": "6f82d727d641185b9ba401d1c63b8607",
+    "semantic_hash": "6f82d727d641185b9ba401d1c63b8607"
+  },
+  "Assets/Resources/ItemIcons/pest_corpse.png": {
+    "mtime": 1796844252.133963,
+    "seen": 1797161228.109099,
+    "ast_hash": "21836139db0b19293ed6c6c187373610",
+    "semantic_hash": "21836139db0b19293ed6c6c187373610"
+  },
+  "Assets/Resources/ItemIcons/rotten_wood.png": {
+    "mtime": 1796844252.1359627,
+    "seen": 1797161228.109099,
+    "ast_hash": "dec1b5ca5868888f65b968fd65f66a0f",
+    "semantic_hash": "dec1b5ca5868888f65b968fd65f66a0f"
+  },
+  "Assets/Resources/ItemIcons/twig.png": {
+    "mtime": 1796844252.1369655,
+    "seen": 1797161228.109099,
+    "ast_hash": "1e1bbfdedb63fe61c68d165873cff2f2",
+    "semantic_hash": "1e1bbfdedb63fe61c68d165873cff2f2"
+  },
+  "Assets/Resources/ItemIcons/wood.png": {
+    "mtime": 1796844252.1379647,
+    "seen": 1797161228.109099,
+    "ast_hash": "294556038b43ea02e4e82643e48e536f",
+    "semantic_hash": "294556038b43ea02e4e82643e48e536f"
+  },
+  "Assets/Resources/MenuForestFog.png": {
+    "mtime": 1796230871.711051,
+    "seen": 1797161228.109099,
+    "ast_hash": "dbe8eefb82027f52368232cb28b71756",
+    "semantic_hash": "dbe8eefb82027f52368232cb28b71756"
+  },
+  "Assets/Resources/MenuStormCloud.png": {
+    "mtime": 1796230871.759888,
+    "seen": 1797161228.109099,
+    "ast_hash": "4734e455303ebbaeb37409f8354700ee",
+    "semantic_hash": "4734e455303ebbaeb37409f8354700ee"
+  },
+  "Assets/Resources/UI/Avatars/avatar_day_end.png": {
+    "mtime": 1797018478.1499012,
+    "seen": 1797161228.109099,
+    "ast_hash": "2d248a479078827c09c94f6057c115e7",
+    "semantic_hash": "2d248a479078827c09c94f6057c115e7"
+  },
+  "Assets/Resources/UI/Avatars/avatar_intro.png": {
+    "mtime": 1796844252.1469817,
+    "seen": 1797161228.109099,
+    "ast_hash": "08b30a992ddc7c9aa95a0d7455405ab5",
+    "semantic_hash": "08b30a992ddc7c9aa95a0d7455405ab5"
+  },
+  "Assets/Samples/Cinemachine/3.1.7/Shared Assets/Textures/Cameron_Material_Base_Color.png": {
+    "mtime": 1796722331.619239,
+    "seen": 1797161228.109099,
+    "ast_hash": "1a871343d1aee7530a57c75816020bfb",
+    "semantic_hash": "1a871343d1aee7530a57c75816020bfb"
+  },
+  "Assets/Samples/Cinemachine/3.1.7/Shared Assets/Textures/checkerboard.png": {
+    "mtime": 1796722331.6202412,
+    "seen": 1797161228.109099,
+    "ast_hash": "fd7fd2f196819864c950d906cc3b9010",
+    "semantic_hash": "fd7fd2f196819864c950d906cc3b9010"
+  },
+  "Assets/TextMesh Pro/Sprites/EmojiOne.png": {
+    "mtime": 1796230872.1096537,
+    "seen": 1797161228.109099,
+    "ast_hash": "abd61fb690e3df99b4cbd4f114afbd06",
+    "semantic_hash": "abd61fb690e3df99b4cbd4f114afbd06"
+  },
+  "Assets/Textures/CrosshairPlus.png": {
+    "mtime": 1795628501.4255948,
+    "seen": 1797161228.109099,
+    "ast_hash": "25f188dbb2e4558959d59eaa8c4e20f3",
+    "semantic_hash": "25f188dbb2e4558959d59eaa8c4e20f3"
+  },
+  "Assets/Textures/EnvDetail_Palette.png": {
+    "mtime": 1796528718.5437107,
+    "seen": 1797161228.109099,
+    "ast_hash": "4951ae09f8e649dc103704598278db5e",
+    "semantic_hash": "4951ae09f8e649dc103704598278db5e"
+  },
+  "Assets/Textures/Ground_Painted.png": {
+    "mtime": 1796528718.5493004,
+    "seen": 1797161228.109099,
+    "ast_hash": "7ed2e6fbd89e0aa1c5b017d1cfee546e",
+    "semantic_hash": "7ed2e6fbd89e0aa1c5b017d1cfee546e"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Compost_Add.mp3": {
+    "mtime": 1796528718.4708266,
+    "seen": 1797161228.109099,
+    "ast_hash": "1c27f472152ee07d91227621b963b490",
+    "semantic_hash": "1c27f472152ee07d91227621b963b490"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Compost_Ready.mp3": {
+    "mtime": 1796528718.4708266,
+    "seen": 1797161228.109099,
+    "ast_hash": "ba7ea333504c1e64737cd76e230d2aed",
+    "semantic_hash": "ba7ea333504c1e64737cd76e230d2aed"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Day_Transition.mp3": {
+    "mtime": 1796528718.4718812,
+    "seen": 1797161228.109099,
+    "ast_hash": "2ffb81564b9be5cd1901b0763cd35a2b",
+    "semantic_hash": "2ffb81564b9be5cd1901b0763cd35a2b"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Dialogue_Type.wav": {
+    "mtime": 1796844252.0556817,
+    "seen": 1797161228.109099,
+    "ast_hash": "a661f8bc122a5ef64146982fc83c5d12",
+    "semantic_hash": "a661f8bc122a5ef64146982fc83c5d12"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Footstep_Grass.mp3": {
+    "mtime": 1796528718.4728255,
+    "seen": 1797161228.109099,
+    "ast_hash": "329673499a06b9ce52c9886abbe676f3",
+    "semantic_hash": "329673499a06b9ce52c9886abbe676f3"
+  },
+  "Assets/Resources/Audio/SFX/SFX_GameOver.mp3": {
+    "mtime": 1796528718.4733846,
+    "seen": 1797161228.109099,
+    "ast_hash": "8e2eec78c9c4b2af6756de45a7d3d5c5",
+    "semantic_hash": "8e2eec78c9c4b2af6756de45a7d3d5c5"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Lamp_Place.mp3": {
+    "mtime": 1796528718.4739034,
+    "seen": 1797161228.109099,
+    "ast_hash": "fa8d1240bf112e1ed2e206ea9b40abf3",
+    "semantic_hash": "fa8d1240bf112e1ed2e206ea9b40abf3"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Pest_Bite.mp3": {
+    "mtime": 1796528718.4739034,
+    "seen": 1797161228.109099,
+    "ast_hash": "11867d03e74aa2af69270107bf3acf65",
+    "semantic_hash": "11867d03e74aa2af69270107bf3acf65"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Pest_Die.mp3": {
+    "mtime": 1796528718.4749658,
+    "seen": 1797161228.109099,
+    "ast_hash": "b6c14aa1fb8f3707c696803cf259735f",
+    "semantic_hash": "b6c14aa1fb8f3707c696803cf259735f"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Pest_Hit.mp3": {
+    "mtime": 1796528718.4749658,
+    "seen": 1797161228.109099,
+    "ast_hash": "3040ce4f530dc91d9b6b90672fd54b9c",
+    "semantic_hash": "3040ce4f530dc91d9b6b90672fd54b9c"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Pest_Warning.mp3": {
+    "mtime": 1796528718.4759128,
+    "seen": 1797161228.109099,
+    "ast_hash": "6fa139d0bdde8ecf596d8cc104b8e2b7",
+    "semantic_hash": "6fa139d0bdde8ecf596d8cc104b8e2b7"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Pickup_Item.mp3": {
+    "mtime": 1796528718.4759128,
+    "seen": 1797161228.109099,
+    "ast_hash": "b4d73e5d793422e377f85fb7fab1a369",
+    "semantic_hash": "b4d73e5d793422e377f85fb7fab1a369"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Pond_Refill.mp3": {
+    "mtime": 1796528718.4769123,
+    "seen": 1797161228.109099,
+    "ast_hash": "0cf01edfcaa46eec93f8af75a70def6a",
+    "semantic_hash": "0cf01edfcaa46eec93f8af75a70def6a"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Rain_Loop.mp3": {
+    "mtime": 1796528718.4784184,
+    "seen": 1797161228.109099,
+    "ast_hash": "1c2c2dc8da3ca7e68704f15800370abc",
+    "semantic_hash": "1c2c2dc8da3ca7e68704f15800370abc"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Shop_Coin.mp3": {
+    "mtime": 1796528718.4784184,
+    "seen": 1797161228.109099,
+    "ast_hash": "feba7a1161eef24e541951c8f584e4d4",
+    "semantic_hash": "feba7a1161eef24e541951c8f584e4d4"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Spray_Reload.mp3": {
+    "mtime": 1796528718.4804265,
+    "seen": 1797161228.109099,
+    "ast_hash": "2326417fe17bbc1b83a47efecd4f4801",
+    "semantic_hash": "2326417fe17bbc1b83a47efecd4f4801"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Spray_Shoot.mp3": {
+    "mtime": 1796528718.4804265,
+    "seen": 1797161228.109099,
+    "ast_hash": "426bd785f6349258fa379f211332feff",
+    "semantic_hash": "426bd785f6349258fa379f211332feff"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Tree_Chop.mp3": {
+    "mtime": 1796528718.4814305,
+    "seen": 1797161228.109099,
+    "ast_hash": "ba49eaae39b96eec2d58a152afe58a07",
+    "semantic_hash": "ba49eaae39b96eec2d58a152afe58a07"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Tree_Fertilize.mp3": {
+    "mtime": 1796528718.4814305,
+    "seen": 1797161228.109099,
+    "ast_hash": "614ef90dd5aa309506c2f53f4ee63ed0",
+    "semantic_hash": "614ef90dd5aa309506c2f53f4ee63ed0"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Tree_Grow.mp3": {
+    "mtime": 1796528718.4829397,
+    "seen": 1797161228.109099,
+    "ast_hash": "b0098136eb118e8fe906827820b70093",
+    "semantic_hash": "b0098136eb118e8fe906827820b70093"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Tree_Plant.mp3": {
+    "mtime": 1796528718.4834588,
+    "seen": 1797161228.109099,
+    "ast_hash": "e4ac3e1312e9dde71ca0623aa64c7d00",
+    "semantic_hash": "e4ac3e1312e9dde71ca0623aa64c7d00"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Tree_Water.mp3": {
+    "mtime": 1796528718.483977,
+    "seen": 1797161228.109099,
+    "ast_hash": "0cc2da1aeb52ad24f1df58af8b0bcabe",
+    "semantic_hash": "0cc2da1aeb52ad24f1df58af8b0bcabe"
+  },
+  "Assets/Resources/Audio/SFX/SFX_UI_Error.mp3": {
+    "mtime": 1796528718.483977,
+    "seen": 1797161228.109099,
+    "ast_hash": "3e12026d208f96ee1d52e9a47862e291",
+    "semantic_hash": "3e12026d208f96ee1d52e9a47862e291"
+  },
+  "Assets/Resources/Audio/SFX/SFX_UI_PanelClose.mp3": {
+    "mtime": 1796528718.4849865,
+    "seen": 1797161228.109099,
+    "ast_hash": "8157f67fddda99cf247ddf6adac1ff17",
+    "semantic_hash": "8157f67fddda99cf247ddf6adac1ff17"
+  },
+  "Assets/Resources/Audio/SFX/SFX_UI_PanelOpen.mp3": {
+    "mtime": 1796528718.4849865,
+    "seen": 1797161228.109099,
+    "ast_hash": "76cdfe2765f2da750700690740c46d29",
+    "semantic_hash": "76cdfe2765f2da750700690740c46d29"
+  },
+  "Assets/Resources/Audio/SFX/SFX_Victory.mp3": {
+    "mtime": 1796528718.4859858,
+    "seen": 1797161228.109099,
+    "ast_hash": "43e3cf69bf5be1630f47368df64e4489",
+    "semantic_hash": "43e3cf69bf5be1630f47368df64e4489"
+  },
+  "Assets/Resources/MenuWoodTap.wav": {
+    "mtime": 1796230871.7824285,
+    "seen": 1797161228.109099,
+    "ast_hash": "f16629a50dfa922c9794806bcd5a263e",
+    "semantic_hash": "f16629a50dfa922c9794806bcd5a263e"
+  },
+  "Assets/Resources/ItemIcons/seed_pine.png": {
+    "mtime": 1797243728.1559606,
+    "seen": 1797243786.8874593,
+    "ast_hash": "6c9d54e7d2489b4bdb58f3c9859085cd",
+    "semantic_hash": "6c9d54e7d2489b4bdb58f3c9859085cd"
+  },
+  "Assets/Resources/ItemIcons/seed_pohon.png": {
+    "mtime": 1797243728.1371326,
+    "seen": 1797243786.8874593,
+    "ast_hash": "04ca87d469360e208c6ec8d345603330",
+    "semantic_hash": "04ca87d469360e208c6ec8d345603330"
+  },
+  "Assets/Resources/ItemIcons/seed_sawit.png": {
+    "mtime": 1797243728.1481566,
+    "seen": 1797243786.8874593,
+    "ast_hash": "951a8545af07718cc538c054c21c7db6",
+    "semantic_hash": "951a8545af07718cc538c054c21c7db6"
+  },
+  "Assets/2dAssets/icon_sprayer.png": {
+    "mtime": 1797238529.766536,
+    "seen": 1797243786.8874593,
+    "ast_hash": "59737e5134895f0cb862f07d4415431f",
+    "semantic_hash": "59737e5134895f0cb862f07d4415431f"
+  }
+}

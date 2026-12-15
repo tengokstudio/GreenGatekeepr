@@ -37,6 +37,14 @@ public class TreeVariant
     [Tooltip("Harga jual 1 komoditas di toko (koin).")]
     public int commodityPrice = 3;
 
+    public (string Id, string Name, int Price) HarvestItem => id switch
+    {
+        "tree_pohon" => GameItems.OakHarvest,
+        "tree_pine" => GameItems.PineHarvest,
+        "tree_sawit" => GameItems.PalmHarvest,
+        _ => default
+    };
+
     [Tooltip("Jumlah kayu yang didapat saat pohon ditebang.")]
     public int woodYield = 2;
 

@@ -170,9 +170,46 @@ public class TutorialQuestManager : MonoBehaviour
         if (roundedFillTex != null) { if (roundedFillSprite != null) Destroy(roundedFillSprite); Destroy(roundedFillTex); }
     }
 
-    public void RestoreStep(int savedStep)
+    public void CaptureProgress(SaveData data)
     {
-        CurrentStep = Mathf.Clamp(savedStep, StepOpenEdit, StepComplete);
+        data.tutorialStep = CurrentStep;
+        data.tutorialPestsSpawned = tutorialPestsSpawned;
+        data.hasTutorialTree = tutorialTree != null && tutorialTree.IsAlive;
+        if (data.hasTutorialTree) data.tutorialTreePosition = tutorialTree.transform.position;
+        foreach (PestEnemy pest in tutorialPests)
+            if (pest != null && (pest.IsAlive || pest.IsCorpse))
+                data.tutorialPests.Add(pest.Capture());
+    }
+
+    public void RestoreProgress(SaveData data)
+    {
+        CurrentStep = Mathf.Clamp(data.tutorialStep, StepOpenEdit, StepComplete);
+        tutorialPestsSpawned = data.tutorialPestsSpawned || CurrentStep > StepDefendPests;
+        if (data.hasTutorialTree && PestDefenseGame.Instance != null)
+        {
+            foreach (TreeDurability tree in PestDefenseGame.Instance.AllTrees)
+            {
+                if (tree == null || !tree.IsAlive || tree.transform.position != data.tutorialTreePosition) continue;
+                tutorialTree = tree;
+                break;
+            }
+        }
+        if (tutorialTree == null) tutorialTree = FindBestTutorialTree();
+
+        if (data.version >= 3 && data.tutorialPests != null)
+        {
+            foreach (PestSave pest in data.tutorialPests)
+                if (pest != null) SpawnSingleTutorialPest(0, pest);
+        }
+        else if (CurrentStep == StepDefendPests)
+        {
+            tutorialPestsSpawned = true;
+            // Day 1 only has tutorial pests. Recover missing loot without replaying those kills.
+            int defeated = Mathf.Clamp(data.pestsKilled, 0, 2);
+            int recovered = HasDecomposerActivity() ? defeated : Mathf.Min(defeated, CountCompostProgress());
+            for (int i = recovered; i < defeated; i++) SpawnTutorialCorpse(i);
+            for (int i = defeated; i < 2; i++) SpawnSingleTutorialPest(i);
+        }
         RefreshCard();
     }
 
@@ -271,7 +308,7 @@ public class TutorialQuestManager : MonoBehaviour
                 int compost = CountCompostProgress();
 
                 if (aliveTut == 0 && corpses == 0 && compost < 2 && !HasDecomposerActivity())
-                    SpawnSingleTutorialPest(0);
+                    SpawnTutorialCorpse(0);
 
                 if (aliveTut == 0 && (compost >= 2 || HasDecomposerActivity()))
                     AdvanceStep();
@@ -336,7 +373,12 @@ public class TutorialQuestManager : MonoBehaviour
         SpawnSingleTutorialPest(1);
     }
 
-    void SpawnSingleTutorialPest(int index)
+    void SpawnTutorialCorpse(int index)
+    {
+        SpawnSingleTutorialPest(index, recoverLoot: true);
+    }
+
+    void SpawnSingleTutorialPest(int index, PestSave state = null, bool recoverLoot = false)
     {
         PestSpawner spawner = GetSpawner();
         if (spawner == null) return;
@@ -350,7 +392,13 @@ public class TutorialQuestManager : MonoBehaviour
 
         float angle = (index == 0 ? 35f : 145f) * Mathf.Deg2Rad;
         Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 7.5f;
-        PestEnemy pest = spawner.SpawnTutorialPest(tutorialTree, center + offset);
+        if (recoverLoot)
+        {
+            Vector3 position = center + offset;
+            position.y = GridOverlay.SampleGroundHeight(position, position.y);
+            state = new PestSave { position = position, rotation = Quaternion.identity, corpse = true };
+        }
+        PestEnemy pest = spawner.SpawnTutorialPest(tutorialTree, center + offset, state);
         if (pest != null) tutorialPests.Add(pest);
     }
 
@@ -445,7 +493,7 @@ public class TutorialQuestManager : MonoBehaviour
             int target = day != null ? Mathf.Max(1, day.targetTrees) : 100;
 
             stepBadgeText.text = "FOREST GOAL";
-             headlineText.text = alive + " / " + target + " Mature Trees";
+             headlineText.text = alive + " / " + target + " Trees";
             bodyText.text = "Plant & protect trees before Day " + (day != null ? day.totalDays : 5) + " ends.";
             SetProgressBar(true, Mathf.Clamp01(alive / (float)target));
             return;
@@ -795,8 +843,8 @@ public class TutorialQuestManager : MonoBehaviour
                 }
                 else if (edit != null && edit.HasPlacementPreview && edit.ConfirmButton != null)
                 {
-                    target = (RectTransform)edit.ConfirmButton.transform;
-                    label = "Place";
+                    target = (RectTransform)(invOpen ? cachedInvUi.closeButton : edit.ConfirmButton).transform;
+                    label = invOpen ? "Close Bag" : "Place";
                 }
                 else if (sel != GameItems.SunLamp && cachedInvUi != null)
                 {
@@ -821,8 +869,8 @@ public class TutorialQuestManager : MonoBehaviour
                 }
                 else if (edit != null && edit.HasSeedPlacementPreview && edit.ConfirmButton != null)
                 {
-                    target = (RectTransform)edit.ConfirmButton.transform;
-                    label = "Plant";
+                    target = (RectTransform)(invOpen ? cachedInvUi.closeButton : edit.ConfirmButton).transform;
+                    label = invOpen ? "Close Bag" : "Plant";
                 }
                 else if (!GameItems.IsSeed(sel) && cachedInvUi != null)
                 {
@@ -1348,7 +1396,7 @@ public class TutorialQuestManager : MonoBehaviour
         Stretch((RectTransform)bLblObj.transform);
         stepBadgeText = bLblObj.GetComponent<TextMeshProUGUI>();
         stepBadgeText.font = UIFonts.Bold != null ? UIFonts.Bold : UIFonts.Body;
-        stepBadgeText.fontSize = 19;
+        stepBadgeText.fontSize = 20;
         stepBadgeText.characterSpacing = 2f;
         stepBadgeText.alignment = TextAlignmentOptions.Center;
         stepBadgeText.color = Color.white;
@@ -1376,7 +1424,7 @@ public class TutorialQuestManager : MonoBehaviour
         Stretch((RectTransform)sLblObj.transform);
         TextMeshProUGUI sLbl = sLblObj.GetComponent<TextMeshProUGUI>();
         sLbl.font = UIFonts.Bold != null ? UIFonts.Bold : UIFonts.Body;
-        sLbl.fontSize = 18;
+        sLbl.fontSize = 20;
         sLbl.alignment = TextAlignmentOptions.Center;
         sLbl.color = SkipInk;
         sLbl.text = "Skip";
@@ -1405,7 +1453,7 @@ public class TutorialQuestManager : MonoBehaviour
         bodyText.font = UIFonts.Body != null ? UIFonts.Body : UIFonts.Bold;
         bodyText.fontSize = 22;
         bodyText.enableAutoSizing = true;
-        bodyText.fontSizeMin = 18;
+        bodyText.fontSizeMin = 20;
         bodyText.fontSizeMax = 22;
         bodyText.lineSpacing = 4f;
         bodyText.alignment = TextAlignmentOptions.TopLeft;
@@ -1545,7 +1593,7 @@ public class TutorialQuestManager : MonoBehaviour
         calloutText.font = UIFonts.Bold != null ? UIFonts.Bold : UIFonts.Body;
         calloutText.fontSize = 22;
         calloutText.enableAutoSizing = true;
-        calloutText.fontSizeMin = 17;
+        calloutText.fontSizeMin = 20;
         calloutText.fontSizeMax = 22;
         calloutText.alignment = TextAlignmentOptions.Center;
         calloutText.color = Color.white;

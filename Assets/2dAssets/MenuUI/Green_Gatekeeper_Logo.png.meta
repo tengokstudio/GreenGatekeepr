@@ -113,10 +113,10 @@ TextureImporter:
       name: Green_Gatekeeper_Logo_0
       rect:
         serializedVersion: 2
-        x: 468
-        y: 189
-        width: 2153
-        height: 1080
+        x: 119
+        y: 8
+        width: 1619
+        height: 832
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

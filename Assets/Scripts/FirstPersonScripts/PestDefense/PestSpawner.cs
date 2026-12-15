@@ -92,9 +92,9 @@ public class PestSpawner : MonoBehaviour
     [Header("Variasi Hama")]
     public PestVariant[] variants =
     {
-        new PestVariant("Biasa", 1, 0.6f, 30f, 3.5f, 3f, 1f, 1, Color.white),
-        new PestVariant("Cepat", 3, 0.25f, 20f, 5.5f, 2f, 0.75f, 1, new Color(1f, 0.85f, 0.35f)),
-        new PestVariant("Raksasa", 4, 0.15f, 90f, 2.2f, 7f, 1.6f, 2, new Color(0.65f, 0.45f, 1f))
+        new PestVariant("Medium", 1, 0.6f, 100f, 3.5f, 3f, 1f, 1, Color.white),
+        new PestVariant("Small", 3, 0.25f, 75f, 5.5f, 2f, 0.75f, 1, new Color(1f, 0.85f, 0.35f)),
+        new PestVariant("Large", 4, 0.15f, 125f, 2.2f, 7f, 1.6f, 2, new Color(0.65f, 0.45f, 1f))
     };
 
     [Header("Events")]
@@ -140,6 +140,70 @@ public class PestSpawner : MonoBehaviour
     public float SpawningSecondsLeft => phase == Phase.Spawning ? Mathf.Max(0f, spawnDuration - phaseTimer) : 0f;
     public int SpawnedCount => spawnedCount;
 
+    public string SaveId => transform.parent != null ? transform.parent.name + "/" + name : name;
+
+    public NestSave Capture(int day)
+    {
+        bool sameDay = observedDay == day;
+        NestSave save = new NestSave
+        {
+            id = SaveId,
+            phase = sameDay ? phase : InitialPhase(day),
+            phaseTimer = sameDay ? phaseTimer : 0f,
+            nextSpawnTimer = sameDay ? nextSpawnTimer : 0f,
+            spawnedCount = spawnedCount
+        };
+        foreach (PestEnemy pest in alivePests)
+            if (pest != null && pest.IsAlive)
+                save.pests.Add(pest.Capture());
+        return save;
+    }
+
+    public void Restore(int day, float elapsed, NestSave save)
+    {
+        observedDay = day;
+        if (save == null)
+        {
+            // shortcut: legacy saves only have the day clock; elapsed spawn slots cannot be recovered.
+            BeginDay(day);
+            if (phase == Phase.Inactive) return;
+            if (elapsed < warningDuration)
+            {
+                phaseTimer = elapsed;
+                return;
+            }
+            phaseTimer = elapsed - warningDuration;
+            phase = phaseTimer < spawnDuration ? Phase.Spawning : Phase.Done;
+            float first = Mathf.Max(0.05f, firstSpawnDelay);
+            float interval = Mathf.Max(0.5f, spawnInterval);
+            nextSpawnTimer = phaseTimer < first
+                ? first - phaseTimer
+                : interval - Mathf.Repeat(phaseTimer - first, interval);
+            return;
+        }
+
+        phase = save.phase;
+        phaseTimer = save.phaseTimer;
+        nextSpawnTimer = save.nextSpawnTimer;
+        spawnedCount = save.spawnedCount;
+        if (save.pests == null) return;
+        for (int i = 0; i < save.pests.Count; i++)
+        {
+            PestSave state = save.pests[i];
+            if (state == null || pestPrefab == null) continue;
+            PestEnemy pest = Instantiate(pestPrefab, state.position, state.rotation, pestParent)
+                .GetComponent<PestEnemy>();
+            if (pest == null) continue;
+            pest.name = name + "_RestoredPest_" + (i + 1);
+            pest.maxLifetime = Mathf.Max(0f, pestLifetime);
+            if (state.variantIndex >= 0 && state.variantIndex < variants.Length)
+                pest.ApplyVariant(variants[state.variantIndex], state.variantIndex);
+            pest.Initialize(game);
+            pest.Restore(state);
+            alivePests.Add(pest);
+        }
+    }
+
     /// <summary>Jumlah hama yang masih hidup (mayat tidak dihitung).</summary>
     public int AliveCount
     {
@@ -164,9 +228,8 @@ public class PestSpawner : MonoBehaviour
             if (parent != null) pestParent = parent.transform;
         }
 
-        int day = DayCycleManager.Instance != null ? DayCycleManager.Instance.currentDay : 1;
-        observedDay = day;
-        BeginDay(day);
+        if (!SaveSystem.PendingLoad)
+            BeginDay(DayCycleManager.Instance != null ? DayCycleManager.Instance.currentDay : 1);
     }
 
     void Update()
@@ -174,14 +237,10 @@ public class PestSpawner : MonoBehaviour
         if (game == null) game = PestDefenseGame.Instance;
 
         // Edit mode mem-pause hama, jadi jadwal sarang juga pause.
-        if (game != null && game.EditMode) return;
+        if (SaveSystem.PendingLoad || (game != null && game.EditMode)) return;
 
         int day = DayCycleManager.Instance != null ? DayCycleManager.Instance.currentDay : observedDay;
-        if (day != observedDay)
-        {
-            observedDay = day;
-            BeginDay(day);
-        }
+        if (day != observedDay) BeginDay(day);
 
         float delta = Time.deltaTime;
         if (delta <= 0f) return;
@@ -217,19 +276,16 @@ public class PestSpawner : MonoBehaviour
 
     void BeginDay(int day)
     {
+        observedDay = day;
         phaseTimer = 0f;
         nextSpawnTimer = 0f;
-
-        if (activeFromDay > 0 && day < activeFromDay)
-        {
-            phase = Phase.Inactive;
-            return;
-        }
-
-        phase = Phase.Warning;
+        phase = InitialPhase(day);
+        if (phase == Phase.Inactive) return;
         Debug.Log("[PestSpawner] " + name + " mulai peringatan hama (hari " + day +
                   ", spawn dalam " + warningDuration + " detik).");
     }
+
+    Phase InitialPhase(int day) => day < activeFromDay ? Phase.Inactive : Phase.Warning;
 
     void BeginSpawning()
     {
@@ -257,7 +313,7 @@ public class PestSpawner : MonoBehaviour
             pest.maxLifetime = Mathf.Max(0f, pestLifetime);
 
             PestVariant variant = PickVariant(observedDay, Random.value);
-            if (variant != null) pest.ApplyVariant(variant);
+            if (variant != null) pest.ApplyVariant(variant, System.Array.IndexOf(variants, variant));
 
             alivePests.Add(pest);
             pest.Initialize(game);
@@ -266,7 +322,7 @@ public class PestSpawner : MonoBehaviour
     }
 
     /// <summary>Memunculkan 1 hama tutorial di Day 1 yang langsung mengincar pohon tutorial.</summary>
-    public PestEnemy SpawnTutorialPest(TreeDurability targetTree, Vector3 worldPosition)
+    public PestEnemy SpawnTutorialPest(TreeDurability targetTree, Vector3 worldPosition, PestSave state = null)
     {
         if (pestPrefab == null) return null;
         if (game == null) game = PestDefenseGame.Instance;
@@ -279,16 +335,17 @@ public class PestSpawner : MonoBehaviour
             ? Quaternion.LookRotation(look.normalized, Vector3.up)
             : Quaternion.identity;
 
-        GameObject pestObject = Instantiate(pestPrefab, spawnPos, rot, pestParent);
+        GameObject pestObject = Instantiate(pestPrefab, state != null ? state.position : spawnPos,
+            state != null ? state.rotation : rot, pestParent);
         pestObject.name = "TutorialPest_" + (++spawnedCount);
 
         PestEnemy pest = pestObject.GetComponent<PestEnemy>();
         if (pest != null)
         {
-            alivePests.Add(pest);
             pest.Initialize(game);
             pest.LockTutorialTarget(targetTree);
-            onSpawned?.Invoke(pest);
+            if (state != null) pest.Restore(state);
+            else onSpawned?.Invoke(pest);
         }
 
         return pest;

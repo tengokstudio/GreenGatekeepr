@@ -55,7 +55,8 @@ public class RunStats : MonoBehaviour
     public void EnsureSpeciesFromCatalog()
     {
         TreeCatalog catalog = FindFirstObjectByType<TreeCatalog>();
-        if (catalog == null || catalog.variants == null) return;
+        if (catalog == null) return;
+        catalog.EnsureDefaults();
 
         for (int i = 0; i < catalog.variants.Length; i++)
         {
@@ -65,8 +66,7 @@ public class RunStats : MonoBehaviour
             SpeciesCount existing = FindSpecies(variant.id);
             if (existing == null)
                 species.Add(new SpeciesCount(variant.id, variant.displayName, 0));
-            else if (string.IsNullOrEmpty(existing.displayName))
-                existing.displayName = variant.displayName;
+            else existing.displayName = variant.displayName;
         }
     }
 
@@ -129,6 +129,8 @@ public class RunStats : MonoBehaviour
         treesDestroyedByPests = Mathf.Max(0, destroyed);
 
         EnsureSpeciesFromCatalog();
+        foreach (SpeciesCount entry in species)
+            if (entry != null) entry.count = 0;
         if (savedSpecies == null) return;
 
         for (int i = 0; i < savedSpecies.Length; i++)

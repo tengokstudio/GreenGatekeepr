@@ -43,6 +43,7 @@ public class InventorySystem : MonoBehaviour
 
     [Header("Item Catalog")]
     public InventoryItemDefinition[] itemDefinitions;
+    [SerializeField] Sprite sprayerIcon;
 
     [Header("Starting Items (test)")]
     public StartingItem[] startingItems;
@@ -92,14 +93,40 @@ public class InventorySystem : MonoBehaviour
 
         AddIfMissing(list, GameItems.Twig, "Ranting", new Color(0.55f, 0.4f, 0.22f), 40);
         AddIfMissing(list, GameItems.RottenWood, "Kayu Busuk", new Color(0.35f, 0.27f, 0.16f), 30);
+        AddIfMissing(list, GameItems.Sprayer, "Sprayer", new Color(0.42f, 0.62f, 0.42f), 1);
+        AddHarvestDefinition(list, GameItems.GetahPohon, GameItems.OakHarvest, "IconAcorn");
+        AddHarvestDefinition(list, GameItems.GetahPinus, GameItems.PineHarvest, "IconPineCone");
+        AddHarvestDefinition(list, GameItems.NiraSawit, GameItems.PalmHarvest, "IconSeed");
 
         for (int i = 0; i < list.Count; i++)
         {
-            if (list[i] != null && list[i].icon == null && !string.IsNullOrEmpty(list[i].id))
-                list[i].icon = Resources.Load<Sprite>("ItemIcons/" + list[i].id);
+            InventoryItemDefinition item = list[i];
+            if (item == null || string.IsNullOrEmpty(item.id)) continue;
+            if (item.id == GameItems.Sprayer && sprayerIcon != null) item.icon = sprayerIcon;
+            if (item.icon == null)
+            {
+                Sprite icon = Resources.Load<Sprite>("ItemIcons/" + item.id);
+                if (icon != null) item.icon = icon;
+            }
+            item.displayName = Localization.ToEnglish(item.displayName);
         }
 
         itemDefinitions = list.ToArray();
+    }
+
+    static void AddHarvestDefinition(List<InventoryItemDefinition> list, string sapId,
+        (string Id, string Name, int Price) harvest, string iconName)
+    {
+        var sap = list.Find(item => item != null && item.id == sapId);
+        AddIfMissing(list, harvest.Id, harvest.Name, sap != null ? sap.color : Color.white, 40);
+        var produce = list.Find(item => item != null && item.id == harvest.Id);
+
+        // The original produce sprites are already serialized on the sap definitions.
+        if (sap != null && sap.icon != null && sap.icon.name == iconName)
+            produce.icon = sap.icon;
+
+        Sprite sapIcon = Resources.Load<Sprite>("ItemIcons/" + sapId);
+        if (sap != null && sapIcon != null) sap.icon = sapIcon;
     }
 
     static void AddIfMissing(List<InventoryItemDefinition> list, string id, string name,
@@ -120,7 +147,17 @@ public class InventorySystem : MonoBehaviour
     void Start()
     {
         ApplyStartingItems();
+        EnsureSprayer();
     }
+
+    internal bool EnsureSprayer()
+    {
+        return UsedSlots < SlotCount &&
+            CountItem(GameItems.Sprayer) == 0 &&
+            AddItem(GameItems.Sprayer);
+    }
+
+    internal void NotifyEquipmentChanged() => OnChanged?.Invoke();
 
     void ApplyStartingItems()
     {
@@ -185,6 +222,39 @@ public class InventorySystem : MonoBehaviour
 
         EnsureSlots();
 
+        int remaining = AddToSlots(id, amount, definition);
+        bool added = remaining < amount;
+        if (added) OnChanged?.Invoke();
+
+        if (remaining > 0)
+            Debug.LogWarning("[Inventory] Penuh, " + remaining + " item '" + id + "' tidak masuk.");
+
+        return added;
+    }
+
+    public bool TryAddOneOfEach(params string[] ids)
+    {
+        EnsureSlots();
+        int freeSlots = slots.Count - UsedSlots;
+        var definitions = new InventoryItemDefinition[ids.Length];
+        for (int i = 0; i < ids.Length; i++)
+        {
+            string id = ids[i];
+            InventoryItemDefinition definition = GetDefinition(id);
+            if (definition == null || Array.IndexOf(ids, id) != i) return false;
+            definitions[i] = definition;
+            int maxStack = Mathf.Max(1, definition.maxStack);
+            if (!slots.Exists(slot => !slot.IsEmpty && slot.itemId == id && slot.amount < maxStack) &&
+                --freeSlots < 0) return false;
+        }
+
+        for (int i = 0; i < ids.Length; i++) AddToSlots(ids[i], 1, definitions[i]);
+        OnChanged?.Invoke();
+        return true;
+    }
+
+    int AddToSlots(string id, int amount, InventoryItemDefinition definition)
+    {
         int remaining = amount;
         int maxStack = Mathf.Max(1, definition.maxStack);
 
@@ -211,13 +281,7 @@ public class InventorySystem : MonoBehaviour
             remaining -= add;
         }
 
-        bool added = remaining < amount;
-        if (added) OnChanged?.Invoke();
-
-        if (remaining > 0)
-            Debug.LogWarning("[Inventory] Penuh, " + remaining + " item '" + id + "' tidak masuk.");
-
-        return added;
+        return remaining;
     }
 
     public bool RemoveItem(string id, int amount = 1)
@@ -238,7 +302,7 @@ public class InventorySystem : MonoBehaviour
             if (slot.amount <= 0) slot.Clear();
         }
 
-        OnChanged?.Invoke();
+        if (!EnsureSprayer()) OnChanged?.Invoke();
         return true;
     }
 

@@ -168,7 +168,7 @@ public static class GameplayUISkinSetup
             labelRect.anchorMax = new Vector2(1f, 0f);
             labelRect.pivot = new Vector2(0.5f, 0f);
             labelRect.anchoredPosition = new Vector2(0f, 18f);
-            labelRect.sizeDelta = new Vector2(-40f, 24f);
+            labelRect.sizeDelta = new Vector2(-20f, 24f);
 
             var count = root.transform.Find("Count").GetComponent<TMP_Text>();
             count.color = ink;
@@ -421,8 +421,8 @@ public static class GameplayUISkinSetup
         var inv = Object.FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
         foreach (var def in inv.itemDefinitions)
         {
-            string name = def.id == "seed_pohon" ? "IconAcorn" : def.id == "seed_pine" ? "IconPineCone" :
-                def.id == "seed_sawit" ? "IconSeed" : def.id == "fertilizer" ? "IconFertilizer" :
+            string name = def.id == GameItems.GetahPohon ? "IconAcorn" : def.id == GameItems.GetahPinus ? "IconPineCone" :
+                def.id == GameItems.NiraSawit ? "IconSeed" : def.id == "fertilizer" ? "IconFertilizer" :
                 def.id == "watering_can" ? "IconWateringCan" : def.id == "sun_lamp" ? "IconSunLamp" : null;
             if (name != null && sprites.ContainsKey(name)) def.icon = sprites[name];
         }

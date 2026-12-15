@@ -22,6 +22,7 @@ public class InventoryUI : MonoBehaviour
     public RectTransform content;
     public TextMeshProUGUI capacityText;
     public TextMeshProUGUI tabLabel;
+    public TextMeshProUGUI itemDetails;
     [SerializeField] GameObject slotPrefab;
 
     [Header("Buttons")]
@@ -49,7 +50,9 @@ public class InventoryUI : MonoBehaviour
     Vector2 closedPosition;
     Vector2 openPosition;
     int selectedIndex = -1;
+    bool showDetails;
     bool subscribed;
+    MobileAttackInput sprayer;
 
     class SlotView
     {
@@ -170,6 +173,8 @@ public class InventoryUI : MonoBehaviour
         if (!IsOpen) return;
 
         IsOpen = false;
+        showDetails = false;
+        RefreshDetails();
         if (tabLabel != null) tabLabel.text = "<";
         AudioManager.PlayPanelClose();
     }
@@ -189,8 +194,10 @@ public class InventoryUI : MonoBehaviour
 
         selectedIndex = index;
         SelectedItemId = slot.itemId;
+        showDetails = true;
         AudioManager.PlayTap();
         RefreshSelection();
+        RefreshDetails();
         OnSelectionChanged?.Invoke(SelectedItemId);
     }
 
@@ -200,7 +207,9 @@ public class InventoryUI : MonoBehaviour
 
         selectedIndex = -1;
         SelectedItemId = null;
+        showDetails = false;
         RefreshSelection();
+        RefreshDetails();
         OnSelectionChanged?.Invoke(null);
     }
 
@@ -239,6 +248,35 @@ public class InventoryUI : MonoBehaviour
                 ? (i == selectedIndex ? new Color(0.70f, 1f, 0.55f, 1f) : Color.white)
                 : (i == selectedIndex ? SelectedSlotColor : SlotColor);
         }
+    }
+
+    void RefreshDetails()
+    {
+        if (itemDetails == null) return;
+        bool valid = IsOpen && showDetails && inventory != null &&
+                     selectedIndex >= 0 && selectedIndex < inventory.Slots.Count;
+        InventorySlot slot = valid ? inventory.Slots[selectedIndex] : null;
+        itemDetails.transform.parent.gameObject.SetActive(
+            slot != null && !slot.IsEmpty && slot.itemId == SelectedItemId);
+        if (!itemDetails.gameObject.activeInHierarchy) return;
+
+        InventoryItemDefinition definition = inventory.GetDefinition(slot.itemId);
+        string name = definition != null ? definition.displayName : slot.itemId;
+        string value;
+        switch (slot.itemId)
+        {
+            case GameItems.WateringCan:
+                value = "Level " + (WateringCanSupply.Instance?.Level ?? 1);
+                break;
+            case GameItems.Sprayer:
+                if (sprayer == null) sprayer = FindFirstObjectByType<MobileAttackInput>(FindObjectsInactive.Include);
+                value = "Level " + (sprayer != null ? sprayer.Level : 1);
+                break;
+            default:
+                value = "×" + slot.amount;
+                break;
+        }
+        itemDetails.text = "<b>" + name + "  " + value + "</b>\n" + GameItems.GetUse(slot.itemId);
     }
 
     // ------------------------------------------------------------------
@@ -408,6 +446,7 @@ public class InventoryUI : MonoBehaviour
         }
 
         RefreshSelection();
+        RefreshDetails();
     }
 
     // ------------------------------------------------------------------

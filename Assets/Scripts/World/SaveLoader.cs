@@ -61,7 +61,8 @@ public class SaveLoader : MonoBehaviour
                 for (int i = 0; i < data.inventory.Count; i++)
                 {
                     InventoryItemSave item = data.inventory[i];
-                if (item == null || string.IsNullOrEmpty(item.id) || item.amount <= 0 || item.id == "special_spray") continue;
+                    if (item == null || string.IsNullOrEmpty(item.id) || item.amount <= 0 || item.id == "special_spray") continue;
+                    if (item.id == GameItems.Sprayer) continue;
                     inventory.AddItem(item.id, item.amount);
                 }
             }
@@ -86,15 +87,23 @@ public class SaveLoader : MonoBehaviour
 
         MobileAttackInput weapon = Object.FindFirstObjectByType<MobileAttackInput>(FindObjectsInactive.Include);
         if (weapon != null) weapon.SetLevel(data.version < 2 && data.weaponLevel >= 2 ? data.weaponLevel + 1 : data.weaponLevel);
+        if (inventory != null) inventory.EnsureSprayer();
 
         PestDefenseGame game = PestDefenseGame.Instance;
         if (game != null) game.SetSessionKills(data.pestsKilled);
 
         RestorePlantedTrees(data, game);
 
+        foreach (PestSpawner spawner in Object.FindObjectsByType<PestSpawner>(FindObjectsSortMode.None))
+        {
+            NestSave saved = data.nests?.Find(n => n != null && n.id == spawner.SaveId);
+            spawner.Restore(day != null ? day.currentDay : data.day,
+                day != null ? day.dayElapsed : data.dayElapsed, saved);
+        }
+
         TutorialQuestManager tutorial = TutorialQuestManager.Instance;
         if (tutorial == null) tutorial = Object.FindFirstObjectByType<TutorialQuestManager>(FindObjectsInactive.Include);
-        if (tutorial != null) tutorial.RestoreStep(data.tutorialStep);
+        if (tutorial != null) tutorial.RestoreProgress(data);
         if (data.introDialogueSeen || data.day > 1 || data.tutorialStep > 0)
             DialogueBoxUI.MarkIntroSeen();
 
@@ -175,6 +184,8 @@ public class SaveLoader : MonoBehaviour
             growth.neglectTimer = Mathf.Max(0f, saved.neglectTimer);
             growth.commodityTimer = Mathf.Max(0f, saved.commodityTimer);
             if (saved.rotten) growth.Rot();
+            growth.harvestTimer = Mathf.Clamp(saved.harvestTimer, 0f, TreeGrowth.HarvestInterval);
+            growth.contagionTimer = Mathf.Clamp(saved.contagionTimer, 0f, TreeGrowth.ContagionInterval);
 
             if (game != null) game.RegisterTree(tree);
         }
@@ -205,6 +216,8 @@ public class TreeSave
     public bool rotten;
     public float neglectTimer;
     public float commodityTimer;
+    public float harvestTimer;
+    public float contagionTimer;
 }
 
 [System.Serializable]
@@ -226,6 +239,31 @@ public class BoxSave
 }
 
 [System.Serializable]
+public class PestSave
+{
+    public int variantIndex = -1;
+    public Vector3 position;
+    public Quaternion rotation;
+    public float health;
+    public float age;
+    public int treesEaten;
+    public float attackDelay;
+    public bool corpse;
+    public float corpseAge;
+}
+
+[System.Serializable]
+public class NestSave
+{
+    public string id;
+    public PestSpawner.Phase phase;
+    public float phaseTimer;
+    public float nextSpawnTimer;
+    public int spawnedCount;
+    public List<PestSave> pests = new List<PestSave>();
+}
+
+[System.Serializable]
 public class SaveData
 {
     public List<BoxSave> boxes = new List<BoxSave>();
@@ -244,6 +282,11 @@ public class SaveData
     public int treesDestroyedByPests;
     public int tutorialStep;
     public bool introDialogueSeen;
+    public bool tutorialPestsSpawned;
+    public bool hasTutorialTree;
+    public Vector3 tutorialTreePosition;
+    public List<PestSave> tutorialPests = new List<PestSave>();
+    public List<NestSave> nests = new List<NestSave>();
     public long savedAtTicks;
 
     public List<InventoryItemSave> inventory = new List<InventoryItemSave>();
@@ -330,7 +373,7 @@ public static class SaveSystem
         }
 
         data.completed = completed;
-        data.version = 2;
+        data.version = 3;
         data.challengeWon = completed && GameFlowManager.Instance != null && GameFlowManager.Instance.won;
         data.savedAtTicks = System.DateTime.UtcNow.Ticks;
 
@@ -379,7 +422,7 @@ public static class SaveSystem
             for (int i = 0; i < slots.Count; i++)
             {
                 InventorySlot slot = slots[i];
-                if (slot == null || slot.IsEmpty) continue;
+                if (slot == null || slot.IsEmpty || slot.itemId == GameItems.Sprayer) continue;
                 data.inventory.Add(new InventoryItemSave { id = slot.itemId, amount = slot.amount });
             }
         }
@@ -428,7 +471,9 @@ public static class SaveSystem
                     immuneTimer = tree.immuneTimer,
                     rotten = tree.rotten,
                     neglectTimer = growth != null ? growth.neglectTimer : 0f,
-                    commodityTimer = growth != null ? growth.commodityTimer : 0f
+                    commodityTimer = growth != null ? growth.commodityTimer : 0f,
+                    harvestTimer = growth != null ? growth.harvestTimer : 0f,
+                    contagionTimer = growth != null ? growth.contagionTimer : 0f
                 });
             }
         }
@@ -467,7 +512,9 @@ public static class SaveSystem
 
         TutorialQuestManager tutorial = TutorialQuestManager.Instance;
         if (tutorial == null) tutorial = Object.FindFirstObjectByType<TutorialQuestManager>(FindObjectsInactive.Include);
-        if (tutorial != null) data.tutorialStep = tutorial.CurrentStep;
+        if (tutorial != null) tutorial.CaptureProgress(data);
+        foreach (PestSpawner spawner in Object.FindObjectsByType<PestSpawner>(FindObjectsSortMode.None))
+            data.nests.Add(spawner.Capture(data.day));
         data.introDialogueSeen = DialogueBoxUI.IntroSeen;
 
         return data;

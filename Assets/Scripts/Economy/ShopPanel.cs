@@ -118,6 +118,7 @@ public class ShopPanel : MonoBehaviour
             var water = WateringCanSupply.Ensure();
             water.SetLevel(water.Level + 1);
         }
+        if (inventory != null) inventory.NotifyEquipmentChanged();
         AudioManager.Play(AudioManager.ShopCoin, 0.85f);
         ShowMessage("Kapasitas meningkat (-" + price + " koin).",
             new Color(0.11f, 0.44f, 0.20f, 1f));
@@ -372,6 +373,11 @@ public class ShopPanel : MonoBehaviour
             }
         }
 
+        AddSellRow(GameItems.OakHarvest.Id, GameItems.OakHarvest.Name, GameItems.OakHarvest.Price, index++);
+        AddSellRow(GameItems.PineHarvest.Id, GameItems.PineHarvest.Name, GameItems.PineHarvest.Price, index++);
+        AddSellRow(GameItems.PalmHarvest.Id, GameItems.PalmHarvest.Name, GameItems.PalmHarvest.Price, index++);
+        AddSellRow(GameItems.Wood, "Wood", 12, index);
+
         built = true;
     }
 
@@ -415,8 +421,11 @@ public class ShopPanel : MonoBehaviour
             accent = go.transform.Find("Accent").GetComponent<Image>() };
         row.accent.color = ItemColor(itemId);
         var icon = go.transform.Find("Icon").GetComponent<Image>();
-        var definition = inventory != null ? inventory.GetDefinition(itemId) : null;
+        string iconItemId = itemId == AmmoUpgradeId ? GameItems.Sprayer
+            : itemId == WaterUpgradeId ? GameItems.WateringCan : itemId;
+        var definition = inventory != null ? inventory.GetDefinition(iconItemId) : null;
         icon.sprite = definition != null ? definition.icon : null;
+        if (IsUpgrade(row)) icon.preserveAspect = true;
         icon.color = icon.sprite != null ? Color.white : ItemColor(itemId);
         if (!buy && sellButtonSprite != null) row.button.image.sprite = sellButtonSprite;
         row.button.image.color = row.button.image.sprite != null ? Color.white : (buy ? BuyColor : SellColor);
@@ -1006,7 +1015,7 @@ public class ShopPanel : MonoBehaviour
         lblRect.offsetMax = new Vector2(-10f, -4f);
         TextMeshProUGUI lbl = lblRect.gameObject.AddComponent<TextMeshProUGUI>();
         lbl.font = UIFonts.Bold;
-        lbl.fontSize = 17;
+        lbl.fontSize = 20;
         lbl.alignment = TextAlignmentOptions.Center;
         lbl.color = Color.white;
         lbl.text = "Re-enable Confirm";
