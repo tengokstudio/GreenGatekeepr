@@ -691,12 +691,10 @@ public static class TreeCareSetup
         care.messageText = message;
         care.fertilizerButton = fertilizerButton;
         care.waterButton = waterButton;
-        care.lampButton = null;
         care.closeButton = closeButton;
         care.blockerButton = blockerButton;
         care.fertilizerLabel = fertilizerLabel;
         care.waterLabel = waterLabel;
-        care.lampLabel = null;
 
         UnityEventTools.AddPersistentListener(waterButton.onClick, care.ApplyWater);
         UnityEventTools.AddPersistentListener(fertilizerButton.onClick, care.ApplyFertilizer);

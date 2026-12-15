@@ -49,6 +49,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
     Animator animator;
     float animationRate = 1f;
     int lootAmount = 1;
+    int variantIndex = -1;
 
     PestDefenseGame game;
     TreeDurability target;
@@ -85,7 +86,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
     public void LockTutorialTarget(TreeDurability targetTree)
     {
         lockedTarget = targetTree;
-        maxHealth = 24f;
+        maxHealth = 3 * MobileAttackInput.Damage;
         currentHealth = maxHealth;
         damagePerBite = 0.6f;
         attackInterval = 1.2f;
@@ -106,13 +107,13 @@ public class PestEnemy : MonoBehaviour, IDamageable
     }
 
     /// <summary>Dipanggil PestSpawner tepat setelah Instantiate.</summary>
-    public void ApplyVariant(PestVariant variant)
+    public void ApplyVariant(PestVariant variant, int index)
     {
         // Animasi jalan ikut kecepatan relatif terhadap hama biasa (nilai prefab).
         if (moveSpeed > 0f) animationRate = variant.speed / moveSpeed;
 
-        maxHealth = variant.health;
-        currentHealth = variant.health;
+        variantIndex = index;
+        maxHealth = currentHealth = variant.health;
         moveSpeed = variant.speed;
         damagePerBite = variant.damage;
         lootAmount = Mathf.Max(1, variant.loot);
@@ -127,6 +128,41 @@ public class PestEnemy : MonoBehaviour, IDamageable
         }
     }
 
+    public PestSave Capture()
+    {
+        return new PestSave
+        {
+            position = transform.position,
+            rotation = dead ? corpseStartRotation : transform.rotation,
+            health = currentHealth,
+            age = aliveTime,
+            treesEaten = treesEaten,
+            attackDelay = Mathf.Max(0f, nextAttackTime - Time.time),
+            corpse = IsCorpse,
+            corpseAge = corpseAge,
+            variantIndex = variantIndex
+        };
+    }
+
+    public void Restore(PestSave save)
+    {
+        currentHealth = save.health;
+        aliveTime = save.age;
+        treesEaten = save.treesEaten;
+        nextAttackTime = Time.time + save.attackDelay;
+        if (!save.corpse) return;
+
+        dead = true;
+        corpseAge = save.corpseAge;
+        corpseStartRotation = transform.rotation;
+        Vector3 scale = transform.localScale;
+        transform.localScale = new Vector3(scale.x * 1.2f, scale.y * 0.4f, scale.z * 1.2f);
+        transform.rotation *= Quaternion.Euler(0f, 0f, 12f);
+        if (animator != null) animator.speed = 0f;
+        if (game != null) game.UnregisterPest(this);
+        CreateMarker();
+    }
+
     public void Initialize(PestDefenseGame owner)
     {
         game = owner;
@@ -136,11 +172,11 @@ public class PestEnemy : MonoBehaviour, IDamageable
     void Start()
     {
         if (game == null) game = PestDefenseGame.Instance;
-        if (game != null) game.RegisterPest(this);
+        if (game != null && IsAlive) game.RegisterPest(this);
         if (switcher == null) switcher = FindFirstObjectByType<CameraSwitcher>();
 
         IgnorePlayerCollision();
-        PickTarget();
+        if (IsAlive) PickTarget();
     }
 
     void IgnorePlayerCollision()
@@ -565,7 +601,7 @@ public class PestEnemy : MonoBehaviour, IDamageable
         var text = WorldTextView.Spawn("PickupMarker", null, markerBasePosition);
         if (text == null) return;
         marker = text.gameObject;
-        text.text = "AMBIL";
+        text.text = "TAKE";
         text.color = new Color(1f, 0.92f, 0.35f);
         var diamond = marker.transform.Find("Diamond").gameObject;
         Renderer diamondRenderer = diamond.GetComponent<Renderer>();

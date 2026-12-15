@@ -66,14 +66,16 @@ public class Localization : MonoBehaviour
         "Jual pupuk & komoditas hasil pohon dewasa.", "Sell fertilizer and goods from mature trees.",
         "Pilih bibit untuk ditanam, atau jual hasil panen.", "Pick seeds to plant, or sell your harvest.",
         "Upgrade Peluru", "Ammo Upgrade", "Level maksimum", "Max level", "peluru", "ammo",
+        "Kapasitas", "Capacity", "Kapasitas maksimum:", "Max capacity:",
+        "Kapasitas meningkat", "Capacity increased",
         "Koin tidak cukup.", "Not enough coins.",
         "Membeli", "Bought", "Menjual", "Sold", "untuk dijual", "to sell", "Tidak ada", "No",
         "Pupuk (kebal hama)", "Fertilizer (pest immunity)",
 
         // Item dan pohon
         "Bibit Pohon", "Oak Seed", "Bibit Pinus", "Pine Seed", "Bibit Sawit", "Palm Seed",
-        "Pohon Pinus", "Pine Tree", "Pohon Sawit", "Palm Tree", "Getah Pohon", "Tree Sap",
-        "Getah Pinus", "Pine Resin", "Nira Sawit", "Palm Sap", "Lampu Matahari", "Sun Lamp",
+        "Pohon Pinus", "Pine Tree", "Pohon Sawit", "Palm Tree", "Getah Pohon", "Oak Sap",
+        "Getah Pinus", "Pine Sap", "Nira Sawit", "Palm Sap", "Lampu Matahari", "Sun Lamp",
         "Penyiram", "Watering Can", "Mayat Hama", "Pest Corpse", "Kayu Busuk", "Rotten Wood",
         "Ranting", "Twig", "Kayu", "Wood", "Bibit", "Seed", "Pupuk", "Fertilizer", "Pohon", "Tree",
 

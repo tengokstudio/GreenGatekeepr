@@ -6,7 +6,6 @@ using UnityEngine.UI;
 /// [General] Panel perawatan pohon. Terbuka saat bibit/tunas di-tap.
 /// Dua tombol: Siram (wajib, memakai Penyiram permanen) dan Pupuk (opsional,
 /// mempercepat tumbuh + menambah HP, hanya saat belum dewasa).
-/// Lampu Matahari tidak dipakai di sini — ia dipasang di grid saat edit mode.
 /// Panel tidak memakai layar dim; ada blocker transparan full screen supaya tap
 /// di luar panel menutup panel dan tidak tembus ke dunia.
 /// </summary>
@@ -28,14 +27,14 @@ public class TreeCarePanel : MonoBehaviour
     [Header("Buttons")]
     public Button fertilizerButton;
     public Button waterButton;
-    public Button lampButton;
     public Button closeButton;
     public Button blockerButton;
+    public Button harvestButton;
+    public Sprite harvestMarkerSprite;
 
     [Header("Button Labels")]
     public TextMeshProUGUI fertilizerLabel;
     public TextMeshProUGUI waterLabel;
-    public TextMeshProUGUI lampLabel;
 
     public TreeGrowth CurrentTree { get; private set; }
     public bool IsOpen => root != null && root.activeSelf;
@@ -125,10 +124,15 @@ public class TreeCarePanel : MonoBehaviour
     public void ApplyFertilizer() => Apply(TreeCareType.Fertilizer);
     public void ApplyWater() => Apply(TreeCareType.Water);
 
-    [System.Obsolete("Lampu dipasang di grid, bukan dipakai di panel perawatan.")]
-    public void ApplyLamp()
+    public void Harvest()
     {
-        ShowMessage("Lampu Matahari dipasang di grid saat edit mode.", new Color(0.57f, 0.34f, 0.05f, 1f));
+        if (CurrentTree == null) return;
+        TreeCareResult result = CurrentTree.Harvest();
+        if (!result.success) AudioManager.PlayError();
+        ShowMessage(result.message, result.success
+            ? new Color(0.11f, 0.44f, 0.20f, 1f)
+            : new Color(0.66f, 0.18f, 0.14f, 1f));
+        Refresh();
     }
 
     void Apply(TreeCareType type)
@@ -163,16 +167,23 @@ public class TreeCarePanel : MonoBehaviour
         TreeVariant variant = growth.variant;
 
         if (titleText != null)
-            titleText.text = variant != null ? variant.displayName : "Pohon";
+        {
+            string title = variant == null ? "Tree" :
+                variant.id == "tree_pohon" && variant.displayName == "Pohon"
+                    ? "Oak Tree" : Localization.ToEnglish(variant.displayName);
+            if (growth.tree != null && growth.tree.IsImmune)
+                title += " (pest immune " + FormatSeconds(growth.tree.immuneTimer) + ")";
+            titleText.text = title;
+        }
 
         if (stageText != null)
         {
             if (growth.IsMature)
             {
-                stageText.text = growth.tree.IsImmune
-                    ? "Pohon dewasa  -  kebal hama " + Mathf.CeilToInt(growth.tree.immuneTimer) + " detik"
-                    : "Pohon dewasa  -  panen otomatis tiap " +
-                      Mathf.RoundToInt(growth.commodityInterval) + " detik";
+                stageText.text = growth.CanProduce
+                    ? "Mature tree - " + Localization.ToEnglish(variant.commodityName) + " in " +
+                      FormatSeconds(Mathf.Max(1f, growth.commodityInterval) - growth.commodityTimer)
+                    : "Mature tree";
             }
             else if (growth.IsGrowing)
             {
@@ -195,11 +206,23 @@ public class TreeCarePanel : MonoBehaviour
             bool can = inventory != null && inventory.CountItem(GameItems.WateringCan) > 0;
 
             WateringCanSupply supply = WateringCanSupply.Ensure();
-            string water = supply != null ? supply.Label + " air" : "tidak diketahui";
+            bool showHarvest = growth.CanProduce && variant.HarvestItem.Id != null;
+            string water = supply != null ? supply.Label : "tidak diketahui";
+            if (supply != null && !showHarvest) water += " air";
+            string separator = showHarvest ? " | " : "   |   ";
 
             toolsText.text = "Penyiram: " + (can ? water : "TIDAK ADA") +
-                             "   |   Pupuk: " + fertilizer +
-                             "   |   Isi air: tap kolam";
+                             separator + "Pupuk: " + fertilizer;
+            if (showHarvest)
+            {
+                toolsText.text += separator + "Harvest " + variant.HarvestItem.Name +
+                                  (growth.HarvestReady ? " ready" : " in " +
+                                   FormatSeconds(TreeGrowth.HarvestInterval - growth.harvestTimer));
+            }
+            else if (!growth.IsMature)
+            {
+                toolsText.text += "   |   Isi air: tap kolam";
+            }
         }
 
         WateringCanSupply waterSupply = WateringCanSupply.Ensure();
@@ -211,7 +234,17 @@ public class TreeCarePanel : MonoBehaviour
             growth.waterApplied, growth.IsGrowing || growth.IsMature || !hasWater);
         SetButton(fertilizerButton, fertilizerLabel, "PUPUK",
             growth.tree != null && growth.tree.IsImmune, false);
-        SetButton(lampButton, lampLabel, "LAMPU", true, true);
+        if (harvestButton != null)
+        {
+            harvestButton.gameObject.SetActive(growth.IsMature && !growth.IsRotten);
+            harvestButton.interactable = growth.HarvestReady;
+        }
+    }
+
+    static string FormatSeconds(float remaining)
+    {
+        int seconds = Mathf.Max(0, Mathf.CeilToInt(remaining));
+        return seconds + (seconds == 1 ? " second" : " seconds");
     }
 
     static void SetButton(Button button, TMP_Text label, string baseLabel, bool applied, bool locked)

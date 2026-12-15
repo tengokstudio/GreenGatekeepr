@@ -48,7 +48,7 @@ public class TreeGrowth : MonoBehaviour
 
     [Header("Busuk")]
     public float neglectTimer;
-    float contagionTimer;
+    internal float contagionTimer;
 
     public bool IsRotten => tree != null && tree.rotten;
 
@@ -75,6 +75,11 @@ public class TreeGrowth : MonoBehaviour
 
     [Tooltip("Timer internal, jangan diubah manual.")]
     public float commodityTimer;
+    public const float HarvestInterval = 90f;
+    internal float harvestTimer;
+    internal bool CanProduce => IsMature && tree != null && tree.IsAlive && !IsRotten &&
+                       variant != null && !string.IsNullOrEmpty(variant.commodityItemId);
+    public bool HarvestReady => CanProduce && variant.HarvestItem.Id != null && harvestTimer >= HarvestInterval;
 
     [Tooltip("Tinggi teks popup hasil panen di atas pohon.")]
     public float popupHeight = 7.4f;
@@ -89,6 +94,7 @@ public class TreeGrowth : MonoBehaviour
     TMPro.TextMeshPro label;
     GameObject labelObject;
     SpriteRenderer waterIcon;
+    SpriteRenderer harvestMarker;
     float nextLabelRefresh;
     float matureAt = -1f;
     float baseMaxHealth;
@@ -178,6 +184,8 @@ public class TreeGrowth : MonoBehaviour
                 DestroyLabel();
 
             TickCommodity();
+            if (CanProduce && harvestTimer < HarvestInterval)
+                harvestTimer = Mathf.Min(HarvestInterval, harvestTimer + Time.deltaTime);
             return;
         }
 
@@ -197,11 +205,52 @@ public class TreeGrowth : MonoBehaviour
 
     void LateUpdate()
     {
-        if (labelObject == null || tree == null) return;
+        if (tree == null) return;
+        UpdateHarvestMarker();
+        if (labelObject == null) return;
         float bob = (!IsMature && !waterApplied) || IsRotten
             ? Mathf.Sin(Time.unscaledTime * 3.8f) * 0.16f
             : 0f;
         labelObject.transform.position = tree.transform.position + Vector3.up * (labelHeight + bob);
+    }
+
+    void UpdateHarvestMarker()
+    {
+        if (!HarvestReady)
+        {
+            if (harvestMarker != null) harvestMarker.enabled = false;
+            return;
+        }
+        Camera camera = Camera.main;
+        if (camera == null) return;
+
+        if (harvestMarker == null)
+        {
+            TreeCarePanel panel = TreeCarePanel.Instance;
+            if (panel == null || panel.harvestMarkerSprite == null) return;
+            GameObject marker = new GameObject("HarvestReady");
+            marker.transform.SetParent(transform, false);
+            harvestMarker = marker.AddComponent<SpriteRenderer>();
+            harvestMarker.sprite = panel.harvestMarkerSprite;
+            harvestMarker.sortingOrder = 8;
+            marker.transform.localScale = Vector3.one * 0.12f;
+        }
+        harvestMarker.enabled = true;
+        harvestMarker.transform.SetPositionAndRotation(
+            transform.position + Vector3.up * (labelHeight + 0.5f), camera.transform.rotation);
+    }
+
+    public TreeCareResult Harvest()
+    {
+        if (!HarvestReady) return new TreeCareResult(false, "Harvest is not ready.");
+        var harvest = variant.HarvestItem;
+        InventorySystem inventory = InventorySystem.Instance;
+        if (inventory == null || !inventory.AddItem(harvest.Id))
+            return new TreeCareResult(false, "Inventory full. Harvest is still ready.");
+
+        harvestTimer = 0f;
+        AudioManager.Play(AudioManager.PickupItem, 0.65f);
+        return new TreeCareResult(true, "Harvested 1 " + harvest.Name + ".");
     }
 
     /// <summary>Dipanggil TreeEditController tepat setelah pohon dibuat.</summary>
@@ -353,11 +402,12 @@ public class TreeGrowth : MonoBehaviour
     /// <summary>Pohon menjadi busuk: berhenti tumbuh, menular, harus ditebang.</summary>
     public void Rot()
     {
-        if (tree == null || !tree.IsAlive) return;
+        if (tree == null || !tree.IsAlive || tree.rotten) return;
 
         tree.rotten = true;
         waterApplied = false;
         contagionTimer = 0f;
+        harvestTimer = 0f;
 
         MaterialPropertyBlock block = new MaterialPropertyBlock();
         foreach (Renderer part in GetComponentsInChildren<Renderer>(true))
@@ -394,7 +444,7 @@ public class TreeGrowth : MonoBehaviour
                 TreeDurability td = trees[i];
                 if (td == null || !td.IsAlive || td.rotten || td.IsImmune) continue;
                 if (!td.TryGetComponent<TreeGrowth>(out var other) || other == this) continue;
-                float distance = (other.transform.position - transform.position).sqrMagnitude;
+                float distance = HorizontalDistanceSquared(other.transform.position, transform.position);
                 if (distance <= best) { best = distance; victim = other; }
             }
         }
@@ -405,7 +455,7 @@ public class TreeGrowth : MonoBehaviour
                 if (other == this || other.tree == null || !other.tree.IsAlive) continue;
                 if (other.tree.rotten || other.tree.IsImmune) continue;
 
-                float distance = (other.transform.position - transform.position).sqrMagnitude;
+                float distance = HorizontalDistanceSquared(other.transform.position, transform.position);
                 if (distance > best) continue;
 
                 best = distance;
@@ -414,6 +464,13 @@ public class TreeGrowth : MonoBehaviour
         }
 
         if (victim != null) victim.Rot();
+    }
+
+    static float HorizontalDistanceSquared(Vector3 a, Vector3 b)
+    {
+        float x = a.x - b.x;
+        float z = a.z - b.z;
+        return x * x + z * z;
     }
 
     /// <summary>Tebang pohon busuk: dapat Kayu Busuk dan Ranting untuk dekomposer.</summary>

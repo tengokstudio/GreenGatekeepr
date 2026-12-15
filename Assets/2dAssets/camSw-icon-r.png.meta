@@ -113,10 +113,10 @@ TextureImporter:
       name: camSw-icon-r_0
       rect:
         serializedVersion: 2
-        x: 220
-        y: 331
-        width: 1550
-        height: 1550
+        x: 41
+        y: 73
+        width: 413
+        height: 420
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

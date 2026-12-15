@@ -85,7 +85,6 @@ public static class TreeEditSetup
         forest.game = game;
         forest.player = player;
         forest.treesParent = treesParent;
-        forest.treeCount = 40;
         forest.areaSize = 56f;
         forest.minSpacing = 4f;
         forest.minDistanceFromPlayer = 8f;
@@ -199,7 +198,7 @@ public static class TreeEditSetup
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
 
-        Debug.Log("[TreeEditSetup] Selesai: TreeCatalog (3 variasi), ForestGenerator (40 pohon), " +
+        Debug.Log("[TreeEditSetup] Selesai: TreeCatalog (3 variasi), ForestGenerator (" + forest.treeCount + " pohon), " +
                   "edit mode + grid + tombol EDIT + tap router. Scene disimpan.");
     }
 

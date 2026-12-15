@@ -62,7 +62,7 @@ public class EndGamePanelUI : MonoBehaviour
         panelImage.color = new Color(0.055f, 0.075f, 0.070f, 0.985f);
         panelImage.raycastTarget = true;
 
-        titleText = RuntimeUI.CreateText(panel, "Title", "SELAMAT!", 52,
+        titleText = RuntimeUI.CreateText(panel, "Title", "CONGRATULATIONS!", 52,
             new Color(0.72f, 1f, 0.78f), TextAnchor.MiddleCenter);
         titleText.font = UIFonts.Headline;
         titleText.fontStyle = FontStyles.Normal;
@@ -86,7 +86,7 @@ public class EndGamePanelUI : MonoBehaviour
         RuntimeUI.Stretch(statsText.rectTransform, 24f);
         statsText.lineSpacing = 10f;
 
-        primaryButton = RuntimeUI.CreateButton(panel, "Primary", "LANJUTKAN", 28,
+        primaryButton = RuntimeUI.CreateButton(panel, "Primary", "CONTINUE", 28,
             new Color(0.18f, 0.56f, 0.32f, 1f), Color.white);
         RuntimeUI.SetRect(primaryButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f),
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(330f, 72f),
@@ -94,7 +94,7 @@ public class EndGamePanelUI : MonoBehaviour
         primaryLabel = primaryButton.GetComponentInChildren<TextMeshProUGUI>();
         primaryButton.onClick.AddListener(HandlePrimary);
 
-        secondaryButton = RuntimeUI.CreateButton(panel, "Secondary", "MENU UTAMA", 26,
+        secondaryButton = RuntimeUI.CreateButton(panel, "Secondary", "MAIN MENU", 26,
             new Color(0.19f, 0.23f, 0.24f, 1f), Color.white);
         RuntimeUI.SetRect(secondaryButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f),
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(330f, 72f),
@@ -124,7 +124,7 @@ public class EndGamePanelUI : MonoBehaviour
 
         if (titleText != null)
         {
-            titleText.text = win ? "SELAMAT!" : "GAME OVER";
+            titleText.text = win ? "CONGRATULATIONS!" : "GAME OVER";
             titleText.color = win ? new Color(0.10f, 0.20f, 0.08f) : new Color(0.18f, 0.05f, 0.04f);
         }
 
@@ -132,24 +132,24 @@ public class EndGamePanelUI : MonoBehaviour
         {
             subtitleText.color = titleText != null ? titleText.color : Color.black;
             subtitleText.text = win
-                ? "Target " + target + " pohon dewasa tercapai!"
-                : "Target " + target + " pohon dewasa belum tercapai.";
+                ? "Target of " + target + " trees in 5 days achieved!"
+                : "Target of " + target + " trees in 5 days not achieved.";
         }
 
         if (statsText != null) statsText.text = BuildStats(stats, day, target, alive);
 
         if (primaryLabel != null)
         {
-            primaryLabel.text = "LANJUT KE HARI " + (day != null ? day.currentDay : 6);
+            primaryLabel.text = "CONTINUE " + (day != null ? day.currentDay : 6);
             primaryLabel.color = Color.white;
         }
 
-        if (secondaryLabel != null) secondaryLabel.text = "MENU UTAMA";
+        if (secondaryLabel != null) secondaryLabel.text = "MAIN MENU";
 
         if (footerText != null)
         {
             footerText.color = Color.white;
-            footerText.text = "Progres tersimpan. Kamu bisa terus merawat pulau.";
+            footerText.text = "Progress saved. You may continue planting trees.";
         }
 
         if (canvas != null) canvas.gameObject.SetActive(true);
@@ -169,12 +169,12 @@ public class EndGamePanelUI : MonoBehaviour
         int totalDays = day != null ? day.totalDays : 5;
         string clock = day != null ? DayCycleManager.FormatHourAmPm(day.endHour) : "10 PM";
 
-        builder.AppendLine("Hari            : " + currentDay + " / " + totalDays + "   (" + clock + ")");
-        builder.AppendLine("Pohon dewasa    : " + alive + " / " + target);
-        builder.AppendLine("Bibit ditanam   : " + (stats != null ? stats.plantedTotal : 0));
+        builder.AppendLine("Days            : " + currentDay + " / " + totalDays + "   (" + clock + ")");
+        builder.AppendLine("Trees           : " + alive + " / " + target);
+        builder.AppendLine("Seeds planted   : " + (stats != null ? stats.plantedTotal : 0));
         builder.AppendLine();
 
-        builder.AppendLine("Rincian jenis pohon:");
+        builder.AppendLine("Trees by species:");
         if (stats != null && stats.species != null && stats.species.Count > 0)
         {
             for (int i = 0; i < stats.species.Count; i++)
@@ -188,12 +188,12 @@ public class EndGamePanelUI : MonoBehaviour
         }
         else
         {
-            builder.AppendLine("   - (belum ada pohon)");
+            builder.AppendLine("   - (no trees yet)");
         }
 
         builder.AppendLine();
-        builder.AppendLine("Hama dibasmi        : " + (stats != null ? stats.pestsKilled : 0));
-        builder.AppendLine("Pohon dimakan hama  : " + (stats != null ? stats.treesDestroyedByPests : 0));
+        builder.AppendLine("Pests killed            : " + (stats != null ? stats.pestsKilled : 0));
+        builder.AppendLine("Trees eaten by pests    : " + (stats != null ? stats.treesDestroyedByPests : 0));
 
         return builder.ToString();
     }

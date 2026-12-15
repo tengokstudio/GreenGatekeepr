@@ -67,10 +67,10 @@ public static class AuthoredUISetup
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
-        CreateWorldPrefab("GrowthLabel", 2.432f, "Bibit - siram", new Color(.78f, 1f, .82f), 6);
-        CreateWorldPrefab("GainPopup", 3.2f, "+1 hasil", new Color(1f, .9f, .45f), 7);
-        CreateWorldPrefab("DecomposerLabel", 3.2f, "Kosong", new Color(.92f, .86f, .74f), 6);
-        CreateWorldPrefab("PickupMarker", 3.6f, "AMBIL", new Color(1f, .92f, .35f), 7);
+        CreateWorldPrefab("GrowthLabel", 2.432f, "Seedling - water", new Color(.78f, 1f, .82f), 6);
+        CreateWorldPrefab("GainPopup", 3.2f, "+1 commodity", new Color(1f, .9f, .45f), 7);
+        CreateWorldPrefab("DecomposerLabel", 3.2f, "Empty", new Color(.92f, .86f, .74f), 6);
+        CreateWorldPrefab("PickupMarker", 3.6f, "PICK UP", new Color(1f, .92f, .35f), 7);
         CreateFogPrefab();
         CreateHealthBarPrefab();
         AssetDatabase.SaveAssets();
@@ -85,12 +85,15 @@ public static class AuthoredUISetup
             var text = go.GetComponent<TextMeshPro>();
             text.font = UIFonts.Bold;
             // Legacy TextMesh fontSize * characterSize maps directly to TMP points.
-            text.fontSize = size;
+            const float fontSize = 20f;
+            float worldScale = size / fontSize;
+            text.fontSize = fontSize;
+            go.transform.localScale = Vector3.one * worldScale;
             text.alignment = TextAlignmentOptions.Center;
             text.text = sample;
             text.color = color;
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.rectTransform.sizeDelta = new Vector2(24f, 4f);
+            text.rectTransform.sizeDelta = new Vector2(24f, 4f) / worldScale;
             var renderer = text.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
@@ -101,8 +104,8 @@ public static class AuthoredUISetup
                 diamond.name = "Diamond";
                 Object.DestroyImmediate(diamond.GetComponent<Collider>());
                 diamond.transform.SetParent(go.transform, false);
-                diamond.transform.localPosition = new Vector3(0f, .55f, 0f);
-                diamond.transform.localScale = Vector3.one * .16f;
+                diamond.transform.localPosition = new Vector3(0f, .55f, 0f) / worldScale;
+                diamond.transform.localScale = Vector3.one * (.16f / worldScale);
                 diamond.transform.localRotation = Quaternion.Euler(45f, 45f, 0f);
             }
             PrefabUtility.SaveAsPrefabAsset(go, Folder + name + ".prefab");
