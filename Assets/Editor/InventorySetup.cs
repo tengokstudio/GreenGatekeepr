@@ -102,7 +102,7 @@ public static class InventorySetup
 
         // ---------------- Dim (full screen, di belakang panel) ----------------
         RectTransform dimRect = CreateRect("Dim", canvasObject.transform);
-        Stretch(dimRect);
+        RuntimeUI.Stretch(dimRect, -200f);
 
         Image dimImage = dimRect.gameObject.AddComponent<Image>();
         dimImage.color = new Color(0f, 0f, 0f, 0f);

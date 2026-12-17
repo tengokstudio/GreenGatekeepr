@@ -44,6 +44,8 @@ public class AudioManager : MonoBehaviour
     const int PoolSize = 5;
     const float RainTargetVolume = 0.28f;
     const float RainFadeSpeed = 0.45f;
+    const float MusicVolume = 0.35f;
+    const float AmbienceVolume = 0.22f;
 
     static AudioManager instance;
 
@@ -52,6 +54,11 @@ public class AudioManager : MonoBehaviour
     AudioSource[] pool;
     int poolIndex;
     AudioSource rainSource;
+    AudioSource musicSource;
+    AudioSource ambienceSource;
+    float rainLevel;
+    float sfxGain;
+    bool backgroundPaused;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Bootstrap()
@@ -93,6 +100,10 @@ public class AudioManager : MonoBehaviour
         rainSource.spatialBlend = 0f;
         rainSource.volume = 0f;
 
+        musicSource = CreateBackgroundSource();
+        ambienceSource = CreateBackgroundSource();
+        ApplyVolumeSettings();
+
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -108,6 +119,7 @@ public class AudioManager : MonoBehaviour
         if (rainSource != null)
         {
             rainSource.Stop();
+            rainLevel = 0f;
             rainSource.volume = 0f;
         }
     }
@@ -115,6 +127,58 @@ public class AudioManager : MonoBehaviour
     void Update()
     {
         UpdateRainLoop();
+    }
+
+    AudioSource CreateBackgroundSource()
+    {
+        var source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = true;
+        source.spatialBlend = 0f;
+        return source;
+    }
+
+    void LateUpdate()
+    {
+        string scene = SceneManager.GetActiveScene().name;
+        bool gameplay = scene == SaveSystem.SceneName;
+        bool dialogueOpen = DialogueBoxUI.IsOpen;
+        SyncBackgroundLoop(musicSource, "Audio/BGM/gatekeeper", gameplay || scene == SaveSystem.MenuSceneName, dialogueOpen);
+        SyncBackgroundLoop(ambienceSource, "Audio/BGM/ambience", gameplay, dialogueOpen);
+        backgroundPaused = dialogueOpen;
+    }
+
+    void SyncBackgroundLoop(AudioSource source, string path, bool wanted, bool dialogueOpen)
+    {
+        if (!wanted)
+        {
+            if (source.clip == null) return;
+            source.Stop();
+            source.clip = null;
+            return;
+        }
+
+        if (dialogueOpen)
+        {
+            if (!backgroundPaused && source.clip != null) source.Pause();
+            return;
+        }
+
+        if (source.clip == null)
+        {
+            if (!clips.TryGetValue(path, out AudioClip clip))
+            {
+                clip = Resources.Load<AudioClip>(path);
+                clips[path] = clip;
+            }
+            if (clip == null) return;
+            source.clip = clip;
+            source.Play();
+        }
+        else if (backgroundPaused)
+        {
+            source.UnPause();
+        }
     }
 
     void UpdateRainLoop()
@@ -136,8 +200,9 @@ public class AudioManager : MonoBehaviour
 
         if (!rainSource.isPlaying && target <= 0f) return;
 
-        rainSource.volume = Mathf.MoveTowards(rainSource.volume, target, RainFadeSpeed * Time.unscaledDeltaTime);
-        if (!raining && rainSource.volume <= 0.001f && rainSource.isPlaying)
+        rainLevel = Mathf.MoveTowards(rainLevel, target, RainFadeSpeed * Time.unscaledDeltaTime);
+        rainSource.volume = rainLevel * sfxGain;
+        if (!raining && rainLevel <= 0.001f && rainSource.isPlaying)
             rainSource.Stop();
     }
 
@@ -174,6 +239,18 @@ public class AudioManager : MonoBehaviour
     // ------------------------------------------------------------------
     // Public static API
     // ------------------------------------------------------------------
+    public static void ApplyVolumeSettings()
+    {
+        if (instance == null) return;
+        float bgmGain = GameSettings.BgmVolume / 100f;
+        instance.sfxGain = GameSettings.SfxVolume / 100f;
+        foreach (AudioSource source in instance.pool)
+            source.volume = instance.sfxGain;
+        instance.rainSource.volume = instance.rainLevel * instance.sfxGain;
+        instance.musicSource.volume = MusicVolume * bgmGain;
+        instance.ambienceSource.volume = AmbienceVolume * bgmGain;
+    }
+
     public static void Play(string clipName, float volume = 0.85f, float pitchJitter = 0.06f, float minInterval = 0.05f)
     {
         Ensure().PlayInternal(clipName, volume, pitchJitter, minInterval);

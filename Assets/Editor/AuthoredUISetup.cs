@@ -55,11 +55,14 @@ public static class AuthoredUISetup
                 {
                     var settings = root.GetComponent<SettingsPanelUI>();
                     var container = root.transform.Find("SettingsCanvas/Dim/Card") ?? root.transform.Find("SettingsCanvas/Dim");
-                    foreach (var pair in new[] { new[] {"Language", "language"}, new[] {"Sensitivity", "sensitivity"}, new[] {"Skin", "skin"} })
+                    var sensitivity = container.Find("Sensitivity").GetComponent<Button>();
+                    Ref(settings, "sensitivityButton", sensitivity);
+                    Ref(settings, "sensitivityLabel", sensitivity.GetComponentInChildren<TMP_Text>(true));
+                    foreach (var pair in new[] { new[] {"SFX Volume", "sfx"}, new[] {"BGM Volume", "bgm"} })
                     {
-                        var button = container.Find(pair[0]).GetComponent<Button>();
-                        Ref(settings, pair[1] + "Button", button);
-                        Ref(settings, pair[1] + "Label", button.GetComponentInChildren<TMP_Text>(true));
+                        var row = container.Find(pair[0]);
+                        Ref(settings, pair[1] + "Slider", row.GetComponentInChildren<Slider>(true));
+                        Ref(settings, pair[1] + "Label", row.GetComponentInChildren<TMP_Text>(true));
                     }
                     Ref(settings, "closeButton", container.Find("CloseSettings").GetComponent<Button>());
                 }

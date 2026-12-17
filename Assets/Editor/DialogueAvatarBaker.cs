@@ -444,7 +444,7 @@ public static class DialogueAvatarBaker
 
         // Backdrop menutupi layar & bertindak sebagai tombol ketuk di seluruh layar (termasuk kartu).
         RectTransform backdropRect = RuntimeUI.CreateRect("Backdrop", canvas.transform);
-        RuntimeUI.Stretch(backdropRect);
+        RuntimeUI.Stretch(backdropRect, -200f);
         Image backdropImg = backdropRect.gameObject.AddComponent<Image>();
         backdropImg.color = new Color(0.05f, 0.08f, 0.06f, 0.38f);
         backdropImg.raycastTarget = true;

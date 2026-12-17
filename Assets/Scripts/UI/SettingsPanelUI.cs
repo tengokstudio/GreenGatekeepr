@@ -7,12 +7,15 @@ using UnityEngine.UI;
 public class SettingsPanelUI : MonoBehaviour
 {
     [SerializeField] Button sensitivityButton;
-    [SerializeField] Button skinButton;
+    [SerializeField] Slider sfxSlider;
+    [SerializeField] Slider bgmSlider;
     [SerializeField] Button closeButton;
     [SerializeField] TMP_Text sensitivityLabel;
-    [SerializeField] TMP_Text skinLabel;
+    [SerializeField] TMP_Text sfxLabel;
+    [SerializeField] TMP_Text bgmLabel;
 
     System.Action onClosed;
+    bool volumeChanged;
 
     public static SettingsPanelUI Open(Transform parent, System.Action onClosed = null)
     {
@@ -41,12 +44,29 @@ public class SettingsPanelUI : MonoBehaviour
     {
         sensitivityButton.onClick.AddListener(() => Change(() => GameSettings.Sensitivity =
             (GameSettings.Sensitivity + 1) % GameSettings.SensitivityNames.Length));
-        skinButton.onClick.AddListener(() => Change(() => GameSettings.Skin =
-            (GameSettings.Skin + 1) % GameSettings.SkinNames.Length));
+        sfxSlider.onValueChanged.AddListener(value => SetVolume(true, value));
+        bgmSlider.onValueChanged.AddListener(value => SetVolume(false, value));
         closeButton.onClick.AddListener(Close);
     }
 
     void OnEnable() => Refresh();
+
+    void OnDisable()
+    {
+        if (!volumeChanged) return;
+        PlayerPrefs.Save();
+        volumeChanged = false;
+    }
+
+    void SetVolume(bool sfx, float value)
+    {
+        int percent = Mathf.RoundToInt(value);
+        if (sfx) GameSettings.SfxVolume = percent;
+        else GameSettings.BgmVolume = percent;
+        volumeChanged = true;
+        Refresh();
+        AudioManager.ApplyVolumeSettings();
+    }
 
     void Change(System.Action action)
     {
@@ -67,27 +87,21 @@ public class SettingsPanelUI : MonoBehaviour
 
     void Refresh()
     {
-        if (sensitivityLabel != null) sensitivityLabel.text = "Sensitivitas kamera: " + GameSettings.SensitivityNames[GameSettings.Sensitivity];
-        if (skinLabel != null) skinLabel.text = "Skin semprotan: " + GameSettings.SkinNames[GameSettings.Skin];
+        if (sensitivityLabel != null) sensitivityLabel.text = "Camera sensitivity: " + GameSettings.SensitivityNames[GameSettings.Sensitivity];
+        sfxSlider.SetValueWithoutNotify(GameSettings.SfxVolume);
+        bgmSlider.SetValueWithoutNotify(GameSettings.BgmVolume);
+        sfxLabel.text = $"SFX Volume: {GameSettings.SfxVolume}%";
+        bgmLabel.text = $"BGM Volume: {GameSettings.BgmVolume}%";
     }
 }
 
 /// <summary>
-/// [General] Pengaturan pemain (PlayerPrefs): sensitivitas kamera, skin alat.
+/// [General] Pengaturan pemain (PlayerPrefs): sensitivitas kamera dan volume audio.
 /// </summary>
 public static class GameSettings
 {
-    public static readonly string[] SensitivityNames = { "Rendah", "Normal", "Tinggi" };
+    public static readonly string[] SensitivityNames = { "Low", "Normal", "High" };
     static readonly float[] SensitivityValues = { 0.11f, 0.18f, 0.29f };
-
-    public static readonly string[] SkinNames = { "Asli", "Hijau", "Emas", "Biru" };
-    public static readonly Color[] SkinColors =
-    {
-        Color.white,
-        new Color(0.45f, 1f, 0.5f),
-        new Color(1f, 0.8f, 0.2f),
-        new Color(0.4f, 0.65f, 1f)
-    };
 
     public static int Sensitivity
     {
@@ -95,10 +109,16 @@ public static class GameSettings
         set => Save("GG.Sensitivity", value);
     }
 
-    public static int Skin
+    public static int SfxVolume
     {
-        get => Mathf.Clamp(PlayerPrefs.GetInt("GG.Skin", 0), 0, SkinNames.Length - 1);
-        set => Save("GG.Skin", value);
+        get => Mathf.Clamp(PlayerPrefs.GetInt("GG.SfxVolume", 100), 0, 100);
+        set => PlayerPrefs.SetInt("GG.SfxVolume", Mathf.Clamp(value, 0, 100));
+    }
+
+    public static int BgmVolume
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetInt("GG.BgmVolume", 100), 0, 100);
+        set => PlayerPrefs.SetInt("GG.BgmVolume", Mathf.Clamp(value, 0, 100));
     }
 
     /// <summary>Terapkan ke objek scene yang sedang aktif (aman dipanggil di main menu).</summary>
@@ -106,9 +126,6 @@ public static class GameSettings
     {
         MobileCameraRig rig = Object.FindFirstObjectByType<MobileCameraRig>();
         if (rig != null) rig.lookSensitivity = SensitivityValues[Sensitivity];
-
-        SprayWeapon weapon = Object.FindFirstObjectByType<SprayWeapon>(FindObjectsInactive.Include);
-        if (weapon != null) weapon.ApplySkin();
     }
 
     static void Save(string key, int value)

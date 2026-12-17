@@ -25,7 +25,29 @@ public class MenuCharacterIdle : MonoBehaviour
     Transform finger;
     static readonly Vector3 PointingPalm = new Vector3(-.103f, -.054f, .082f);
     static readonly float[] Durations = { 2f, 2f, 3f, 3f, 1.5f, 2f, 3f, 2.5f, 2.5f, 2.5f, 3.5f };
-    int gesture;
+    // Normalized cue times follow the gesture order and contact points in Pose.
+    static readonly (float Time, string Clip, float Gain)[][] GestureSounds =
+    {
+        new[] { (.1f, "JogBoot", .51f), (.2f, "JogBoot", .42f), (.3f, "JogBoot", .51f), (.4f, "JogBoot", .42f),
+            (.5f, "JogBoot", .51f), (.6f, "JogBoot", .42f), (.7f, "JogBoot", .51f), (.8f, "JogBoot", .42f) },
+        new[] { (.09f, "HappyWave", .44f), (.33f, "HappyWave", .36f), (.67f, "HappyWave", .38f) },
+        new[] { (.10f, "ScubaSweep", .48f), (.42f, "ScubaSweep", .42f), (.75f, "ScubaSweep", .40f) },
+        new[] { (.22f, "WindowPalm", .56f), (.39f, "WindowPalm", .48f), (.55f, "WindowPalm", .56f),
+            (.72f, "WindowPalm", .48f), (.87f, "WindowPalm", .40f) },
+        new[] { (.20f, "StretchJump", .54f), (.67f, "JumpLanding", .64f) },
+        new[] { (.22f, "SiuSpin", .62f), (.67f, "SiuLanding", .72f) },
+        new[] { (.19f, "YoloPunch", .56f), (.31f, "YoloPunch", .44f), (.44f, "YoloPunch", .56f),
+            (.56f, "YoloPunch", .44f), (.69f, "YoloPunch", .56f), (.81f, "YoloPunch", .44f) },
+        new[] { (.12f, "AngryFold", .55f), (.32f, "AngryStamp", .69f), (.59f, "AngryStamp", .58f) },
+        new[] { (.08f, "WingFlap", .46f), (.25f, "WingFlap", .56f), (.42f, "WingFlap", .47f),
+            (.58f, "WingFlap", .55f), (.75f, "WingFlap", .47f) },
+        new[] { (.19f, "FingerWag", .41f), (.31f, "FingerWag", .34f), (.44f, "FingerWag", .29f),
+            (.56f, "FingerWag", .34f), (.69f, "FingerWag", .28f) },
+        new[] { (.1f, "BrazilDanceStep", .62f), (.2f, "BrazilDanceStep", .39f), (.3f, "BrazilDanceStep", .52f),
+            (.4f, "BrazilDanceStep", .45f), (.5f, "BrazilDanceStep", .62f), (.6f, "BrazilDanceStep", .39f),
+            (.7f, "BrazilDanceStep", .52f), (.8f, "BrazilDanceStep", .45f), (.9f, "BrazilDanceStep", .40f) }
+    };
+    int gesture, nextSound;
     float progress = -1f;
 
     void Awake()
@@ -300,6 +322,13 @@ public class MenuCharacterIdle : MonoBehaviour
         {
             progress = Mathf.Min(1, progress + delta / Durations[gesture]);
             Pose(progress);
+            var sounds = GestureSounds[gesture];
+            while (nextSound < sounds.Length && progress >= sounds[nextSound].Time)
+            {
+                var sound = sounds[nextSound++];
+                if (!MenuFogTransition.IsRunning)
+                    AudioManager.Play("MenuGestures/" + sound.Clip, sound.Gain);
+            }
             if (progress >= 1)
             {
                 progress = -1;
@@ -329,7 +358,10 @@ public class MenuCharacterIdle : MonoBehaviour
             transform.worldToLocalMatrix.MultiplyVector(ray.direction));
         if (new Bounds(new Vector3(0, .35f, 0), new Vector3(.52f, .43f, .33f)).IntersectRay(local) ||
             new Bounds(new Vector3(0, -.17f, .04f), new Vector3(.39f, .67f, .22f)).IntersectRay(local))
+        {
+            nextSound = 0;
             progress = 0;
+        }
     }
 
     void Pose(float t)

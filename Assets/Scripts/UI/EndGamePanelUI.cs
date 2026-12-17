@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// [UI] Panel akhir run (Congratulations / Game Over) beserta statistik.
+/// [UI] Panel laporan lima hari beserta statistik.
 /// Layout dan referensi UI tersimpan di scene, bukan dibangun saat Play.
 /// Tombol memakai unscaled time karena permainan dijeda dengan Time.timeScale = 0.
 /// </summary>
@@ -23,6 +23,9 @@ public class EndGamePanelUI : MonoBehaviour
     [SerializeField] TextMeshProUGUI primaryLabel;
     [SerializeField] Button secondaryButton;
     [SerializeField] TextMeshProUGUI secondaryLabel;
+
+    const string ReportTitle = "5-Day Report";
+    const string ReportSubtitle = "Task: 100 Trees in 5 days";
 
     bool built;
 
@@ -51,7 +54,7 @@ public class EndGamePanelUI : MonoBehaviour
         canvas = RuntimeUI.CreateCanvas(transform, "EndGameCanvas", 210);
 
         Image dim = RuntimeUI.CreateImage(canvas.transform, "Dim", new Color(0f, 0f, 0f, 0.78f));
-        RuntimeUI.Stretch(dim.rectTransform);
+        RuntimeUI.Stretch(dim.rectTransform, -200f);
         dim.raycastTarget = true;
 
         RectTransform panel = RuntimeUI.CreateRect("Panel", canvas.transform);
@@ -62,14 +65,14 @@ public class EndGamePanelUI : MonoBehaviour
         panelImage.color = new Color(0.055f, 0.075f, 0.070f, 0.985f);
         panelImage.raycastTarget = true;
 
-        titleText = RuntimeUI.CreateText(panel, "Title", "CONGRATULATIONS!", 52,
+        titleText = RuntimeUI.CreateText(panel, "Title", ReportTitle, 52,
             new Color(0.72f, 1f, 0.78f), TextAnchor.MiddleCenter);
         titleText.font = UIFonts.Headline;
         titleText.fontStyle = FontStyles.Normal;
         RuntimeUI.SetRect(titleText.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
             new Vector2(0.5f, 1f), new Vector2(-80f, 70f), new Vector2(0f, -34f));
 
-        subtitleText = RuntimeUI.CreateText(panel, "Subtitle", "", 24,
+        subtitleText = RuntimeUI.CreateText(panel, "Subtitle", ReportSubtitle, 24,
             new Color(0.82f, 0.9f, 0.86f), TextAnchor.UpperCenter);
         RuntimeUI.SetRect(subtitleText.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
             new Vector2(0.5f, 1f), new Vector2(-100f, 56f), new Vector2(0f, -112f));
@@ -124,16 +127,14 @@ public class EndGamePanelUI : MonoBehaviour
 
         if (titleText != null)
         {
-            titleText.text = win ? "CONGRATULATIONS!" : "GAME OVER";
+            titleText.text = ReportTitle;
             titleText.color = win ? new Color(0.10f, 0.20f, 0.08f) : new Color(0.18f, 0.05f, 0.04f);
         }
 
         if (subtitleText != null)
         {
             subtitleText.color = titleText != null ? titleText.color : Color.black;
-            subtitleText.text = win
-                ? "Target of " + target + " trees in 5 days achieved!"
-                : "Target of " + target + " trees in 5 days not achieved.";
+            subtitleText.text = ReportSubtitle;
         }
 
         if (statsText != null) statsText.text = BuildStats(stats, day, target, alive);
