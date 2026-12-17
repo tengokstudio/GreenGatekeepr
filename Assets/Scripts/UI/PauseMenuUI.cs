@@ -49,7 +49,7 @@ public class PauseMenuUI : MonoBehaviour
 
         Image dim = RuntimeUI.CreateImage(canvas.transform, "PauseOverlay",
             new Color(0f, 0f, 0f, 0.55f));
-        RuntimeUI.Stretch(dim.rectTransform);
+        RuntimeUI.Stretch(dim.rectTransform, -200f);
         dim.raycastTarget = true;
         overlay = dim.gameObject;
 

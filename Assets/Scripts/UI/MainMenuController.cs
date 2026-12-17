@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
@@ -19,6 +20,9 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] Button continueButton;
     [SerializeField] Button settingsButton;
     [SerializeField] Button quitButton;
+    [SerializeField] Canvas overwriteSaveCanvas;
+    [SerializeField] Button cancelOverwriteButton;
+    [SerializeField] Button confirmOverwriteButton;
     [SerializeField] string emptySaveText = "Belum ada progress tersimpan.";
     [SerializeField, TextArea(2, 3)] string description = "Tanam {0} pohon dalam 5 hari.\nBersihkan polusi, lawan hama.";
 
@@ -40,9 +44,7 @@ public class MainMenuController : MonoBehaviour
     bool actionPending;
     bool quitting;
 
-    static readonly Color Cream = new Color32(255, 242, 211, 255);
     static readonly Color Ink = new Color32(24, 49, 31, 255);
-    static readonly Color MutedCream = new Color32(155, 166, 151, 255);
 
     void Awake()
     {
@@ -60,10 +62,12 @@ public class MainMenuController : MonoBehaviour
         buttonAudio.spatialBlend = 0f;
         if (tapSound == null) tapSound = Resources.Load<AudioClip>("MenuWoodTap");
 
-        Wire(newGameButton, StartNewGame);
+        Wire(newGameButton, RequestNewGame);
         Wire(continueButton, ContinueGame);
         Wire(settingsButton, OpenSettings);
         Wire(quitButton, QuitGame);
+        if (cancelOverwriteButton != null) cancelOverwriteButton.onClick.AddListener(CancelOverwrite);
+        if (confirmOverwriteButton != null) confirmOverwriteButton.onClick.AddListener(ConfirmOverwrite);
     }
 
     void Start()
@@ -87,13 +91,14 @@ public class MainMenuController : MonoBehaviour
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(() =>
         {
-            if (actionPending || quitting || MenuFogTransition.IsRunning) return;
+            if (actionPending || quitting || MenuFogTransition.IsRunning ||
+                (overwriteSaveCanvas != null && overwriteSaveCanvas.isActiveAndEnabled)) return;
             if (!button.IsInteractable()) return;
 
             actionPending = true;
             MenuButtonPress press = button.GetComponent<MenuButtonPress>();
             if (press != null) press.Confirm();
-            if (tapSound != null) buttonAudio.PlayOneShot(tapSound, tapVolume);
+            if (tapSound != null) buttonAudio.PlayOneShot(tapSound, tapVolume * GameSettings.SfxVolume / 100f);
             StartCoroutine(CompletePress(action));
         });
     }
@@ -113,7 +118,40 @@ public class MainMenuController : MonoBehaviour
         if (continueButton != null)
             continueButton.interactable = hasSave;
         if (continueLabel != null)
-            continueLabel.color = hasSave ? Cream : MutedCream;
+            continueLabel.color = Color.white;
+    }
+
+    void RequestNewGame()
+    {
+        if (!SaveSystem.HasSave)
+        {
+            StartNewGame();
+            return;
+        }
+
+        if (overwriteSaveCanvas == null || cancelOverwriteButton == null || confirmOverwriteButton == null)
+        {
+            Debug.LogError("Missing overwrite save confirmation card.", this);
+            return;
+        }
+
+        overwriteSaveCanvas.gameObject.SetActive(true);
+        if (EventSystem.current != null) cancelOverwriteButton.Select();
+    }
+
+    void CancelOverwrite()
+    {
+        overwriteSaveCanvas.gameObject.SetActive(false);
+        if (EventSystem.current != null && newGameButton != null) newGameButton.Select();
+    }
+
+    void ConfirmOverwrite()
+    {
+        if (actionPending || MenuFogTransition.IsRunning ||
+            overwriteSaveCanvas == null || !overwriteSaveCanvas.isActiveAndEnabled) return;
+
+        overwriteSaveCanvas.gameObject.SetActive(false);
+        StartNewGame();
     }
 
     void StartNewGame()
@@ -168,8 +206,6 @@ public class MainMenuController : MonoBehaviour
     void Update()
     {
         float target = quitting ? 0f : 1f;
-        if (backgroundGain == target) return;
-
         backgroundGain = Mathf.MoveTowards(backgroundGain, target,
             Time.unscaledDeltaTime * (quitting ? 4f : 1.6f));
         ApplyBackgroundGain();
@@ -177,7 +213,8 @@ public class MainMenuController : MonoBehaviour
 
     void ApplyBackgroundGain()
     {
-        float gain = backgroundGain * uncoveredGain;
+        if (musicAudio == null && ambienceAudio == null) return;
+        float gain = backgroundGain * uncoveredGain * GameSettings.BgmVolume / 100f;
         if (musicAudio != null) musicAudio.volume = musicVolume * gain;
         if (ambienceAudio != null) ambienceAudio.volume = ambienceVolume * gain;
     }

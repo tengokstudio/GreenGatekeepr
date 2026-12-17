@@ -31,7 +31,7 @@ public class MenuFogTransition : MonoBehaviour
             var source = active.GetComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
-            source.PlayOneShot(fogSound, fogVolume);
+            source.PlayOneShot(fogSound, fogVolume * GameSettings.SfxVolume / 100f);
         }
         active.StartCoroutine(active.Cross(resume, setMenuFogAmount));
     }

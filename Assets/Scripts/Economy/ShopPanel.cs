@@ -812,7 +812,7 @@ public class ShopPanel : MonoBehaviour
         confirmOverlay.layer = LayerMask.NameToLayer("UI");
         RectTransform overlayRect = (RectTransform)confirmOverlay.transform;
         overlayRect.SetParent(parent, false);
-        Stretch(overlayRect);
+        RuntimeUI.Stretch(overlayRect, -200f);
 
         Image dim = confirmOverlay.GetComponent<Image>();
         dim.color = new Color(0f, 0f, 0f, 0.62f);

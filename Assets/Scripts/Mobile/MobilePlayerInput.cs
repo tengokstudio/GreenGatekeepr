@@ -15,7 +15,7 @@ public class MobilePlayerInput : MonoBehaviour
     [Header("Movement")]
     [Tooltip("Kecepatan gerak default. Karakter langsung lari, bukan jalan pelan.")]
 
-    public float runSpeed = 3f;
+    public float runSpeed = 3.3f;
 
     [Tooltip("Timpa Speed bawaan sample (2.5 = jalan pelan) saat play.")]
     public bool applyRunSpeed = true;

@@ -153,10 +153,7 @@ public class DayTransitionOverlay : MonoBehaviour
         GameObject bg = new GameObject("Black", typeof(RectTransform), typeof(Image));
         bg.transform.SetParent(transform, false);
         RectTransform bgRect = (RectTransform)bg.transform;
-        bgRect.anchorMin = Vector2.zero;
-        bgRect.anchorMax = Vector2.one;
-        bgRect.offsetMin = Vector2.zero;
-        bgRect.offsetMax = Vector2.zero;
+        RuntimeUI.Stretch(bgRect, -200f);
         Image bgImg = bg.GetComponent<Image>();
         bgImg.color = Color.black;
 

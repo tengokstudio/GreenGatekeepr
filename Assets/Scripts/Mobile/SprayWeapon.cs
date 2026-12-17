@@ -128,7 +128,7 @@ public class SprayWeapon : MonoBehaviour
 
     void Start()
     {
-        ApplySkin();
+        RestoreOriginalMaterials();
     }
 
     void OnDestroy()
@@ -137,22 +137,14 @@ public class SprayWeapon : MonoBehaviour
         if (water != null) Destroy(water.gameObject);
     }
 
-    /// <summary>Warnai viewmodel sesuai skin pilihan di Pengaturan.</summary>
-    public void ApplySkin()
+    /// <summary>Gunakan warna material asli untuk viewmodel.</summary>
+    void RestoreOriginalMaterials()
     {
         if (viewModel == null) return;
 
-        int skin = GameSettings.Skin;
-        MaterialPropertyBlock block = null;
-        if (skin > 0)
-        {
-            block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", GameSettings.SkinColors[skin]);
-        }
-
         // Blok null mengembalikan warna material asli.
         foreach (Renderer part in viewModel.GetComponentsInChildren<Renderer>(true))
-            if (!(part is ParticleSystemRenderer)) part.SetPropertyBlock(block);
+            if (!(part is ParticleSystemRenderer)) part.SetPropertyBlock(null);
     }
 
     /// <summary>Posisi ujung nozzle semprotan aktif di dunia (atau fallback jika FPS viewmodel nonaktif).</summary>
